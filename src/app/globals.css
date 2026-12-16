@@ -1,1 +1,88 @@
-@import "tailwindcss";
+﻿@import "tailwindcss";
+
+@theme inline {
+	--font-sans: "Geist Variable", Arial, sans-serif;
+	--font-inter: "Inter Variable", Arial, sans-serif;
+	--color-ink: #18171d;
+	--color-label: #353241;
+	--color-muted: #5f5f69;
+	--color-subtle: #6c6c77;
+	--color-line: #e2e1e7;
+	--color-wash: #f3f4f7;
+	--color-paper: #fdfdfd;
+}
+
+:root {
+	color-scheme: light;
+	scrollbar-width: thin;
+}
+body {
+	background: var(--color-paper);
+	color: var(--color-ink);
+}
+button:not([disabled]),
+summary {
+	cursor: pointer;
+}
+:focus-visible {
+	outline: 2px solid #5a30f2;
+	outline-offset: 3px;
+}
+button:disabled {
+	cursor: default;
+}
+dialog::backdrop {
+	background: rgb(24 23 29 / 36%);
+}
+.auth-dialog {
+	background: white;
+	border-radius: 24px;
+}
+.auth-profile-dialog { border-radius: 16px; }
+.auth-dialog::backdrop {
+	background: rgb(253 253 253 / 44%);
+}
+dialog :is(h1, h2)[tabindex="-1"]:focus {
+	outline: none;
+}
+.auth-dialog .field {
+	min-height: 56px;
+	background: white;
+}
+.auth-dialog .button-dark:disabled {
+	background: #e6e6e8;
+	color: #85818c;
+}
+.preview-scroll {
+	scrollbar-width: thin;
+}
+
+@layer components {
+	.button {
+		@apply inline-flex min-h-9 items-center justify-center gap-2 rounded-[10px] border border-line bg-paper px-4 py-2 text-sm leading-tight transition-colors hover:bg-wash;
+	}
+	.button-dark {
+		@apply border-ink bg-ink text-white hover:bg-[#323138];
+	}
+	.button-danger {
+		@apply border-[#df4548] bg-[#df4548] text-white hover:bg-[#c93336];
+	}
+	.button-quiet {
+		@apply border-transparent bg-transparent hover:bg-wash;
+	}
+	.button:disabled {
+		@apply border-transparent bg-[#e9e8e7] text-[#9b98a2];
+	}
+	.field {
+		@apply w-full rounded-[8px] border border-line bg-paper px-4 py-3.5 text-label placeholder:text-subtle;
+	}
+	.field[aria-invalid="true"] {
+		@apply border-[#df4548];
+	}
+	.panel {
+		@apply rounded-[14px] border border-line bg-paper;
+	}
+	.eyebrow {
+		@apply text-[11px] leading-4 tracking-[0.065em] uppercase text-subtle;
+	}
+}

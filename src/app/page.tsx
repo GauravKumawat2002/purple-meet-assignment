@@ -1,7 +1,6 @@
-export default function Home() {
-  return (
-    <main>
-      <div>Hello world!</div>
-    </main>
-  );
+﻿import { HomeScreen } from "@/feature/home/components/homeScreen";
+
+/** Renders the design's landing page at the root URL. */
+export default function HomePage() {
+  return <HomeScreen />;
 }

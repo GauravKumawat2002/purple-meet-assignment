@@ -1,0 +1,59 @@
+﻿"use client";
+
+import Link from "next/link";
+import { useState, type ReactNode } from "react";
+import { DesignIcon } from "@/components/designIcon";
+
+type Props = { active?: "Home" | "Bookings"; children: ReactNode };
+
+const navigation: { title: string; items: { label: string; icon: string; href?: string; count?: number }[] }[] = [
+  { title: "Overview", items: [{ label: "Home", icon: "home", href: "/dashboard" }, { label: "Bookings", icon: "calendar", href: "/bookings" }, { label: "Messages", icon: "messages" }, { label: "Analytics", icon: "analytics" }] },
+  { title: "Main", items: [{ label: "Brands & Work", icon: "handshake", href: "/bookings?tab=brands", count: 3 }, { label: "DM Automation", icon: "lightning" }, { label: "Scheduling Posts", icon: "images" }] },
+  { title: "More", items: [{ label: "Wallet & Earnings", icon: "wallet" }, { label: "Learn & Earn", icon: "book" }] },
+];
+
+/** Provides the bookings dashboard navigation and responsive content area. */
+export function DashboardShell({ active = "Bookings", children }: Props) {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [accountOpen, setAccountOpen] = useState(false);
+
+  return (
+    <div className="min-h-dvh bg-paper lg:grid lg:grid-cols-[266px_minmax(0,1fr)]">
+      <div className="flex min-h-[58px] items-center justify-between border-b border-line bg-wash px-4 lg:hidden">
+        <Link href="/dashboard" className="inline-flex items-center gap-2"><span className="size-6 rounded-[6px] bg-ink" />Creators.app</Link>
+        <button className="button" aria-expanded={menuOpen} aria-controls="dashboard-nav" onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? "Close menu" : "Menu"}</button>
+      </div>
+      <aside id="dashboard-nav" className={(menuOpen ? "flex" : "hidden") + " min-h-0 flex-col gap-6 border-r border-line bg-[#f5f6f9] px-[21px] pt-[25px] pb-[25px] lg:sticky lg:top-0 lg:flex lg:h-dvh lg:overflow-auto"}>
+        <Link href="/dashboard" className="hidden items-center gap-2 text-base text-label lg:flex"><span className="size-6 rounded-[6px] bg-ink" /> Creators.app</Link>
+        <div className="grid gap-3">
+          <p className="eyebrow tracking-normal">Your website</p>
+          <Link href="/website" className="panel flex min-h-[54px] items-center gap-3 rounded-[10px] px-2.5 text-[13px] text-label" style={{ fontFamily: "Manrope Variable, sans-serif" }}>
+            <span className="grid size-8 shrink-0 place-items-center rounded-full bg-[#302e2b] text-xs font-semibold text-[#ff8a00]">UG</span>
+            <span className="truncate">creators.app/aanya</span><DesignIcon name="chevron" className="ml-auto" />
+          </Link>
+        </div>
+        <nav aria-label="Dashboard" className="grid gap-6">
+          {navigation.map(({ title, items }) => <section key={title}>
+            <p className="eyebrow mb-2 px-2.5 tracking-normal">{title}</p>
+            <ul>
+              {items.map(({ label, icon, href, count }) => {
+                const content = <><DesignIcon name={icon} size={18} /><span>{label}</span>{count && <span className="ml-auto grid size-[18px] place-items-center rounded-full bg-[#e7474d] text-[10px] text-white">{count}</span>}</>;
+                const style = "flex min-h-11 items-center gap-2 rounded-[8px] border px-2.5 text-[16px] " + (label === active ? "border-line bg-paper" : "border-transparent");
+                return <li key={label}>{href ? <Link href={href} aria-current={label === active ? "page" : undefined} className={style + " hover:bg-white"}>{content}</Link> : <span className={style}>{content}</span>}</li>;
+              })}
+            </ul>
+          </section>)}
+        </nav>
+        <div className="relative mt-auto">
+          {accountOpen && <div className="panel mb-2 grid gap-2 p-3 text-sm"><Link href="/website">Your website</Link><Link href="/auth">Switch account</Link></div>}
+          <button aria-expanded={accountOpen} onClick={() => setAccountOpen(!accountOpen)} className="panel flex w-full items-center gap-2.5 min-h-[63px] rounded-[12px] p-2.5 text-left">
+            <span className="grid size-8 shrink-0 place-items-center rounded-full bg-[#302e2b] text-xs font-semibold text-[#ff8a00]">UG</span>
+            <span className="min-w-0 grow"><span className="block text-sm text-label">Karina Dang</span><span className="block truncate text-[11px] text-subtle">karinadang.design@gmail.com</span></span>
+            <span className="grid gap-1"><DesignIcon name="chevron" size={13} className="-rotate-90" /><DesignIcon name="chevron" size={13} className="rotate-90" /></span>
+          </button>
+        </div>
+      </aside>
+      <main className="min-w-0 px-4 pt-8 pb-12 sm:px-8 xl:pr-10 xl:pl-[34px]">{children}</main>
+    </div>
+  );
+}
