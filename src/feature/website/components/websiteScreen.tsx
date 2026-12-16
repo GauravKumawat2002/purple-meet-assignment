@@ -1,67 +1,192 @@
 ﻿"use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { DesignIcon } from "@/components/designIcon";
-import { readStorage } from "@/utils/readStorage.utils";
-import { writeStorage } from "@/utils/writeStorage.utils";
-import { creatorProfileKey, type CreatorProfile } from "@/feature/auth/data/authDemo.data";
-import { defaultWebsite, websiteColors, websiteFonts, websiteSettingsKey } from "../data/websitePreview.data";
+import { useAuthSessionQuery } from "@/feature/auth/queries/auth.queries";
+import type { WebsiteSettings } from "@/types/api.types";
+import {
+	defaultWebsite,
+	websiteColors,
+	websiteFonts,
+} from "../data/websitePreview.data";
+import {
+	useSaveWebsiteMutation,
+	useWebsiteQuery,
+} from "../queries/website.queries";
 import { CreatorPagePreview } from "./creatorPagePreview";
 
 /** Lets the creator preview and locally save the design's color and font choices. */
 export function WebsiteScreen() {
-  const [settings, setSettings] = useState(defaultWebsite);
-  const [username, setUsername] = useState("aanya");
+	const router = useRouter();
+	const session = useAuthSessionQuery();
+	const website = useWebsiteQuery(Boolean(session.data?.user));
+	const saveWebsite = useSaveWebsiteMutation();
+	const [draft, setSettings] = useState<WebsiteSettings | null>(null);
+	const [error, setError] = useState("");
+	const settings = draft ?? website.data?.settings ?? defaultWebsite;
+	const username = website.data?.username ?? "aanya";
 
-  useEffect(() => {
-    const task = window.setTimeout(() => {
-      setSettings(readStorage(websiteSettingsKey, defaultWebsite));
-      setUsername(readStorage<CreatorProfile | null>(creatorProfileKey, null)?.username ?? "aanya");
-    }, 0);
-    return () => window.clearTimeout(task);
-  }, []);
-  const accent = (websiteColors.find(({ label }) => label === settings.color) ?? websiteColors[0]).value;
-  const font = (websiteFonts.find(({ label }) => label === settings.font) ?? websiteFonts[0]).family;
+	/** Saves current preferences before continuing to booking setup. */
+	async function continueToBookings() {
+		if (!session.data?.user) {
+			router.push("/auth");
+			return;
+		}
+		try {
+			await saveWebsite.mutateAsync(settings);
+			router.push("/bookings/setup");
+		} catch (failure) {
+			setError(
+				failure instanceof Error
+					? failure.message
+					: "Couldn’t save the website.",
+			);
+		}
+	}
+	const accent = (
+		websiteColors.find(({ label }) => label === settings.color) ??
+		websiteColors[0]
+	).value;
+	const font = (
+		websiteFonts.find(({ label }) => label === settings.font) ??
+		websiteFonts[0]
+	).family;
 
-  return (
-    <main className="mx-auto max-w-[1440px] px-4 pt-10 pb-14 sm:px-8 xl:px-12">
-      <header className="mb-[38px] text-center font-inter">
-        <h1 className="text-[30px] leading-tight font-bold text-label">Here&apos;s your website</h1>
-        <p className="mt-1 text-[15px] leading-[18px] text-muted">Preview and customize the look — you can always change this later.</p>
-      </header>
-      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.5625fr)_minmax(300px,1fr)] xl:grid-cols-[800fr_512fr] xl:pr-[9px] xl:gap-[23px]">
-        <CreatorPagePreview address={"creators.app/" + username} accent={accent} font={font} />
-        <div className="grid gap-[13px] lg:pt-1">
-          <section className="panel grid content-start gap-6 p-6 shadow-[0_4px_16px_#18171d10] sm:p-7 lg:min-h-[574px]">
-            <h2 className="font-inter text-xl font-bold text-label">Make it yours</h2>
-            <p className="-mt-1 text-sm text-muted">Pick a look for your site. You can change this anytime.</p>
-            <fieldset>
-              <legend className="mb-5 text-sm text-muted">Color</legend>
-              <div className="flex flex-wrap gap-4">
-                {websiteColors.map(({ label, value }) => <label key={label} className="grid cursor-pointer justify-items-center gap-1.5 text-xs text-subtle">
-                  <input className="peer sr-only" type="radio" name="site-color" value={label} checked={settings.color === label} onChange={() => setSettings({ ...settings, color: label })} />
-                  <span className="grid size-12 place-items-center rounded-full border-2 border-transparent peer-checked:border-ink peer-focus-visible:outline-2"><span className="size-9 rounded-full" style={{ backgroundColor: value }} /></span>{label}
-                </label>)}
-              </div>
-            </fieldset>
-            <fieldset className="grid gap-2">
-              <legend className="mb-4 text-sm text-muted">Font</legend>
-              {websiteFonts.map(({ label, family }) => <label key={label} className="cursor-pointer">
-                <input className="peer sr-only" type="radio" name="site-font" value={label} checked={settings.font === label} onChange={() => setSettings({ ...settings, font: label })} />
-                <span className="flex items-center gap-3 rounded-[10px] border border-line bg-[#f0efec] px-4 py-2.5 text-sm text-label peer-checked:border-ink peer-focus-visible:outline-2" style={{ fontFamily: family }}><span className="text-lg">Aa</span>{label}</span>
-              </label>)}
-            </fieldset>
-          </section>
-          <div className="panel grid gap-4 p-6 text-muted shadow-[0_4px_16px_#18171d10] sm:p-7">
-            {[["photo", "Post exclusive content for your subscribers"], ["credit", "Sell memberships & one-off unlocks"], ["link", "Replace every other bio link with this one"]].map(([icon, label]) => <p key={label} className="flex items-center gap-2"><DesignIcon name={icon} size={19} />{label}</p>)}
-          </div>
-        </div>
-      </div>
-      <div className="mt-[42px] flex flex-wrap gap-[17px]">
-        <Link className="button min-h-16 min-w-[200px] justify-start border-transparent bg-[#5a2af5] text-base text-white hover:bg-[#4a20e5] sm:min-w-[278px]" href="/bookings/setup" onClick={() => writeStorage(websiteSettingsKey, settings)}>Save and continue</Link>
-        <Link className="button min-h-16 min-w-[170px] justify-start bg-[#f8f8f7] text-base sm:min-w-[218px]" href="/bookings/setup">Skip for now</Link>
-      </div>
-    </main>
-  );
+	return (
+		<main className="mx-auto max-w-[1440px] px-4 pt-10 pb-14 sm:px-8 xl:px-12">
+			<header className="mb-[38px] text-center font-inter">
+				<h1 className="text-[30px] leading-tight font-bold text-label">
+					Here&apos;s your website
+				</h1>
+				<p className="mt-1 text-[15px] leading-[18px] text-muted">
+					Preview and customize the look — you can always change this
+					later.
+				</p>
+			</header>
+			<div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.5625fr)_minmax(300px,1fr)] xl:grid-cols-[800fr_512fr] xl:pr-[9px] xl:gap-[23px]">
+				<CreatorPagePreview
+					address={"creators.app/" + username}
+					accent={accent}
+					font={font}
+				/>
+				<div className="grid gap-[13px] lg:pt-1">
+					<section className="panel grid content-start gap-6 p-6 shadow-[0_4px_16px_#18171d10] sm:p-7 lg:min-h-[574px]">
+						<h2 className="font-inter text-xl font-bold text-label">
+							Make it yours
+						</h2>
+						<p className="-mt-1 text-sm text-muted">
+							Pick a look for your site. You can change this
+							anytime.
+						</p>
+						<fieldset>
+							<legend className="mb-5 text-sm text-muted">
+								Color
+							</legend>
+							<div className="flex flex-wrap gap-4">
+								{websiteColors.map(({ label, value }) => (
+									<label
+										key={label}
+										className="grid cursor-pointer justify-items-center gap-1.5 text-xs text-subtle"
+									>
+										<input
+											className="peer sr-only"
+											type="radio"
+											name="site-color"
+											value={label}
+											checked={settings.color === label}
+											onChange={() =>
+												setSettings({
+													...settings,
+													color: label,
+												})
+											}
+										/>
+										<span className="grid size-12 place-items-center rounded-full border-2 border-transparent peer-checked:border-ink peer-focus-visible:outline-2">
+											<span
+												className="size-9 rounded-full"
+												style={{
+													backgroundColor: value,
+												}}
+											/>
+										</span>
+										{label}
+									</label>
+								))}
+							</div>
+						</fieldset>
+						<fieldset className="grid gap-2">
+							<legend className="mb-4 text-sm text-muted">
+								Font
+							</legend>
+							{websiteFonts.map(({ label, family }) => (
+								<label key={label} className="cursor-pointer">
+									<input
+										className="peer sr-only"
+										type="radio"
+										name="site-font"
+										value={label}
+										checked={settings.font === label}
+										onChange={() =>
+											setSettings({
+												...settings,
+												font: label,
+											})
+										}
+									/>
+									<span
+										className="flex items-center gap-3 rounded-[10px] border border-line bg-[#f0efec] px-4 py-2.5 text-sm text-label peer-checked:border-ink peer-focus-visible:outline-2"
+										style={{ fontFamily: family }}
+									>
+										<span className="text-lg">Aa</span>
+										{label}
+									</span>
+								</label>
+							))}
+						</fieldset>
+					</section>
+					<div className="panel grid gap-4 p-6 text-muted shadow-[0_4px_16px_#18171d10] sm:p-7">
+						{[
+							[
+								"photo",
+								"Post exclusive content for your subscribers",
+							],
+							["credit", "Sell memberships & one-off unlocks"],
+							[
+								"link",
+								"Replace every other bio link with this one",
+							],
+						].map(([icon, label]) => (
+							<p key={label} className="flex items-center gap-2">
+								<DesignIcon name={icon} size={19} />
+								{label}
+							</p>
+						))}
+					</div>
+				</div>
+			</div>
+			{error && (
+				<p role="alert" className="mt-6 text-sm text-red-600">
+					{error}
+				</p>
+			)}
+			<div className="mt-[42px] flex flex-wrap gap-[17px]">
+				<button
+					type="button"
+					disabled={session.isPending || saveWebsite.isPending}
+					className="button min-h-16 min-w-[200px] justify-start border-transparent bg-[#5a2af5] text-base text-white hover:bg-[#4a20e5] sm:min-w-[278px]"
+					onClick={() => void continueToBookings()}
+				>
+					{saveWebsite.isPending ? "Saving…" : "Save and continue"}
+				</button>
+				<Link
+					className="button min-h-16 min-w-[170px] justify-start bg-[#f8f8f7] text-base sm:min-w-[218px]"
+					href="/bookings/setup"
+				>
+					Skip for now
+				</Link>
+			</div>
+		</main>
+	);
 }

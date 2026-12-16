@@ -5,11 +5,12 @@ import { SurfaceDialog } from "@/components/surfaceDialog";
 import { DesignIcon } from "@/components/designIcon";
 import { declineReasons, type BookingRequest } from "../data/bookings.data";
 
-type Props = { request: BookingRequest; onClose: () => void; onDecline: (reason: string, message: string, shareLink: boolean) => void };
+type Reason = typeof declineReasons[number];
+type Props = { request: BookingRequest; error?: string; pending?: boolean; onClose: () => void; onDecline: (reason: Reason, message: string, shareLink: boolean) => void };
 
 /** Collects the selected decline reason and optional note before updating the demo request. */
-export function DeclineRequestForm({ request, onClose, onDecline }: Props) {
-  const [reason, setReason] = useState(declineReasons[0]);
+export function DeclineRequestForm({ request, error, pending, onClose, onDecline }: Props) {
+  const [reason, setReason] = useState<Reason>(declineReasons[0]);
   const [message, setMessage] = useState("");
   const [share, setShare] = useState(true);
   const name = request.name.split(" ")[0];
@@ -29,8 +30,9 @@ export function DeclineRequestForm({ request, onClose, onDecline }: Props) {
           <span className="text-right text-[11px] text-subtle">{message.length} / 300</span>
         </label>
         <label className="flex items-start gap-2 text-sm"><input type="checkbox" checked={share} onChange={(event) => setShare(event.target.checked)} className="mt-0.5 size-4 accent-ink" /><span>Send my booking link so {name} can pick another time<span className="block text-xs text-muted">They’ll see your open times for the next 30 days.</span></span></label>
-        <p className="flex items-center gap-2 rounded-[10px] bg-wash p-3 text-xs text-label"><DesignIcon name="wallet" />{request.amount === "—" ? "The time slot opens up for others." : name + " gets their " + request.amount + " back automatically. The slot opens up for others."}</p>
-        <div className="flex justify-end gap-2"><button type="button" className="button" onClick={onClose}>Cancel</button><button type="submit" className="button button-danger">Decline request</button></div>
+        <p className="flex items-center gap-2 rounded-[10px] bg-wash p-3 text-xs text-label"><DesignIcon name="wallet" />The time slot opens up for others. Any payment is handled outside this app.</p>
+        {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
+        <div className="flex justify-end gap-2"><button type="button" className="button" onClick={onClose}>Cancel</button><button type="submit" className="button button-danger" disabled={pending}>{pending ? "Declining…" : "Decline request"}</button></div>
       </form>
     </SurfaceDialog>
   );

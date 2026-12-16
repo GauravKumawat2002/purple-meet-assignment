@@ -39,7 +39,7 @@ export const upcomingBookings: UpcomingBooking[] = [
 
 export const bookingStats = ["Total live streams", "Total video calls", "Total audio calls", "Total bookings"];
 
-export const declineReasons = ["I’m not available then", "Not something I offer", "Fully booked this week", "Other"];
+export const declineReasons = ["I’m not available then", "Not something I offer", "Fully booked this week", "Other"] as const;
 
 export const bookingLink = "creator.link/aisha";
 export const bookingsKey = "creators.bookings";

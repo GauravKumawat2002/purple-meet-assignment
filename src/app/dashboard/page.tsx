@@ -1,5 +1,6 @@
 ﻿import type { Metadata } from "next";
 import { Suspense } from "react";
+import { CreatorAccess } from "@/feature/auth/components/creatorAccess";
 import { DashboardHome } from "@/feature/bookings/components/dashboardHome";
 
 export const metadata: Metadata = { title: "Dashboard" };
@@ -7,7 +8,7 @@ export const metadata: Metadata = { title: "Dashboard" };
 /** Selects an optional booking notice for the dashboard preview. */
 async function DashboardRoute({ searchParams }: Pick<PageProps<"/dashboard">, "searchParams">) {
   const { stage } = await searchParams;
-  return <DashboardHome stage={stage === "live" || stage === "soon" ? stage : undefined} />;
+  return <CreatorAccess><DashboardHome stage={stage === "live" || stage === "soon" ? stage : undefined} /></CreatorAccess>;
 }
 
 /** Opens the dashboard home. */

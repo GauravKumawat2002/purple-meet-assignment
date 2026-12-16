@@ -3,33 +3,118 @@
 import Link from "next/link";
 import { useState } from "react";
 import { DesignIcon } from "@/components/designIcon";
-import { bookingLink } from "../data/bookings.data";
+import {
+	useBookingPublicationMutation,
+	useWebsiteQuery,
+} from "@/feature/website/queries/website.queries";
 
-/** Displays and copies the sample creator booking URL. */
+/** Lets a creator publish, copy, open or unpublish their working booking link. */
 export function BookingLinkPill({ compact = false }: { compact?: boolean }) {
-  const [status, setStatus] = useState("");
+	const website = useWebsiteQuery(true);
+	const publication = useBookingPublicationMutation();
+	const [status, setStatus] = useState("");
+	const info = website.data;
+	const path = info ? "/book/" + encodeURIComponent(info.username) : "";
 
-  /** Copies the displayed booking URL and reports clipboard availability. */
-  async function copy() {
-    try {
-      await navigator.clipboard.writeText("https://" + bookingLink);
-      setStatus("Copied");
-    } catch {
-      setStatus("Couldn’t copy");
-    }
-  }
+	/** Copies the current origin and published booking path to the clipboard. */
+	async function copy() {
+		try {
+			await navigator.clipboard.writeText(
+				new URL(path, window.location.origin).href,
+			);
+			setStatus("Copied");
+		} catch {
+			setStatus("Couldn’t copy");
+		}
+	}
 
-  return (
-    <div className={compact ? "panel fixed right-4 bottom-4 z-10 flex items-center gap-3 rounded-full px-4 py-2 shadow-lg sm:right-8 sm:bottom-6" : "panel grid gap-3 p-5"}>
-      <div className="min-w-0">
-        <p className={compact ? "text-[11px] text-subtle" : "text-sm font-medium"}>Your booking page</p>
-        {!compact && <p className="mt-1 text-xs text-muted">One link for fans and brands to book from the same hours.</p>}
-        <div className="mt-0.5 flex items-center gap-1.5 text-xs"><DesignIcon name={compact ? "globe" : "link"} />{bookingLink}</div>
-      </div>
-      <div className="flex items-center gap-2">
-        <button type="button" className="button min-h-8 rounded-full px-3 py-1 text-xs" onClick={() => void copy()}>{status || "Copy"}</button>
-        <Link href="/website" className="button button-dark min-h-8 rounded-full px-3 py-1 text-xs"><DesignIcon name="external" size={13} className="brightness-0 invert" /> Open</Link>
-      </div>
-    </div>
-  );
+	/** Changes the publication state and reports delivery errors to the creator. */
+	async function changeVisibility(published: boolean) {
+		setStatus("");
+		try {
+			await publication.mutateAsync(published);
+		} catch (failure) {
+			setStatus(
+				failure instanceof Error
+					? failure.message
+					: "Couldn’t update the booking link.",
+			);
+		}
+	}
+
+	return (
+		<div
+			className={
+				compact
+					? "panel fixed right-4 bottom-4 z-10 flex max-w-[calc(100%-2rem)] flex-wrap items-center gap-3 rounded-xl px-4 py-2 shadow-lg sm:right-8 sm:bottom-6"
+					: "panel grid gap-3 p-5"
+			}
+		>
+			<div className="min-w-0">
+				<p
+					className={
+						compact
+							? "text-[11px] text-subtle"
+							: "text-sm font-medium"
+					}
+				>
+					Your booking page
+				</p>
+				<div className="mt-0.5 flex items-center gap-1.5 text-xs">
+					<DesignIcon name={compact ? "globe" : "link"} />
+					{info?.bookingLinkPublished
+						? path
+						: "Private until you publish"}
+				</div>
+			</div>
+			{info && (
+				<div className="flex flex-wrap items-center gap-2">
+					{info.bookingLinkPublished ? (
+						<>
+							<button
+								type="button"
+								className="button min-h-8 rounded-full px-3 py-1 text-xs"
+								onClick={() => void copy()}
+							>
+								Copy
+							</button>
+							<Link
+								href={path}
+								className="button button-dark min-h-8 rounded-full px-3 py-1 text-xs"
+							>
+								<DesignIcon
+									name="external"
+									size={13}
+									className="brightness-0 invert"
+								/>
+								Open
+							</Link>
+							<button
+								type="button"
+								className="button button-quiet min-h-8 px-2 py-1 text-xs"
+								disabled={publication.isPending}
+								onClick={() => void changeVisibility(false)}
+							>
+								Unpublish
+							</button>
+						</>
+					) : (
+						<button
+							type="button"
+							className="button button-dark min-h-8 rounded-full px-3 py-1 text-xs"
+							disabled={publication.isPending}
+							onClick={() => void changeVisibility(true)}
+						>
+							Publish link
+						</button>
+					)}
+				</div>
+			)}
+			{status && (
+				<p role="status" className="text-xs text-muted">
+					{status}
+				</p>
+			)}
+		</div>
+	);
 }

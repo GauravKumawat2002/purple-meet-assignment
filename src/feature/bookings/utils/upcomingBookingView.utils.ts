@@ -1,0 +1,38 @@
+﻿import type { BookingSummary } from "@/types/api.types";
+import type { UpcomingBooking } from "../data/bookings.data";
+
+/** Formats a persisted confirmed call for the upcoming and past lists. */
+export function upcomingBookingView(booking: BookingSummary): UpcomingBooking {
+	const begin = new Date(booking.startsAt);
+	const end = new Date(booking.endsAt);
+	const time = Intl.DateTimeFormat("en-IN", {
+		hour: "numeric",
+		minute: "2-digit",
+	}).formatRange(begin, end);
+	const cost =
+		booking.priceRupees === null
+			? ""
+			: " · " +
+				new Intl.NumberFormat("en-IN", {
+					style: "currency",
+					currency: "INR",
+					maximumFractionDigits: 0,
+				}).format(booking.priceRupees);
+	return {
+		id: booking.id,
+		name: booking.name,
+		day: new Intl.DateTimeFormat("en-IN", { weekday: "short" }).format(
+			begin,
+		),
+		date: String(begin.getDate()),
+		time:
+			time +
+			" · " +
+			(booking.mode === "video" ? "Video" : "Voice") +
+			" · " +
+			(end.getTime() - begin.getTime()) / 60_000 +
+			" min" +
+			cost,
+		photo: booking.photo ?? undefined,
+	};
+}

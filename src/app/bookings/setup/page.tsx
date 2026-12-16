@@ -5,5 +5,5 @@ export const metadata: Metadata = { title: "Set up bookings" };
 
 /** Opens the first-time bookings introduction. */
 export default function BookingSetupPage() {
-  return <BookingSetupScreen />;
+	return <BookingSetupScreen />;
 }

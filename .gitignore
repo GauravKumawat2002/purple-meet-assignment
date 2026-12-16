@@ -42,3 +42,5 @@ next-env.d.ts
 
 # Downloaded Figma source
 /Assignment.fig
+!/.env.example
+/.next-fullstack-test/

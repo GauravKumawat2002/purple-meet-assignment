@@ -1,0 +1,170 @@
+﻿"use client";
+
+import Link from "next/link";
+import { useState, type FormEvent } from "react";
+import { useAuthSessionQuery } from "@/feature/auth/queries/auth.queries";
+import { fanRequestSchema } from "../schemas/booking.schema";
+import {
+	usePublicBookingQuery,
+	useRequestBookingMutation,
+} from "../queries/bookings.queries";
+import { formatTimeSlot } from "../utils/formatTimeSlot.utils";
+
+/** Presents a creator's published offering and submits booking requests for signed-in guests. */
+export function PublicBookingScreen({ username }: { username: string }) {
+	const page = usePublicBookingQuery(username);
+	const session = useAuthSessionQuery();
+	const mutation = useRequestBookingMutation();
+	const [error, setError] = useState("");
+	const [sent, setSent] = useState(false);
+	const money = new Intl.NumberFormat("en-IN", {
+		style: "currency",
+		currency: "INR",
+		maximumFractionDigits: 0,
+	});
+
+	/** Converts the device's selected local time into a timestamp for server availability checks. */
+	async function submit(event: FormEvent<HTMLFormElement>) {
+		event.preventDefault();
+		const input = new FormData(event.currentTarget);
+		const date = new Date(String(input.get("date") ?? ""));
+		const checked = fanRequestSchema.safeParse({
+			startsAt: Number.isFinite(date.getTime()) ? date.toISOString() : "",
+			mode: input.get("mode"),
+			message: input.get("message") ?? "",
+		});
+		if (!checked.success) {
+			setError("Enter a date, time, and call type.");
+			return;
+		}
+
+		setError("");
+		try {
+			await mutation.mutateAsync({ username, booking: checked.data });
+			setSent(true);
+		} catch (failure) {
+			setError(
+				failure instanceof Error
+					? failure.message
+					: "Couldn’t request this booking.",
+			);
+		}
+	}
+
+	if (page.isPending || page.isError)
+		return (
+			<main className="mx-auto max-w-xl p-8">
+				<h1 className="text-2xl">
+					{page.isPending
+						? "Loading booking page…"
+						: "This booking link is unavailable"}
+				</h1>
+			</main>
+		);
+	const info = page.data;
+	const returnTarget = "/book/" + info.username;
+
+	return (
+		<main className="mx-auto grid max-w-[780px] gap-5 p-5 sm:p-10">
+			<header>
+				<Link href="/" className="text-sm text-muted">
+					Creators.app
+				</Link>
+				<h1 className="mt-3 text-3xl font-semibold">
+					Book a call with {info.name}
+				</h1>
+				<p className="mt-2 text-sm text-muted">
+					Creator timezone: {info.timezone}. Choose a time in your
+					device’s timezone.
+				</p>
+			</header>
+			<section className="panel grid gap-4 p-5">
+				<h2 className="text-lg font-semibold">Weekly hours</h2>
+				<dl className="grid gap-2 text-sm">
+					{Object.entries(info.hours).map(([day, slots]) => (
+						<div
+							key={day}
+							className="flex flex-wrap justify-between gap-2 border-b border-line pb-2"
+						>
+							<dt>{day}</dt>
+							<dd className="text-muted">
+								{slots.length
+									? slots.map(formatTimeSlot).join(", ")
+									: "Unavailable"}
+							</dd>
+						</div>
+					))}
+				</dl>
+			</section>
+			<section className="panel p-5">
+				<h2 className="text-lg font-semibold">Request a call</h2>
+				{sent ? (
+					<p role="status" className="mt-3">
+						Request sent. The creator will review it before it’s
+						confirmed.
+					</p>
+				) : session.isPending ? (
+					<p className="mt-3">Checking your session…</p>
+				) : !session.data?.user ? (
+					<Link
+						className="button button-dark mt-3"
+						href={
+							"/auth?returnTo=" + encodeURIComponent(returnTarget)
+						}
+					>
+						Sign in to request a call
+					</Link>
+				) : (
+					<form
+						className="mt-3 grid gap-4"
+						onSubmit={(event) => void submit(event)}
+					>
+						<label className="grid gap-1 text-sm">
+							Call type
+							<select name="mode" className="field">
+								<option value="video">
+									Video · 30 min ·{" "}
+									{money.format(info.pricing.video)}
+								</option>
+								<option value="voice">
+									Voice · 15 min ·{" "}
+									{money.format(info.pricing.voice)}
+								</option>
+							</select>
+						</label>
+						<label className="grid gap-1 text-sm">
+							Date and time
+							<input
+								name="date"
+								type="datetime-local"
+								required
+								className="field"
+							/>
+						</label>
+						<label className="grid gap-1 text-sm">
+							Message (optional)
+							<textarea
+								name="message"
+								maxLength={500}
+								className="field"
+							/>
+						</label>
+						{error && (
+							<p role="alert" className="text-sm text-red-600">
+								{error}
+							</p>
+						)}
+						<button
+							className="button button-dark justify-self-start"
+							disabled={mutation.isPending}
+						>
+							{mutation.isPending
+								? "Sending…"
+								: "Send booking request"}
+						</button>
+					</form>
+				)}
+			</section>
+		</main>
+	);
+}
