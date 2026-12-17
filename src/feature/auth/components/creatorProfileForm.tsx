@@ -166,7 +166,7 @@ export function CreatorProfileForm({ initialProfile, onComplete }: Props) {
 			</div>
 			{fileError && (
 				<p role="alert" className="flex items-center justify-center gap-1.5 text-xs leading-4 text-red-600">
-					<span aria-hidden="true" className="grid size-4 shrink-0 place-items-center rounded-full border font-semibold">!</span>
+					<DesignIcon name="warning" size={16} />
 					{fileError}
 				</p>
 			)}
@@ -212,7 +212,8 @@ export function CreatorProfileForm({ initialProfile, onComplete }: Props) {
 					}}
 				/>
 				{error && (
-					<p id="username-error" role="alert" className="text-xs leading-[15px] text-red-600">
+					<p id="username-error" role="alert" className="flex items-center gap-1.5 text-xs leading-[15px] text-red-600">
+						<DesignIcon name="warning" size={14} />
 						{error}
 					</p>
 				)}
@@ -225,7 +226,7 @@ export function CreatorProfileForm({ initialProfile, onComplete }: Props) {
 							"its" + username.slice(0, 25),
 						].map((name) => (
 							<button
-								className="rounded-full bg-wash px-3 py-1"
+								className="rounded-full bg-wash px-2.5 py-1"
 								type="button"
 								key={name}
 								onClick={() => {
@@ -288,7 +289,7 @@ export function CreatorProfileForm({ initialProfile, onComplete }: Props) {
 							/>
 							{cropFailed ? (
 								<div className="absolute inset-0 grid content-center justify-items-center gap-3 text-xs text-muted">
-									<span className="grid size-14 place-items-center rounded-full bg-white"><DesignIcon name="photo" size={24} /></span>
+									<span className="grid size-14 place-items-center rounded-full bg-white"><DesignIcon name="warning" size={28} /></span>
 									Upload failed
 								</div>
 							) : (
@@ -299,7 +300,7 @@ export function CreatorProfileForm({ initialProfile, onComplete }: Props) {
 								/>
 							)}
 						</div>
-						<label className="grid h-5 grid-cols-[16px_minmax(0,1fr)_20px] items-center gap-3">
+						{!cropFailed && <label className="grid h-5 grid-cols-[16px_minmax(0,1fr)_20px] items-center gap-3">
 							<span className="sr-only">Zoom</span>
 							<DesignIcon name="photo" size={16} />
 							<input
@@ -308,14 +309,13 @@ export function CreatorProfileForm({ initialProfile, onComplete }: Props) {
 								max="3"
 								step=".05"
 								value={zoom}
-								disabled={cropFailed}
 								className="w-full accent-ink"
 								onChange={(event) =>
 									setZoom(Number(event.target.value))
 								}
 							/>
 							<DesignIcon name="photo" size={20} />
-						</label>
+						</label>}
 						<div className="grid grid-cols-[158fr_206fr] gap-3">
 							<button
 								type="button"

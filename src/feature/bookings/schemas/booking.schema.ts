@@ -1,5 +1,7 @@
 ﻿import { z } from "zod";
 
+import { maxDailySlots } from "../data/availability.data";
+
 const hours = z.string().regex(/^(?:[01]\d|2[0-3]):[0-5]\d$/);
 const timeSlot = z.strictObject({ start: hours, end: hours });
 const dateRange = z
@@ -71,7 +73,7 @@ export const days = [
 
 export const availabilitySchema = z
 	.strictObject({
-		hours: z.record(z.enum(days), z.array(timeSlot).max(12)),
+		hours: z.record(z.enum(days), z.array(timeSlot).max(maxDailySlots)),
 		dates: z.array(dateRange).max(50),
 		rules: z.strictObject({
 			break: z.enum(["None", "5 min", "10 min", "15 min", "30 min"]),

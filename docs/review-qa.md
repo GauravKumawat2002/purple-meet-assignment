@@ -14,6 +14,7 @@
 | Existing email and password | Passed | A clean 390 px browser opened a protected route, signed in, and reached profile onboarding. |
 | Email session and sign-out | Passed on staging at 390 px | A wrong password was rejected. A verified reviewer account signed in, retained its session on the dashboard after reload, and signed out through the mobile account menu. The workspace returned to its sign-in gate and the bookings API returned HTTP 401. |
 | Required avatar, invalid file, crop, save and reload | Passed | Staging rejected the missing and unsupported image, accepted a 320 px PNG, showed the crop preview, and returned the persisted avatar after reload. |
+| New profile avatar required by the API | Passed against local PostgreSQL | The API returned HTTP 422 for a new profile without a photo and left the account unprofiled. A JPEG created the profile and remained visible after a profile update that supplied no new photo. |
 | Creator website and booking setup | Passed | Changed theme and font, saved, then opened the first-time booking screen and followed its setup link to availability. |
 | Phone request | Partial | Staging exposed the phone option, accepted a request for the verified Twilio trial number, and showed the OTP form. The tester reported no SMS. There is no confirmed delivery or live OTP session. |
 | Google and Apple sign-in | Open | Staging currently reports both disabled. Google branding was started. Apple credentials are pending. |
@@ -35,28 +36,28 @@
 | 4 | 3a — Sign In or Sign Up (Creator) — ACC-001 | Sign-in entry, email and provider controls | Google and Apple require provider setup. Email is live. |
 | 37 | 3b — Continue with Email (Existing Account) — ACC-001 | Password form for an existing account | Visual parity remains to be checked. |
 | 60 | 3c — Continue with Email (New Account) — ACC-001 | New-account password form | Visual parity remains to be checked. |
-| 82 | 3f — Profile Completion (Creator) — PRO-001 | Profile completion | The desktop form without a photo was compared at 1440 × 960. The design card is 440 × 602 px at x500, y222. Staging is 440 × 610 px at x500, y218, with the Continue button 4 px lower. |
+| 82 | 3f — Profile Completion (Creator) — PRO-001 | Profile completion | The no-photo card measures 440 × 602 px at x500, y222 on staging and in Figma at 1440 × 960. |
 | 109 | Landing Page — Lo-Fi (Dummy) | Landing page and sign-in entry | Visual parity remains to be checked. |
 | 133 | 3e — OTP Verification — ACC-004 | SMS code entry | Staging accepted the live request. The tester did not receive the SMS. |
 | 155 | 3a — Sign In or Sign Up via Phone (Creator) — ACC-001a | Country code and phone input | Staging phone form is enabled; handset delivery remains open. |
-| 272 | 3f — Profile Completion (Creator) — Upload Error (Invalid File) | Invalid type and size messages | Visual parity remains to be checked. |
-| 304 | 3f — Profile Completion (Creator) — Upload Error (Invalid File) | Photo required message | Visual parity remains to be checked. |
-| 336 | 3f — Profile Completion (Creator) — Crop Photo (Upload Failed) | Crop error and retry | Visual parity remains to be checked. |
+| 272 | 3f — Profile Completion (Creator) — Upload Error (Invalid File) | Invalid type and size messages | Staging rejected an oversized JPEG and an unsupported file type. The oversized-file state matches the source card geometry at x500, y222, 440 × 642 px. |
+| 304 | 3f — Profile Completion (Creator) — Upload Error (Invalid File) | Photo required message | A browser fixture for a new profile showed the required-photo error. Card geometry matches at x500, y222, 440 × 642 px. |
+| 336 | 3f — Profile Completion (Creator) — Crop Photo (Upload Failed) | Crop error and retry | Forcing an image-encoding failure opened the retry state on staging. Retry recovered after the encoder was restored. The visible reference hides the zoom slider in this state. |
 | 391 | 3a — Sign In or Sign Up (Creator) — Filled (Active) | Filled email and enabled button | At 1440 × 960, the source card is 560 × 611 px, left 440 px and top 223 px. Live staging was 48.5 px high. The desktop position was corrected locally. Font weight and CTA alignment still differ from the local Figma export. |
 | 424 | 3a — Sign In or Sign Up via Phone (Creator) — Filled (Active) | Filled phone and enabled send | Visual parity remains to be checked. |
 | 444 | 3b — Continue with Email (Existing Account) — Filled (Active) | Filled existing password | Visual parity remains to be checked. |
 | 467 | 3c — Continue with Email (New Account) — Filled (Active) | Filled new password | Visual parity remains to be checked. |
-| 489 | 3f — Profile Completion (Creator) — Filled (Active) | Filled profile details | Name fields, username, URL and Continue were compared in a filled reviewer profile without a photo. Field widths and card left edge match. The card and Continue offsets are recorded in frame 82. |
+| 489 | 3f — Profile Completion (Creator) — Filled (Active) | Filled profile details | The card matched frame 82 and the Continue button matched the source coordinates at x541, y727, 358 × 48 px. |
 | 516 | 3e — OTP Verification — Filled (Active) | Filled SMS code | Visual parity remains to be checked. |
-| 544 | 3f — Profile Completion (Creator) — PRO-002 | Saved avatar and replacement control | At 1440 × 960 a staging sample avatar showed Replace Photo and opened the file chooser. The 90 × 112 px control matches the source dimensions. The card is 440 × 632 px at x500, y207 versus Figma's 440 × 624 px at x500, y222. This check supplied a sample image in the browser without editing the reviewer account. |
+| 544 | 3f — Profile Completion (Creator) — PRO-002 | Saved avatar and replacement control | Cropping a browser sample showed the Replace Photo control at x675, y370, 90 × 112 px and a card at x500, y222, 440 × 624 px, both matching the design. The test left the reviewer’s saved profile intact. |
 | 571 | 3g — Your Website (Preview + Customize) — New | Website theme and font settings | Desktop comparison confirmed the two-pane settings and preview layout. The action label and type still differ from the reference. |
-| 1240 | 3f — Profile Completion (Creator) — Crop Photo (After Upload) | Image crop and zoom | Visual parity remains to be checked. |
+| 1240 | 3f — Profile Completion (Creator) — Crop Photo (After Upload) | Image crop and zoom | Staging matches the source positions and sizes for the 440 × 647 px crop dialog and the 440 × 580 px profile behind it. Upload, keyboard zoom, and applying the crop were tested with a 320 px PNG. |
 | 1321 | 3b-recovery-1 — Reset Password (Request) — ACC-006 | Reset request form | Visual parity remains to be checked. |
 | 1336 | 3b-recovery-2 — Check Your Inbox — ACC-006 | Reset inbox confirmation | Visual parity remains to be checked. |
 | 1352 | 3c — Continue with Email (New Account) — Error (Weak Password) | Weak password feedback | Visual parity remains to be checked. |
 | 1380 | 3b — Continue with Email (Existing Account) — Error (Incorrect Password) | Wrong password rejected | Visual parity remains to be checked. |
 | 1408 | 3e — OTP Verification — Error (Incorrect Code) | Incorrect SMS code rejected | Visual parity remains to be checked. |
-| 1441 | 3f — Profile Completion (Creator) — Error (Username Taken) | Username conflict and suggestions | Visual parity remains to be checked. |
+| 1441 | 3f — Profile Completion (Creator) — Error (Username Taken) | Username conflict and suggestions | An intercepted HTTP 409 on staging showed the message and offered selectable suggestions. Chip text depends on the entered username, and long suggestions wrap. The real conflict also passed against local PostgreSQL. |
 | 1481 | 3a — Sign In or Sign Up (Creator) — Error (Invalid Email) | Invalid email rejected | Visual parity remains to be checked. |
 
 ### Bookings
@@ -95,6 +96,7 @@
 | Google and Apple buttons cannot complete OAuth | Open | The Google client ID and secret are absent on staging. Register `https://purple-meet-assignment-staging.vercel.app/api/auth/callback/google` with the [Google OAuth Web client](https://developers.google.com/identity/protocols/oauth2/web-server). Apple credentials are also absent. Real provider consent, session creation and guest return still need to be verified. |
 | Pasting a full international mobile number duplicated its country code | Verified on staging | The browser confirmed the same normalized number reached both SMS requests and code verification. Simulated errors checked the rate-limit and incorrect-code messages. |
 | Incomplete optional provider configuration blocked email sign-in | Fixed | Missing credentials now disable only the affected optional method. Email verification and password recovery remain available when SMTP is configured. |
+| Adding hours after a late slot could create an overlap | Fixed | The inline editor now uses an open range and stops adding intervals at the same daily limit as the API. The source frame shows an occupied-times menu. The app uses native time controls and validates manual edits on save. |
 | Full 1:1 visual comparison | Open | Capture each frame at its native Figma viewport. Compare type, spacing, assets and interactive overlays and record material differences. |
 
 ## Desktop auth geometry

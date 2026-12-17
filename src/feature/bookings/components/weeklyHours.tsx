@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { DesignIcon } from "@/components/designIcon";
 import { defaultHours, week, type Day, type TimeSlot, type WeekHours } from "../data/availability.data";
+import { findOpenHours } from "../utils/findOpenHours.utils";
 import { formatTimeSlot } from "../utils/formatTimeSlot.utils";
 
 type Props = { hours: WeekHours; onChange: (hours: WeekHours) => void };
@@ -13,6 +14,7 @@ export function WeeklyHours({ hours, onChange }: Props) {
   const [editing, setEditing] = useState<{ day: Day; index: number } | null>(null);
   const [copyDay, setCopyDay] = useState<Day | null>(null);
   const [targets, setTargets] = useState<Day[]>([]);
+  const nextHours = new Map(week.map((day) => [day, findOpenHours(hours[day])]));
 
   /** Replaces one day's complete schedule. */
   function updateDay(day: Day, slots: TimeSlot[]) {
@@ -21,16 +23,11 @@ export function WeeklyHours({ hours, onChange }: Props) {
 
   /** Appends a new slot and opens it for inline editing. */
   function addSlot(day: Day) {
-    const slots = hours[day];
-    const latest = slots.reduce((end, slot) => slot.end > end ? slot.end : end, "09:00");
-    const [hour, minute] = latest.split(":").map(Number);
-    const minutes = hour * 60 + minute;
-    const start = Math.min(minutes + 30, 22 * 60);
-    const end = Math.min(start + 120, 23 * 60 + 59);
-    /** Converts a time of day in minutes into HH:MM. */
-    const time = (m: number) => String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0");
-    updateDay(day, [...slots, { start: time(start), end: time(end) }]);
-    setEditing({ day, index: slots.length });
+    const slot = nextHours.get(day);
+    if (!slot) return;
+    const slots = [...hours[day], slot].sort((first, second) => first.start.localeCompare(second.start));
+    updateDay(day, slots);
+    setEditing({ day, index: slots.indexOf(slot) });
   }
 
   const matchingDays = copyDay ? week.filter((day) => day !== copyDay && JSON.stringify(hours[day]) === JSON.stringify(hours[copyDay])) : [];
@@ -55,7 +52,7 @@ export function WeeklyHours({ hours, onChange }: Props) {
                 <button type="button" className="text-xs underline" onClick={() => setEditing(null)}>Done</button>
               </div>
             ) : <button key={index} className="rounded-md border border-[#d9d5ce] px-2.5 py-1.5 text-[13px] hover:bg-wash" onClick={() => setEditing({ day, index })}>{formatTimeSlot(slot)}</button>)}
-            {hours[day].length ? <button type="button" aria-label={"Add hours for " + day} className="grid size-7 place-items-center rounded-[7px] border border-line hover:bg-wash" onClick={() => addSlot(day)}>+</button> : <p className="text-[13px] text-subtle">Unavailable</p>}
+            {hours[day].length ? <button type="button" aria-label={"Add hours for " + day} disabled={!nextHours.get(day)} className="grid size-7 place-items-center rounded-[7px] border border-line hover:bg-wash disabled:opacity-50" onClick={() => addSlot(day)}>+</button> : <p className="text-[13px] text-subtle">Unavailable</p>}
           </div>
           <button type="button" disabled={!hours[day].length} className="col-start-2 row-start-1 justify-self-end px-1 text-xs text-subtle hover:text-ink disabled:opacity-60 sm:col-start-3" aria-expanded={copyDay === day} aria-label={"Copy " + day + " hours"} onClick={() => { setCopyDay(copyDay === day ? null : day); setTargets([]); }}>Copy</button>
           {copyDay === day && <div className="panel absolute top-full right-0 z-10 grid w-[min(320px,100%)] gap-3 p-4 shadow-lg">

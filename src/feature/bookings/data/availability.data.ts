@@ -10,6 +10,7 @@ export const week = [
 export type Day = (typeof week)[number];
 export type TimeSlot = { start: string; end: string };
 export type WeekHours = Record<Day, TimeSlot[]>;
+export const maxDailySlots = 12;
 export type UnavailableRange = {
 	id: string;
 	start: string;
