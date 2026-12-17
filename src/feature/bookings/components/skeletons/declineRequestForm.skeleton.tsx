@@ -5,7 +5,7 @@ import { SurfaceDialog } from "@/components/surfaceDialog";
 /** Preserves the decline reason controls and message field while the form loads. */
 export function DeclineRequestFormSkeleton({ onClose }: { onClose: () => void }) {
 	return (
-		<SurfaceDialog titleId="decline-loading-title" onClose={onClose}>
+		<SurfaceDialog titleId="decline-loading-title" onClose={onClose} className="decline-request-dialog">
 			<h2 id="decline-loading-title" className="sr-only">Decline booking request</h2>
 			<LoadingStatus label="Loading decline form">
 				<div className="grid gap-[18px] p-6 sm:p-7">

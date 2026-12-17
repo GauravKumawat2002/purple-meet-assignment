@@ -37,6 +37,21 @@ dialog::backdrop {
 .request-details-dialog::backdrop {
 	background: rgb(24 23 29 / 23%);
 }
+@media (min-width: 640px) {
+	dialog.request-details-dialog {
+		position: fixed;
+		inset: 0 auto 0 calc(100vw - 500px);
+		margin: 0;
+	}
+}
+@media (min-width: 640px) and (min-height: 800px) {
+	dialog.decline-request-dialog {
+		position: fixed;
+		inset: calc(50dvh + 4px) auto auto 50vw;
+		margin: 0;
+		transform: translate(-50%, -50%);
+	}
+}
 .auth-dialog {
 	background: white;
 	border-radius: 24px;

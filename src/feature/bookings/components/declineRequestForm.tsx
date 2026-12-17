@@ -16,7 +16,7 @@ export function DeclineRequestForm({ request, error, pending, onClose, onDecline
   const [share, setShare] = useState(true);
   const name = request.name.split(" ")[0];
   return (
-    <SurfaceDialog titleId="decline-title" onClose={onClose}>
+    <SurfaceDialog titleId="decline-title" onClose={onClose} className="decline-request-dialog">
       <form className="grid gap-[18px] p-6 sm:p-7" onSubmit={(event) => { event.preventDefault(); if (!pending) onDecline(reason, message, share); }}>
         <header className="flex items-start justify-between gap-3">
           <div>
