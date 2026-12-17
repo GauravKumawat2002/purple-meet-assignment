@@ -12,6 +12,7 @@
 | --- | --- | --- |
 | Email signup and verification | Passed | One real Resend message showed Delivered. Redeeming its staging link created a session and opened profile onboarding. |
 | Existing email and password | Passed | A clean 390 px browser opened a protected route, signed in, and reached profile onboarding. |
+| Email session and sign-out | Passed on staging at 390 px | A wrong password was rejected. A verified reviewer account signed in, retained its session on the dashboard after reload, and signed out through the mobile account menu. The workspace returned to its sign-in gate and the bookings API returned HTTP 401. |
 | Required avatar, invalid file, crop, save and reload | Passed | Staging rejected the missing and unsupported image, accepted a 320 px PNG, showed the crop preview, and returned the persisted avatar after reload. |
 | Creator website and booking setup | Passed | Changed theme and font, saved, then opened the first-time booking screen and followed its setup link to availability. |
 | Phone request | Partial | Staging exposed the phone option, accepted a request for the verified Twilio trial number, and showed the OTP form. The tester reported no SMS. There is no confirmed delivery or live OTP session. |
@@ -21,7 +22,8 @@
 | Reviewer entry | Passed | Both preverified staging logins work, and the guest can open the published booking form. Credentials are stored outside Git. |
 | Auth fallback and filled email geometry | Passed on staging for these checks | At 1440 × 960, empty and filled email cards have source top offsets of 174.5 px and 223 px, each 560 px wide. A mocked SMS response on the live build reached the OTP form, and Use email instead returned to the email form at 390 px with no horizontal overflow. |
 | Auth error handling and recovery | Passed locally | The real HTTP suite confirmed that a wrong local OTP is rejected, a valid OTP creates a PostgreSQL-backed session, and per-number limits apply. The Google redirect and simulated OAuth cancellation preserved the guest destination. Password recovery preserved that destination, revoked the prior session, and rejected a reused link. The Google test used placeholder OAuth credentials and the local OTP test used development delivery. |
-| Call reminder and lobby | Passed on staging for the upcoming state | At 1440 × 1024 the dashboard reminder was at x1056, y24 and measured 360 × 137 px. The CTA opened the lobby from Bookings and Availability. Keep editing retained the availability draft, Discard continued to the lobby, and the five-minute snooze survived navigation. |
+| Sign-in loading and failure states | Passed on staging at 390 px | Delaying the real capabilities response showed the loading skeleton. The browser checked OAuth cancellation copy, SMS rate limiting, the exact normalized number used to send and verify, incorrect-code feedback, and the email fallback. SMS responses were intercepted. |
+| Call reminder and lobby | Passed on staging | At 1440 × 1024 the dashboard reminder was at x1056, y24 and measured 360 × 137 px. The CTA opened the lobby from Bookings and Availability. Keep editing retained the availability draft, and Discard continued to the lobby. The five-minute snooze and live-stage dismissal survived navigation. |
 | Payments, refunds and live call | Prototype only | Declines change booking state, and the call lobby opens a preview. Live payment/refund and media integrations are absent. |
 
 ## Design frame checklist
@@ -69,7 +71,7 @@
 | 3407 | C48 — Calls: Join window open (10 min before) | Lobby opens ten minutes before start | Lobby is interactive. The call itself is a preview. |
 | 3785 | C50 — Calls: Call has started (Join now) | Started state and join preview | Join is interactive. Live media is outside the prototype integrations. |
 | 4161 | C51 — Any page: Upcoming call notification (10 min before) | Reminder, snooze and lobby link across the workspace | Home card geometry matches at 1440 × 1024. On workspace pages with header actions the card sits lower so those actions remain clickable. |
-| 4304 | C51b — Any page: Call started notification | Call-start reminder with Join now and Dismiss across the workspace | Full transition and geometry comparison are pending. The reminder reports the scheduled start. It has no guest presence signal. |
+| 4304 | C51b — Any page: Call started notification | Call-start reminder with Join now and Dismiss across the workspace | The transition and dismissal were verified on staging. Bookings shows the 360 × 137 px card at x1056, y96 to clear its header. The 360 × 157 px Figma card is at x1056, y24. The app reports the scheduled start and has no guest presence signal. |
 | 4451 | C26 — Availability: Copy hours (Popover) | Copy hours popover | Visual parity remains to be checked. |
 | 4758 | C25 — Availability: + Add hours (inline edit) | Inline time editor | Visual parity remains to be checked. |
 | 5060 | C0 (alt) — Bookings: First-time intro (Hero + Get started) | First-time bookings introduction | At 1440 × 1024 the hero measured 1094 × 404 px at x306, y118, matching the reference. Font weights, action widths and the mockup offset differ. Setup progress remains static and the optional AI card is informational. |
@@ -91,7 +93,8 @@
 | Long account URLs caused a horizontal scrollbar in the bookings sidebar | Verified on staging | The long reviewer username fits the sidebar without horizontal scrolling at 1440 px and 390 px. |
 | Reviewers cannot use their own email for Resend's test sender | Open | A verified sender domain is needed to test self-service signup and resets to outside inboxes. A preverified reviewer login can be supplied separately. |
 | Google and Apple buttons cannot complete OAuth | Open | The Google client ID and secret are absent on staging. Register `https://purple-meet-assignment-staging.vercel.app/api/auth/callback/google` with the [Google OAuth Web client](https://developers.google.com/identity/protocols/oauth2/web-server). Apple credentials are also absent. Real provider consent, session creation and guest return still need to be verified. |
-| Pasting a full international mobile number duplicated its country code | Fixed locally | The UI normalizes international and national formats. Twilio errors now distinguish request limits, provider unavailability, and incorrect or expired codes. |
+| Pasting a full international mobile number duplicated its country code | Verified on staging | The browser confirmed the same normalized number reached both SMS requests and code verification. Simulated errors checked the rate-limit and incorrect-code messages. |
+| Incomplete optional provider configuration blocked email sign-in | Fixed | Missing credentials now disable only the affected optional method. Email verification and password recovery remain available when SMTP is configured. |
 | Full 1:1 visual comparison | Open | Capture each frame at its native Figma viewport. Compare type, spacing, assets and interactive overlays and record material differences. |
 
 ## Desktop auth geometry

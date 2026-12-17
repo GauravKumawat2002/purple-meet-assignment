@@ -51,11 +51,16 @@ export function readRuntimeConfig(env: NodeJS.ProcessEnv = process.env) {
   if (production && !verifyEmail) throw new ConfigurationError("Production requires verified email accounts.");
   if (verifyEmail && !smtpReady && !devDelivery) throw new ConfigurationError("Email verification needs SMTP or local console delivery.");
   if (production && !local && !settings.AUTH_TRUSTED_IP_HEADER) throw new ConfigurationError("Configure the trusted proxy's client IP header.");
-  if (Boolean(settings.SMTP_URL || settings.SMTP_FROM) !== smtpReady ||
-      phoneConfigured !== phoneReady ||
-      Boolean(settings.GOOGLE_CLIENT_ID || settings.GOOGLE_CLIENT_SECRET) !== googleReady ||
-      Boolean(settings.APPLE_CLIENT_ID || settings.APPLE_CLIENT_SECRET) !== appleReady) {
-    throw new ConfigurationError("Complete or remove the values for each configured delivery or identity provider.");
+  if (Boolean(settings.SMTP_URL || settings.SMTP_FROM) !== smtpReady) {
+    throw new ConfigurationError("Complete or remove the SMTP configuration.");
+  }
+  const incompleteProviders = [
+    phoneConfigured && !phoneReady ? "Twilio" : null,
+    (settings.GOOGLE_CLIENT_ID || settings.GOOGLE_CLIENT_SECRET) && !googleReady ? "Google" : null,
+    (settings.APPLE_CLIENT_ID || settings.APPLE_CLIENT_SECRET) && !appleReady ? "Apple" : null,
+  ].filter(Boolean);
+  if (incompleteProviders.length) {
+    console.warn("[auth] Optional providers with incomplete settings:", incompleteProviders.join(", "));
   }
 
   return {

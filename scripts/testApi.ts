@@ -80,7 +80,8 @@ async function runTests() {
       stopped.then(() => { throw new Error("The isolated test server exited before it was ready."); }),
     ]);
     const suite = spawn(process.execPath, [
-      "--import", "tsx", "--test", "tests/api/platform.route.test.ts", "tests/api/twilioVerify.service.test.ts", "tests/api/normalizePhone.utils.test.ts",
+      "--import", "tsx", "--test", "tests/api/platform.route.test.ts", "tests/api/twilioVerify.service.test.ts",
+      "tests/api/normalizePhone.utils.test.ts", "tests/api/config.test.ts",
     ], {
       windowsHide: true,
       stdio: "inherit",
