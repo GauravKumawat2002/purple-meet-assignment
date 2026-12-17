@@ -59,7 +59,7 @@
 
 | Frame ID | Figma frame | Implemented browser behavior | Remaining evidence or difference |
 | --- | --- | --- | --- |
-| 1554 | C1 — Calls: Landing (Fans) | Fans tab and persisted bookings | Visual parity remains to be checked. |
+| 1554 | C1 — Calls: Landing (Fans) | Fans tab and persisted bookings | Compared at 1440 × 1024. The broad layout matches. Staging displays measured booking counts and a Fans/Brands switch, and lacks the design's AI agent summary. A long live username exposed a sidebar overflow. |
 | 1949 | C23 — Calls: View details · Fan request (Side panel) | Request details drawer | Visual parity remains to be checked. |
 | 2355 | C32 — Calls: After Decline (Priya refunded) | Decline confirmation and Undo | The UI confirms decline. Payments and refunds are outside the prototype integrations. |
 | 2725 | C36 — Calls: Decline · Fan (Modal) | Decline reason and note | Visual parity remains to be checked. |
@@ -86,6 +86,7 @@
 | SMS request accepted, SMS absent on the verified handset | Open | Retrieve the newest attempt from Twilio Verify logs and record the actual delivery outcome and error code. Retest with an approved number and confirm the OTP creates a session. The new app logs include the provider verification ID and avoid logging the phone or code. |
 | OTP screen previously implied that carrier delivery had happened | Fixed locally | The screen now asks for the code and offers email sign-in as a fallback. Verify the wording and fallback on the new deployment. |
 | Filled email modal was positioned like the empty form | Fixed locally | The desktop offset now follows frame 391. Recheck the live position and the mobile form after deployment. |
+| Long account URLs caused a horizontal scrollbar in the bookings sidebar | Fixed locally | Verify the reviewer account name and website link at desktop and mobile widths. |
 | Reviewers cannot use their own email for Resend's test sender | Open | A verified sender domain is needed to test self-service signup and resets to outside inboxes. A preverified reviewer login can be supplied separately. |
 | Google and Apple buttons cannot complete OAuth | Open | Finish provider setup and test callback, session creation, and guest return path. |
 | Full 1:1 visual comparison | Open | Capture each frame at its native Figma viewport. Compare type, spacing, assets and interactive overlays and record material differences. |

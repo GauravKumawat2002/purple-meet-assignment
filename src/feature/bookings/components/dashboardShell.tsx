@@ -39,13 +39,13 @@ export function DashboardShell({ active = "Bookings", children }: Props) {
         <Link href="/dashboard" className="inline-flex items-center gap-2"><span className="size-6 rounded-[6px] bg-ink" />Creators.app</Link>
         <button className="button" aria-expanded={menuOpen} aria-controls="dashboard-nav" onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? "Close menu" : "Menu"}</button>
       </div>
-      <aside id="dashboard-nav" className={(menuOpen ? "flex" : "hidden") + " min-h-0 flex-col gap-6 border-r border-line bg-[#f5f6f9] px-[21px] pt-[25px] pb-[25px] lg:sticky lg:top-0 lg:flex lg:h-dvh lg:overflow-auto"}>
+      <aside id="dashboard-nav" className={(menuOpen ? "flex" : "hidden") + " min-h-0 min-w-0 flex-col gap-6 border-r border-line bg-[#f5f6f9] px-[21px] pt-[25px] pb-[25px] lg:sticky lg:top-0 lg:flex lg:h-dvh lg:overflow-y-auto"}>
         <Link href="/dashboard" className="hidden items-center gap-2 text-base text-label lg:flex"><span className="size-6 rounded-[6px] bg-ink" /> Creators.app</Link>
-        <div className="grid gap-3">
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-3">
           <p className="eyebrow tracking-normal">Your website</p>
           <Link href="/website" className="panel flex min-h-[54px] items-center gap-3 rounded-[10px] px-2.5 text-[13px] text-label" style={{ fontFamily: "Manrope Variable, sans-serif" }}>
             <span className="grid size-8 shrink-0 place-items-center rounded-full bg-[#302e2b] text-xs font-semibold text-[#ff8a00]">{initials || "C"}</span>
-            <span className="truncate">{profile.data ? "creators.app/" + profile.data.username : "Preview your website"}</span><DesignIcon name="chevron" className="ml-auto" />
+            <span className="min-w-0 grow truncate">{profile.data ? "creators.app/" + profile.data.username : "Preview your website"}</span><DesignIcon name="chevron" className="shrink-0" />
           </Link>
         </div>
         <nav aria-label="Dashboard" className="grid gap-6">
