@@ -61,6 +61,13 @@ dialog::backdrop {
 		max-height: calc(100dvh - var(--dialog-top) - 12px);
 	}
 }
+@media (min-width: 640px) and (min-height: 900px) {
+	dialog.unavailable-date-dialog {
+		--calendar-top: clamp(16px, 50dvh - 452px, 80px);
+		margin-block: var(--calendar-top) auto;
+		max-height: calc(100dvh - var(--calendar-top) - 12px);
+	}
+}
 .auth-dialog::backdrop {
 	background: rgb(253 253 253 / 44%);
 }

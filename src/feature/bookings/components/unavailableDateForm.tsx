@@ -1,6 +1,7 @@
 ﻿"use client";
 
 import { useState } from "react";
+import { DesignIcon } from "@/components/designIcon";
 import { SurfaceDialog } from "@/components/surfaceDialog";
 import type { BookingSummary } from "@/types/api.types";
 import { type UnavailableRange } from "../data/availability.data";
@@ -16,7 +17,7 @@ type Props = {
 };
 const weekdays = ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"];
 
-/** Lets creators select an unavailable date range and review its sample booking conflicts. */
+/** Lets creators select unavailable days and review confirmed bookings in the chosen date range. */
 export function UnavailableDateForm({
 	ranges,
 	bookings,
@@ -43,6 +44,9 @@ export function UnavailableDateForm({
 		month.getMonth() + 1,
 		0,
 	).getDate();
+	const firstOfMonth = dateKey(month);
+	const lastOfMonth = dateKey(new Date(month.getFullYear(), month.getMonth(), days));
+	const unavailableThisMonth = ranges.filter((range) => range.start <= lastOfMonth && range.end >= firstOfMonth);
 	const timeZone =
 		timezone === "Asia/Kolkata (IST)" ? "Asia/Kolkata" : timezone;
 	const localeDate = new Intl.DateTimeFormat("sv-SE", {
@@ -108,9 +112,9 @@ export function UnavailableDateForm({
 	}
 
 	return (
-		<SurfaceDialog titleId="unavailable-date-title" onClose={onClose}>
+		<SurfaceDialog titleId="unavailable-date-title" onClose={onClose} className="unavailable-date-dialog">
 			<form
-				className="grid gap-4 p-6"
+				className="grid gap-[18px] p-5 sm:p-7"
 				onSubmit={(event) => {
 					event.preventDefault();
 					if (start && !overlaps)
@@ -177,7 +181,7 @@ export function UnavailableDateForm({
 							›
 						</button>
 					</div>
-					<div className="grid grid-cols-7 gap-1 text-center text-sm">
+					<div className="grid grid-cols-7 gap-1.5 text-center text-sm">
 						{weekdays.map((day) => (
 							<span key={day} className="text-xs text-subtle">
 								{day}
@@ -208,7 +212,7 @@ export function UnavailableDateForm({
 									disabled={booked}
 									onClick={() => pick(key)}
 									className={
-										"min-h-8 rounded-lg " +
+									"min-h-9 rounded-lg " +
 										(isSelected
 											? "bg-ink text-white"
 											: booked
@@ -221,15 +225,24 @@ export function UnavailableDateForm({
 							);
 						})}
 					</div>
+					{unavailableThisMonth.length > 0 && (
+						<ul className="mt-3 grid gap-1 text-xs leading-[14px] text-muted">
+							{unavailableThisMonth.map((range) => (
+								<li key={range.id}>
+									{brief(range.start)}{range.end !== range.start && " – " + brief(range.end)} already unavailable{range.note && " (" + range.note + ")"}
+								</li>
+							))}
+						</ul>
+					)}
 				</div>
 				{start && (
-					<p className="text-xs text-muted">
-						{brief(start)}
-						{selectedEnd !== start
-							? " – " + brief(selectedEnd)
-							: ""}{" "}
-						· {selectedDays} {selectedDays === 1 ? "day" : "days"}{" "}
-						unavailable
+					<p className="flex min-h-[37px] items-center gap-2 rounded-lg bg-wash px-3 py-2 text-[13px] text-muted">
+						<DesignIcon name="calendar" size={14} />
+						<span>
+							{brief(start)}
+							{selectedEnd !== start && " – " + brief(selectedEnd)}{" "}
+							· {selectedDays} {selectedDays === 1 ? "day" : "days"} unavailable
+						</span>
 					</p>
 				)}
 				{overlaps && (
@@ -237,10 +250,10 @@ export function UnavailableDateForm({
 						This range includes days that are already unavailable.
 					</p>
 				)}
-				<label className="grid gap-1 text-sm">
+				<label className="grid gap-1.5 text-[13px] leading-4">
 					Note for yourself (optional)
 					<input
-						className="field py-2 text-sm"
+						className="field h-10 py-2 text-sm"
 						placeholder="Goa shoot"
 						maxLength={80}
 						value={note}
@@ -248,7 +261,7 @@ export function UnavailableDateForm({
 					/>
 				</label>
 				{conflicts.length > 0 && (
-					<section className="rounded-xl bg-[#fff6e8] p-3 text-xs">
+					<section className="rounded-xl bg-[#fff6e8] p-3.5 text-xs leading-[17px]">
 						<h3 className="mb-2 font-semibold">
 							{conflicts.length} booked{" "}
 							{conflicts.length === 1
@@ -257,7 +270,7 @@ export function UnavailableDateForm({
 							on these days
 						</h3>
 						{conflicts.map(({ id, name, description }) => (
-							<p className="mb-1" key={id}>
+							<p className="mb-2.5" key={id}>
 								{name} · {description}
 							</p>
 						))}

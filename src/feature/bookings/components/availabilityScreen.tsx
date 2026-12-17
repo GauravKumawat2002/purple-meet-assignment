@@ -56,6 +56,13 @@ export function AvailabilityScreen() {
 		JSON.stringify(editing.settings) !==
 			JSON.stringify(editing.base.settings),
 	);
+	const changedHours = editing && JSON.stringify(editing.settings.hours) !== JSON.stringify(editing.base.settings.hours);
+
+	useEffect(() => {
+		if (!toast) return;
+		const timeout = window.setTimeout(() => setToast(""), 6_000);
+		return () => window.clearTimeout(timeout);
+	}, [toast]);
 
 	useEffect(() => {
 		if (!dirty) return;
@@ -459,15 +466,17 @@ export function AvailabilityScreen() {
 			{unsaved && (
 				<SurfaceDialog
 					titleId="unsaved-title"
+					maxWidth={440}
 					onClose={() => {
 						if (!saving) setUnsaved(null);
 					}}
 				>
-					<div className="grid gap-4 p-6 sm:p-7">
-						<h2 id="unsaved-title" className="text-xl">
+					<div className="grid gap-3.5 p-6">
+						<h2 id="unsaved-title" className="text-lg leading-[23px]">
 							Save changes to {tab}?
 						</h2>
-						<p className="text-sm text-muted">
+						<p className="min-h-[42px] text-sm leading-[21px] text-muted">
+							{changedHours ? "You changed your weekly hours. " : "You changed your settings. "}
 							{leaving
 								? "If you leave now, these changes won’t be saved."
 								: "Save your changes before you switch to " +
@@ -476,9 +485,9 @@ export function AvailabilityScreen() {
 										: "Availability") +
 									", or they’ll be lost."}
 						</p>
-						<div className="flex flex-wrap justify-end gap-2">
+						<div className="grid grid-cols-2 items-start gap-2.5">
 							<button
-								className="button"
+								className="button min-h-[42px]"
 								disabled={saving}
 								onClick={() => {
 									setEditing(null);
@@ -489,19 +498,7 @@ export function AvailabilityScreen() {
 								Discard
 							</button>
 							<button
-								className="button"
-								disabled={saving}
-								onClick={() => setUnsaved(null)}
-							>
-								{leaving
-									? "Keep editing"
-									: "Stay on " +
-										(tab === "availability"
-											? "Availability"
-											: "Pricing")}
-							</button>
-							<button
-								className="button button-dark"
+								className="button button-dark min-h-10"
 								disabled={saving}
 								onClick={() => void save(unsaved)}
 							>
@@ -512,17 +509,27 @@ export function AvailabilityScreen() {
 										: "Save " + tab}
 							</button>
 						</div>
+						<button
+							type="button"
+							className="text-center text-xs leading-[17px] text-muted hover:text-ink"
+							disabled={saving}
+							onClick={() => setUnsaved(null)}
+						>
+							{leaving ? "Keep editing" : tab === "availability" ? "Stay on Availability" : "Stay on Pricing"}
+						</button>
 					</div>
 				</SurfaceDialog>
 			)}
 			{toast && (
 				<div
 					role="status"
-					className="panel fixed right-4 bottom-20 left-4 z-20 flex w-fit max-w-[calc(100%-2rem)] items-center gap-3 px-4 py-3 text-sm bg-[#228858] text-white shadow-lg sm:right-auto sm:left-1/2 sm:-translate-x-1/2"
+					className={`group fixed bottom-20 left-1/2 z-20 flex min-h-[41px] w-max max-w-[calc(100%-2rem)] -translate-x-1/2 items-center gap-3 rounded-lg bg-[#248653] px-4 py-2 text-sm leading-[17px] text-white shadow-lg sm:bottom-8 ${toast === "Pricing saved" ? "" : "sm:w-[382px]"}`}
 				>
+					<span aria-hidden="true" className="grid size-4 shrink-0 place-items-center font-bold">✓</span>
 					{toast}
 					<button
-						className="text-xl"
+						type="button"
+						className="grid size-5 shrink-0 place-items-center rounded text-lg sm:absolute sm:left-full sm:ml-2 sm:bg-[#248653] sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100"
 						aria-label="Dismiss notification"
 						onClick={() => setToast("")}
 					>
