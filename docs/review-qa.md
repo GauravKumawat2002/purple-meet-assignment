@@ -17,7 +17,9 @@
 | Phone request | Partial | Staging exposed the phone option, accepted a request for the verified Twilio trial number, and showed the OTP form. The tester reported no SMS. There is no confirmed delivery or live OTP session. |
 | Google and Apple sign-in | Open | Staging currently reports both disabled. Google branding was started. Apple credentials are pending. |
 | Guest-to-creator booking lifecycle | Passed | A signed-in guest returned to the published booking page, sent a request, and the creator opened its details, declined, undid the decline and accepted it. The confirmed call was still present after a browser reload. |
-| Availability and pricing | In progress | Reviewer sign-in and the staging Availability route passed. See the local behavior pass for weekly hours, pricing, blackout and conflict coverage. |
+| Availability and pricing | Passed for saved settings | Both unsaved-change dialogs opened. Timezone and price edits each survived a reload against Neon, then the test restored the initial values. Blackout, inline hours and copy behavior have earlier local coverage. |
+| Reviewer entry | Passed | Both preverified staging logins work, and the guest can open the published booking form. Credentials are stored outside Git. |
+| Auth fallback and filled email geometry | Passed on staging for these checks | At 1440 × 960, empty and filled email cards have source top offsets of 174.5 px and 223 px, each 560 px wide. A mocked SMS response on the live build reached the OTP form, and Use email instead returned to the email form at 390 px with no horizontal overflow. |
 | Payments, refunds and live call | Prototype only | Declines change booking state, and the call lobby opens a preview. Live payment/refund and media integrations are absent. |
 
 ## Design frame checklist
@@ -87,3 +89,21 @@
 | Reviewers cannot use their own email for Resend's test sender | Open | A verified sender domain is needed to test self-service signup and resets to outside inboxes. A preverified reviewer login can be supplied separately. |
 | Google and Apple buttons cannot complete OAuth | Open | Finish provider setup and test callback, session creation, and guest return path. |
 | Full 1:1 visual comparison | Open | Capture each frame at its native Figma viewport. Compare type, spacing, assets and interactive overlays and record material differences. |
+
+## Desktop auth geometry
+
+Measured at 1440 × 960 on staging commit `3ca76df`. Numbers are top and height in pixels. Captures of the SMS challenge and recovery inbox used mocked delivery responses to avoid sending more messages. All measured cards were 560 px wide at left 440 px. The phone, password and OTP spacing adjustments below follow this measurement and need remeasurement after deployment.
+
+| Figma frame | Figma top / height | Staging top / height | Result |
+| --- | --- | --- | --- |
+| Empty email (4) | 174.5 / 611 | 174.5 / 611 | Geometry matches. |
+| Filled email (391) | 223 / 611 | 223 / 611 | Geometry matches after fix. CTA copy follows the supplied screenshot. |
+| Existing password (37, 444) | 251 / 458 | 245 / 470 | Desktop form padding reduced locally. |
+| New password (60, 467) | 267 / 453 | 233 / 494 | Open. The app's password requirement and account switch affect height. |
+| Weak password (1352) | 267 / 453 | 217 / 526 | Open. Measure inline feedback and footer placement. |
+| Phone (155, 424) | 262 / 435 | 255 / 450 | Desktop bottom padding reduced locally. |
+| OTP (133, 516) | 287 / 386 | 265 / 430 | The email fallback moved into the resend row locally. |
+| Incorrect OTP (1408) | 287 / 425 | 243.6 / 472.8 | Open. Remeasure after moving the email fallback. |
+| Reset request (1321) | 251 / 346 | 271.6 / 344.8 | Open. The staging card is about 21 px lower. |
+| Recovery inbox (1336) | 251 / 386 | 239.6 / 408.8 | Open. The staging card is taller with reset guidance. |
+| Invalid email (1481) | 174.5 / 650 | 158.5 / 643 | Open. The error increases card height around its center. |

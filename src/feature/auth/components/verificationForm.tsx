@@ -122,17 +122,22 @@ export function VerificationForm({ phone, onVerify, onBack, onUseEmail }: Props)
 					{error}
 				</p>
 			)}
-			<div className="text-center text-xs text-muted">
-				Didn&apos;t get a code?{" "}
-				<button
-					type="button"
-					disabled={seconds > 0 || pending}
-					className="font-medium text-label"
-					onClick={() => void resend()}
-				>
-					{seconds
-						? "Resend in 00:" + String(seconds).padStart(2, "0")
-						: "Resend code"}
+			<div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-xs text-muted">
+				<span>
+					Didn&apos;t get a code?{" "}
+					<button
+						type="button"
+						disabled={seconds > 0 || pending}
+						className="font-medium text-label"
+						onClick={() => void resend()}
+					>
+						{seconds
+							? "Resend in 00:" + String(seconds).padStart(2, "0")
+							: "Resend code"}
+					</button>
+				</span>
+				<button type="button" disabled={pending} className="font-medium text-label underline" onClick={onUseEmail}>
+					Use email instead
 				</button>
 			</div>
 			<button
@@ -140,9 +145,6 @@ export function VerificationForm({ phone, onVerify, onBack, onUseEmail }: Props)
 				disabled={pending || code.length !== 6}
 			>
 				{pending ? "Please wait…" : "Verify code"}
-			</button>
-			<button type="button" disabled={pending} className="justify-self-center text-sm font-semibold text-muted underline" onClick={onUseEmail}>
-				Use email instead
 			</button>
 		</form>
 	);

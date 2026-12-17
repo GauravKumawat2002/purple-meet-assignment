@@ -245,8 +245,8 @@ export function AuthScreen({
 									? "sm:pt-12 " +
 										(step === "email"
 											? "sm:pb-8"
-											: "sm:pb-12")
-									: "sm:py-12")
+									: "sm:pb-[33px]")
+								: step === "signIn" ? "sm:py-[42px]" : "sm:py-12")
 							}
 						>
 							{!isIdentity && (
