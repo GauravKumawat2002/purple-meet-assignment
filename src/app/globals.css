@@ -44,6 +44,11 @@ dialog::backdrop {
 .auth-dialog::backdrop {
 	background: rgb(253 253 253 / 44%);
 }
+@media (min-width: 640px) and (min-height: 850px) {
+	.auth-email-filled {
+		translate: 0 48.5px;
+	}
+}
 dialog :is(h1, h2)[tabindex="-1"]:focus {
 	outline: none;
 }

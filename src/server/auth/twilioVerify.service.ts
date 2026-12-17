@@ -17,11 +17,19 @@ export function createTwilioVerify(accountSid: string, authToken: string, servic
   }
 
   return {
-    /** Requests a code generated and delivered by Twilio. */
+    /** Requests a code and records the provider's verification ID for delivery diagnostics. */
     async send(phone: string) {
       const recipient = phoneSchema.parse(phone);
       const response = await post("Verifications", { To: recipient, Channel: "sms" });
-      if (!response.ok) throw new Error("SMS delivery failed.");
+      if (!response.ok) {
+        console.warn("[twilio-verify] start rejected", response.status);
+        throw new Error("Couldn’t request an SMS code. Try again or use email.");
+      }
+      const result = await response.json() as { sid?: string; status?: string };
+      if (result.status !== "pending") throw new Error("Couldn’t start verification. Try again or use email.");
+      if (typeof result.sid === "string" && /^VE[a-f0-9]{32}$/i.test(result.sid)) {
+        console.info("[twilio-verify] request pending", result.sid);
+      }
     },
 
     /** Accepts a code only if Twilio marks the verification approved. */

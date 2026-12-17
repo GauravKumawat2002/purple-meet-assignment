@@ -5,10 +5,10 @@ import { DesignIcon } from "@/components/designIcon";
 import { codeSchema } from "@/feature/auth/schemas/auth.schema";
 import { sendPhoneCode, verifyPhoneCode } from "../service/auth.service";
 
-type Props = { phone: string; onVerify: () => void; onBack: () => void };
+type Props = { phone: string; onVerify: () => void; onBack: () => void; onUseEmail: () => void };
 
-/** Renders the six-digit demo verification form and its resend countdown. */
-export function VerificationForm({ phone, onVerify, onBack }: Props) {
+/** Renders the SMS challenge, resend countdown and email fallback. */
+export function VerificationForm({ phone, onVerify, onBack, onUseEmail }: Props) {
 	const [code, setCode] = useState("");
 	const [seconds, setSeconds] = useState(30);
 	const [error, setError] = useState("");
@@ -41,7 +41,7 @@ export function VerificationForm({ phone, onVerify, onBack }: Props) {
 		}
 	}
 
-	/** Requests a new code and starts the resend timer after delivery is accepted. */
+	/** Restarts the resend timer after the provider accepts a fresh delivery request. */
 	async function resend() {
 		setPending(true);
 		try {
@@ -81,7 +81,7 @@ export function VerificationForm({ phone, onVerify, onBack }: Props) {
 					Enter verification code
 				</h1>
 				<p className="mt-1 text-muted">
-					We sent a 6-digit code to {phone}.
+					Enter the 6-digit SMS code for {phone}.
 				</p>
 			</div>
 			<label className="relative block w-full">
@@ -140,6 +140,9 @@ export function VerificationForm({ phone, onVerify, onBack }: Props) {
 				disabled={pending || code.length !== 6}
 			>
 				{pending ? "Please wait…" : "Verify code"}
+			</button>
+			<button type="button" disabled={pending} className="justify-self-center text-sm font-semibold text-muted underline" onClick={onUseEmail}>
+				Use email instead
 			</button>
 		</form>
 	);

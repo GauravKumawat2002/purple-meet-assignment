@@ -1,0 +1,89 @@
+# Purple Meet review QA
+
+## Current release
+
+- Live app is on [Vercel staging](https://purple-meet-assignment-staging.vercel.app/auth). The staging database is Neon PostgreSQL. All three migrations, the overlap exclusion constraint, and the required app tables were verified against Neon.
+- The production demo and full-stack staging deployment use separate Vercel projects. This audit targets staging.
+- The 45 rows below were inventoried from the original downloaded `Assignment.fig` using its native frame dimensions. IDs identify frames in the local FigCraft import. The earlier [Figma behavior pass](figma-qa.md) records functional coverage against local PostgreSQL. Visual parity and live coverage are recorded separately here.
+
+## Live end-to-end evidence
+
+| Flow | Result | Evidence |
+| --- | --- | --- |
+| Email signup and verification | Passed | One real Resend message showed Delivered. Redeeming its staging link created a session and opened profile onboarding. |
+| Existing email and password | Passed | A clean 390 px browser opened a protected route, signed in, and reached profile onboarding. |
+| Required avatar, invalid file, crop, save and reload | Passed | Staging rejected the missing and unsupported image, accepted a 320 px PNG, showed the crop preview, and returned the persisted avatar after reload. |
+| Creator website and booking setup | Passed | Changed theme and font, saved, then opened the first-time booking screen and followed its setup link to availability. |
+| Phone request | Partial | Staging exposed the phone option, accepted a request for the verified Twilio trial number, and showed the OTP form. The tester reported no SMS. There is no confirmed delivery or live OTP session. |
+| Google and Apple sign-in | Open | Staging currently reports both disabled. Google branding was started. Apple credentials are pending. |
+| Guest-to-creator booking lifecycle | Passed | A signed-in guest returned to the published booking page, sent a request, and the creator opened its details, declined, undid the decline and accepted it. The confirmed call was still present after a browser reload. |
+| Availability and pricing | In progress | Reviewer sign-in and the staging Availability route passed. See the local behavior pass for weekly hours, pricing, blackout and conflict coverage. |
+| Payments, refunds and live call | Prototype only | Declines change booking state, and the call lobby opens a preview. Live payment/refund and media integrations are absent. |
+
+## Design frame checklist
+
+### 01 — Creator Registration & Login
+
+| Frame ID | Figma frame | Implemented browser behavior | Remaining evidence or difference |
+| --- | --- | --- | --- |
+| 4 | 3a — Sign In or Sign Up (Creator) — ACC-001 | Sign-in entry, email and provider controls | Google and Apple require provider setup. Email is live. |
+| 37 | 3b — Continue with Email (Existing Account) — ACC-001 | Password form for an existing account | Visual parity remains to be checked. |
+| 60 | 3c — Continue with Email (New Account) — ACC-001 | New-account password form | Visual parity remains to be checked. |
+| 82 | 3f — Profile Completion (Creator) — PRO-001 | Profile completion | Visual parity remains to be checked. |
+| 109 | Landing Page — Lo-Fi (Dummy) | Landing page and sign-in entry | Visual parity remains to be checked. |
+| 133 | 3e — OTP Verification — ACC-004 | SMS code entry | Staging accepted the live request. The tester did not receive the SMS. |
+| 155 | 3a — Sign In or Sign Up via Phone (Creator) — ACC-001a | Country code and phone input | Staging phone form is enabled; handset delivery remains open. |
+| 272 | 3f — Profile Completion (Creator) — Upload Error (Invalid File) | Invalid type and size messages | Visual parity remains to be checked. |
+| 304 | 3f — Profile Completion (Creator) — Upload Error (Invalid File) | Photo required message | Visual parity remains to be checked. |
+| 336 | 3f — Profile Completion (Creator) — Crop Photo (Upload Failed) | Crop error and retry | Visual parity remains to be checked. |
+| 391 | 3a — Sign In or Sign Up (Creator) — Filled (Active) | Filled email and enabled button | At 1440 × 960, the source card is 560 × 611 px, left 440 px and top 223 px. Live staging was 48.5 px high. The desktop position was corrected locally. Font weight and CTA alignment still differ from the local Figma export. |
+| 424 | 3a — Sign In or Sign Up via Phone (Creator) — Filled (Active) | Filled phone and enabled send | Visual parity remains to be checked. |
+| 444 | 3b — Continue with Email (Existing Account) — Filled (Active) | Filled existing password | Visual parity remains to be checked. |
+| 467 | 3c — Continue with Email (New Account) — Filled (Active) | Filled new password | Visual parity remains to be checked. |
+| 489 | 3f — Profile Completion (Creator) — Filled (Active) | Filled profile details | Visual parity remains to be checked. |
+| 516 | 3e — OTP Verification — Filled (Active) | Filled SMS code | Visual parity remains to be checked. |
+| 544 | 3f — Profile Completion (Creator) — PRO-002 | Saved avatar and replacement control | Visual parity remains to be checked. |
+| 571 | 3g — Your Website (Preview + Customize) — New | Website theme and font settings | Visual parity remains to be checked. |
+| 1240 | 3f — Profile Completion (Creator) — Crop Photo (After Upload) | Image crop and zoom | Visual parity remains to be checked. |
+| 1321 | 3b-recovery-1 — Reset Password (Request) — ACC-006 | Reset request form | Visual parity remains to be checked. |
+| 1336 | 3b-recovery-2 — Check Your Inbox — ACC-006 | Reset inbox confirmation | Visual parity remains to be checked. |
+| 1352 | 3c — Continue with Email (New Account) — Error (Weak Password) | Weak password feedback | Visual parity remains to be checked. |
+| 1380 | 3b — Continue with Email (Existing Account) — Error (Incorrect Password) | Wrong password rejected | Visual parity remains to be checked. |
+| 1408 | 3e — OTP Verification — Error (Incorrect Code) | Incorrect SMS code rejected | Visual parity remains to be checked. |
+| 1441 | 3f — Profile Completion (Creator) — Error (Username Taken) | Username conflict and suggestions | Visual parity remains to be checked. |
+| 1481 | 3a — Sign In or Sign Up (Creator) — Error (Invalid Email) | Invalid email rejected | Visual parity remains to be checked. |
+
+### Bookings
+
+| Frame ID | Figma frame | Implemented browser behavior | Remaining evidence or difference |
+| --- | --- | --- | --- |
+| 1554 | C1 — Calls: Landing (Fans) | Fans tab and persisted bookings | Visual parity remains to be checked. |
+| 1949 | C23 — Calls: View details · Fan request (Side panel) | Request details drawer | Visual parity remains to be checked. |
+| 2355 | C32 — Calls: After Decline (Priya refunded) | Decline confirmation and Undo | The UI confirms decline. Payments and refunds are outside the prototype integrations. |
+| 2725 | C36 — Calls: Decline · Fan (Modal) | Decline reason and note | Visual parity remains to be checked. |
+| 3099 | C49 — Calls: Upcoming call · More menu (⋯) | Upcoming call actions | Visual parity remains to be checked. |
+| 3407 | C48 — Calls: Join window open (10 min before) | Lobby opens ten minutes before start | Lobby is interactive. The call itself is a preview. |
+| 3785 | C50 — Calls: Call has started (Join now) | Started state and join preview | Join is interactive. Live media is outside the prototype integrations. |
+| 4161 | C51 — Any page: Upcoming call notification (10 min before) | Upcoming call notification | Notification is implemented on Home; cross-page behavior still needs an audit. |
+| 4304 | C51b — Any page: Call started notification | Started call notification | Notification is implemented on Home; cross-page behavior still needs an audit. |
+| 4451 | C26 — Availability: Copy hours (Popover) | Copy hours popover | Visual parity remains to be checked. |
+| 4758 | C25 — Availability: + Add hours (inline edit) | Inline time editor | Visual parity remains to be checked. |
+| 5060 | C0 (alt) — Bookings: First-time intro (Hero + Get started) | First-time bookings introduction | Visual parity remains to be checked. |
+| 5224 | C5 — Calls: Availability & pricing · Availability tab | Availability settings | Visual parity remains to be checked. |
+| 5510 | C26b — Availability: Copy again (days already match) | Copy to matching days | Visual parity remains to be checked. |
+| 5830 | C40 — Availability: Save · Saving… | Saving state | Visual parity remains to be checked. |
+| 6095 | C40b — Availability: Save · Changes saved (Toast) | Saved confirmation | Visual parity remains to be checked. |
+| 6354 | C41 — Availability: Unsaved changes (Modal) | Unsaved exit dialog | Visual parity remains to be checked. |
+| 6650 | C42 — Availability: Switching tab with unsaved changes (Modal) | Unsaved tab switch dialog | Visual parity remains to be checked. |
+| 7020 | C27 — Availability: Add unavailable days (Modal) | Blackout date range and conflict | Visual parity remains to be checked. |
+
+## Open issues and work in progress
+
+| Issue | Status | Verification needed |
+| --- | --- | --- |
+| SMS request accepted, SMS absent on the verified handset | Open | Retrieve the newest attempt from Twilio Verify logs and record the actual delivery outcome and error code. Retest with an approved number and confirm the OTP creates a session. The new app logs include the provider verification ID and avoid logging the phone or code. |
+| OTP screen previously implied that carrier delivery had happened | Fixed locally | The screen now asks for the code and offers email sign-in as a fallback. Verify the wording and fallback on the new deployment. |
+| Filled email modal was positioned like the empty form | Fixed locally | The desktop offset now follows frame 391. Recheck the live position and the mobile form after deployment. |
+| Reviewers cannot use their own email for Resend's test sender | Open | A verified sender domain is needed to test self-service signup and resets to outside inboxes. A preverified reviewer login can be supplied separately. |
+| Google and Apple buttons cannot complete OAuth | Open | Finish provider setup and test callback, session creation, and guest return path. |
+| Full 1:1 visual comparison | Open | Capture each frame at its native Figma viewport. Compare type, spacing, assets and interactive overlays and record material differences. |

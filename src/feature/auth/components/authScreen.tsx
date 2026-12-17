@@ -85,6 +85,7 @@ export function AuthScreen({
 	const isIdentity = step === "email" || step === "phone";
 	const isRecovery = step === "reset" || step === "inbox";
 	const isPassword = step === "signIn" || step === "signUp";
+	const filledEmail = step === "email" && !error && emailSchema.safeParse(email).success;
 	const description = {
 		email: "Please sign in or sign up below.",
 		phone: "Please sign in or sign up below.",
@@ -196,7 +197,8 @@ export function AuthScreen({
 					(step === "profile"
 						? "auth-profile-dialog sm:translate-y-[43px]"
 						: "") +
-					(isRecovery ? " sm:-translate-y-[36px]" : "")
+					(isRecovery ? " sm:-translate-y-[36px]" : "") +
+					(filledEmail ? " auth-email-filled" : "")
 				}
 				onClose={() => router.push("/")}
 			>
@@ -230,6 +232,7 @@ export function AuthScreen({
 						phone={fullPhone}
 						onVerify={authenticated}
 						onBack={() => move("phone")}
+						onUseEmail={() => move("email")}
 					/>
 				) : (
 					<>
