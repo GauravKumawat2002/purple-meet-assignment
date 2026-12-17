@@ -7,7 +7,7 @@ export type PendingBookingView = BookingRequest & { revision: number };
 export function bookingRequestView(
 	booking: BookingSummary,
 	now: number,
-	conflict: boolean,
+	conflictingRequests: number,
 ): PendingBookingView {
 	const start = new Date(booking.startsAt);
 	const end = new Date(booking.endsAt);
@@ -36,7 +36,7 @@ export function bookingRequestView(
 		name: booking.name,
 		handle: booking.handle,
 		revision: booking.revision,
-		conflict,
+		conflictingRequests,
 		history: booking.category === "brand" ? "Brand request" : "Fan request",
 		call:
 			(booking.mode === "video" ? "Video" : "Voice") +

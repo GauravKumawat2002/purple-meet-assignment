@@ -89,12 +89,12 @@ export function BookingsScreen({
 			bookingRequestView(
 				item,
 				now,
-				pendingRecords.some(
+				pendingRecords.filter(
 					(other) =>
 						other.id !== item.id &&
 						other.startsAt < item.endsAt &&
 						other.endsAt > item.startsAt,
-				),
+				).length,
 			),
 		);
 	const upcoming = all
@@ -336,6 +336,7 @@ export function BookingsScreen({
 							<BookingRequestCard
 								key={request.id}
 								request={request}
+								pending={mutations.change.isPending}
 								onDetails={() => {
 									setError("");
 									setDialog({ kind: "details", request });
@@ -439,7 +440,18 @@ export function BookingsScreen({
 												Details
 											</button>
 										)}
-										<div className="relative">
+										<div
+											className="relative"
+											onBlur={(event) => {
+												if (menu === item.id && !event.currentTarget.contains(event.relatedTarget)) setMenu("");
+											}}
+											onKeyDown={(event) => {
+												if (menu !== item.id || event.key !== "Escape") return;
+												event.preventDefault();
+												setMenu("");
+												event.currentTarget.querySelector("button")?.focus();
+											}}
+										>
 											<button
 												type="button"
 												className="grid size-8 place-items-center rounded-md text-muted hover:bg-wash"

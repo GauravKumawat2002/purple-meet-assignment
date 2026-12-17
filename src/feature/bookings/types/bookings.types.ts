@@ -8,7 +8,7 @@ export type BookingRequest = {
   expires: string;
   time: string;
   message: string;
-  conflict?: boolean;
+  conflictingRequests: number;
   photo?: string;
 };
 

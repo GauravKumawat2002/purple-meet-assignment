@@ -73,9 +73,9 @@ export function RequestDetails({
 						<div>
 							<dt className="text-xs text-subtle">When</dt>
 							<dd className="text-sm">{request.time}</dd>
-							{request.conflict && (
+							{request.conflictingRequests > 0 && (
 								<dd className="mt-1 text-xs text-subtle">
-									1 other request for this time — the first
+									{request.conflictingRequests} other {request.conflictingRequests === 1 ? "request" : "requests"} for this time — the first
 									one you accept gets the slot.
 								</dd>
 							)}
