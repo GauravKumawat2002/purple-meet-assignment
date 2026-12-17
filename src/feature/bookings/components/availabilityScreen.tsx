@@ -205,7 +205,7 @@ export function AvailabilityScreen() {
 						</select>
 					</label>
 					<button
-						className="button button-dark min-h-[40px] min-w-[146px]"
+						className={`button button-dark min-h-10 ${saving ? "min-w-[92px]" : "min-w-[146px]"}`}
 						disabled={!dirty || saving}
 						onClick={() => void save()}
 					>
@@ -523,10 +523,10 @@ export function AvailabilityScreen() {
 			{toast && (
 				<div
 					role="status"
-					className={`group fixed bottom-20 left-1/2 z-20 flex min-h-[41px] w-max max-w-[calc(100%-2rem)] -translate-x-1/2 items-center gap-3 rounded-lg bg-[#248653] px-4 py-2 text-sm leading-[17px] text-white shadow-lg sm:bottom-8 ${toast === "Pricing saved" ? "" : "sm:w-[382px]"}`}
+					className={`group fixed bottom-20 left-[50vw] z-20 flex min-h-[41px] w-max max-w-[calc(100%-2rem)] -translate-x-1/2 items-center gap-3 rounded-lg bg-[#248653] px-4 py-2 text-[13px] leading-[17px] text-white shadow-lg sm:bottom-8 ${toast === "Pricing saved" ? "" : "sm:w-[382px]"}`}
 				>
 					<span aria-hidden="true" className="grid size-4 shrink-0 place-items-center font-bold">✓</span>
-					{toast}
+					<span className="min-w-0 sm:whitespace-nowrap">{toast}</span>
 					<button
 						type="button"
 						className="grid size-5 shrink-0 place-items-center rounded text-lg sm:absolute sm:left-full sm:ml-2 sm:bg-[#248653] sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100"
