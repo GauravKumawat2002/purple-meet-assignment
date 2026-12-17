@@ -16,6 +16,7 @@
   website: "/api/website",
   bookingLink: "/api/website/booking-link",
   publicBooking: (username: string) => "/api/creators/" + encodeURIComponent(username) + "/booking",
+  guestBookingRequests: (username: string) => "/api/creators/" + encodeURIComponent(username) + "/booking/requests",
   bookings: {
     list: "/api/bookings",
     action: (bookingId: string) => "/api/bookings/" + encodeURIComponent(bookingId),

@@ -1,7 +1,7 @@
-﻿import { and, eq, gt } from "drizzle-orm";
+﻿import { and, desc, eq, gt } from "drizzle-orm";
 import type { z } from "zod";
 import { days, type fanRequestSchema } from "@/feature/bookings/schemas/booking.schema";
-import type { AvailabilitySettings } from "@/types/api.types";
+import type { AvailabilitySettings, GuestBookingRequest } from "@/types/api.types";
 import type { Database } from "../db/database";
 import { availability, booking, creatorProfile } from "../db/platform.schema";
 import { ApiError } from "../http/apiError";
@@ -65,6 +65,31 @@ export async function getPublishedBookingPage(db: Database, username: string) {
     rules: creator.settings.rules,
     pricing: creator.settings.pricing,
   };
+}
+
+/** Reads recent booking decisions only for the guest who originally made those requests. */
+export async function listGuestBookingRequests(db: Database, username: string, guestId: string): Promise<GuestBookingRequest[]> {
+  const creator = await findPublishedCreator(db, username);
+  const rows = await db.select({
+    id: booking.id,
+    mode: booking.mode,
+    startsAt: booking.startsAt,
+    expiresAt: booking.expiresAt,
+    status: booking.status,
+    declineMessage: booking.declineMessage,
+    shareLink: booking.shareLink,
+  }).from(booking).where(and(eq(booking.creatorId, creator.id), eq(booking.guestId, guestId)))
+    .orderBy(desc(booking.updatedAt), desc(booking.id)).limit(20);
+  const now = new Date();
+
+  return rows.map((row) => ({
+    id: row.id,
+    mode: row.mode,
+    startsAt: row.startsAt.toISOString(),
+    status: row.status === "pending" && row.expiresAt && row.expiresAt <= now ? "expired" : row.status,
+    decisionMessage: row.status === "declined" ? row.declineMessage || null : null,
+    canRebook: row.status === "declined" && row.shareLink === true,
+  }));
 }
 
 /** Publishes or unpublishes the signed-in creator's public booking link. */

@@ -34,6 +34,9 @@ button:disabled {
 dialog::backdrop {
 	background: rgb(24 23 29 / 36%);
 }
+.request-details-dialog::backdrop {
+	background: rgb(24 23 29 / 23%);
+}
 .auth-dialog {
 	background: white;
 	border-radius: 24px;

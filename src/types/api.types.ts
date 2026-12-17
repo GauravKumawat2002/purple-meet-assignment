@@ -14,6 +14,14 @@ export type FanBookingInput = z.infer<typeof fanRequestSchema>;
 export type PublicBookingPage = Pick<AvailabilitySettings, "hours" | "rules" | "pricing" | "timezone"> & { username: string; name: string };
 
 export type BookingStatus = "pending" | "accepted" | "declined" | "cancelled";
+export type GuestBookingRequest = {
+  id: string;
+  mode: "video" | "voice";
+  startsAt: string;
+  status: BookingStatus | "expired";
+  decisionMessage: string | null;
+  canRebook: boolean;
+};
 export type BookingSummary = {
   id: string;
   name: string;

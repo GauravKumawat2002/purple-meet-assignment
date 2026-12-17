@@ -5,16 +5,20 @@ import { useState, type FormEvent } from "react";
 import { useAuthSessionQuery } from "@/feature/auth/queries/auth.queries";
 import { fanRequestSchema } from "../schemas/booking.schema";
 import {
+	useGuestBookingRequestsQuery,
 	usePublicBookingQuery,
 	useRequestBookingMutation,
 } from "../queries/bookings.queries";
 import { formatTimeSlot } from "../utils/formatTimeSlot.utils";
+import { GuestBookingRequests } from "./guestBookingRequests";
 import { PublicBookingRequestSkeleton, PublicBookingScreenSkeleton } from "./skeletons/publicBookingScreen.skeleton";
 
 /** Presents a creator's published offering and submits booking requests for signed-in guests. */
 export function PublicBookingScreen({ username }: { username: string }) {
 	const page = usePublicBookingQuery(username);
 	const session = useAuthSessionQuery();
+	const userId = session.data?.user.id;
+	const requests = useGuestBookingRequestsQuery(username, userId);
 	const mutation = useRequestBookingMutation();
 	const [error, setError] = useState("");
 	const [sent, setSent] = useState(false);
@@ -96,13 +100,22 @@ export function PublicBookingScreen({ username }: { username: string }) {
 					))}
 				</dl>
 			</section>
-			<section className="panel p-5">
+			{userId && requests.data && <GuestBookingRequests requests={requests.data} onRebook={() => setSent(false)} />}
+			{userId && requests.isError && (
+				<p role="alert" className="text-sm text-muted">
+					Couldn’t load your booking requests.{" "}
+					<button type="button" className="underline" onClick={() => void requests.refetch()}>Retry</button>
+				</p>
+			)}
+			<section id="request-booking" className="panel p-5">
 				<h2 className="text-lg font-semibold">Request a call</h2>
 				{sent ? (
-					<p role="status" className="mt-3">
-						Request sent. The creator will review it before it’s
-						confirmed.
-					</p>
+					<div className="mt-3 grid gap-2">
+						<p role="status">Request sent. The creator will review it before it’s confirmed.</p>
+						<button type="button" className="justify-self-start text-sm underline" onClick={() => setSent(false)}>
+							Request another call
+						</button>
+					</div>
 				) : session.isPending ? (
 					<PublicBookingRequestSkeleton />
 				) : !session.data?.user ? (

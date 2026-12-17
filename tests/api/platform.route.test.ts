@@ -9,7 +9,7 @@ import sharp from "sharp";
 import { openDatabase } from "../../src/server/db/database";
 import { user } from "../../src/server/db/auth.schema";
 import { booking } from "../../src/server/db/platform.schema";
-import type { AvailabilityResponse, BookingSummary, CreatorProfile } from "../../src/types/api.types";
+import type { AvailabilityResponse, BookingSummary, CreatorProfile, GuestBookingRequest } from "../../src/types/api.types";
 
 const origin = process.env.TEST_API_ORIGIN;
 const databaseUrl = process.env.TEST_DATABASE_URL;
@@ -212,22 +212,53 @@ test("creator API across authentication, privacy, scheduling and concurrency", {
     const pending = snapshot.find((record) => record.status === "pending");
     assert.ok(winner && pending);
     acceptedId = winner.id;
+    const pendingGuest = pending.id === firstRequest.id ? guest : other;
+    const otherGuest = pending.id === firstRequest.id ? other : guest;
+    const guestRequests = publicUrl + "/requests";
+    await call(guestRequests, { status: 401 });
+    const privateHistory = await call(guestRequests, { jar: pendingGuest.jar });
+    assert.match(privateHistory.headers.get("cache-control") ?? "", /no-store/);
+    assert.deepEqual(await value(guestRequests, { jar: creator.jar }), []);
     await call("/api/bookings/" + pending.id, { method: "PATCH", body: { action: "accept", revision: 0 }, jar: creator.jar, status: 409 });
     const declined = await value<BookingSummary>("/api/bookings/" + pending.id, {
-      method: "PATCH", body: { action: "decline", revision: 0, reason: "Other", message: "Thank you for the request.", shareLink: false }, jar: creator.jar,
+      method: "PATCH", body: { action: "decline", revision: 0, reason: "Other", message: "Thank you for the request.", shareLink: true }, jar: creator.jar,
     });
     assert.equal(declined.status, "declined");
+    assert.deepEqual(await value<GuestBookingRequest[]>(guestRequests, { jar: pendingGuest.jar }), [{
+      id: pending.id, mode: "video", startsAt, status: "declined", decisionMessage: "Thank you for the request.", canRebook: true,
+    }]);
+    const otherHistory = await value<GuestBookingRequest[]>(guestRequests, { jar: otherGuest.jar });
+    assert.deepEqual(otherHistory.map(({ id, decisionMessage, canRebook }) => [id, decisionMessage, canRebook]), [[winner.id, null, false]]);
     const restored = await value<BookingSummary>("/api/bookings/" + pending.id, {
       method: "PATCH", body: { action: "undo-decline", revision: declined.revision }, jar: creator.jar,
     });
     assert.equal(restored.status, "pending");
-    await database.db.update(booking).set({ expiresAt: new Date(0) }).where(eq(booking.id, restored.id));
-    await call("/api/bookings/" + pending.id, { method: "PATCH", body: { action: "accept", revision: restored.revision }, jar: creator.jar, status: 409 });
+    const [reopened] = await value<GuestBookingRequest[]>(guestRequests, { jar: pendingGuest.jar });
+    assert.equal(reopened.decisionMessage, null);
+    assert.equal(reopened.canRebook, false);
+    const declinedWithoutLink = await value<BookingSummary>("/api/bookings/" + pending.id, {
+      method: "PATCH", body: { action: "decline", revision: restored.revision, reason: "Other", message: "", shareLink: false }, jar: creator.jar,
+    });
+    const [inviteHidden] = await value<GuestBookingRequest[]>(guestRequests, { jar: pendingGuest.jar });
+    assert.equal(inviteHidden.status, "declined");
+    assert.equal(inviteHidden.canRebook, false);
+    const pendingAgain = await value<BookingSummary>("/api/bookings/" + pending.id, {
+      method: "PATCH", body: { action: "undo-decline", revision: declinedWithoutLink.revision }, jar: creator.jar,
+    });
+    await database.db.update(booking).set({ expiresAt: new Date(0) }).where(eq(booking.id, pendingAgain.id));
+    await call("/api/bookings/" + pending.id, { method: "PATCH", body: { action: "accept", revision: pendingAgain.revision }, jar: creator.jar, status: 409 });
+    assert.equal((await value<GuestBookingRequest[]>(guestRequests, { jar: pendingGuest.jar }))[0].status, "expired");
     await call("/api/bookings", { method: "POST", body: { name: "Calendar test", startsAt }, jar: creator.jar, status: 409 });
     const adjacent = new Date(date.getTime() + 30 * 60_000).toISOString();
-    await call("/api/bookings", { method: "POST", body: { name: "Calendar test", startsAt: adjacent }, jar: creator.jar, status: 201 });
-    assert.deepEqual(await value("/api/bookings/cancel-upcoming", { method: "POST", body: {}, jar: creator.jar }), { count: 2 });
+    const anotherCall = await value<BookingSummary>("/api/bookings", { method: "POST", body: { name: "Calendar test", startsAt: adjacent }, jar: creator.jar, status: 201 });
+    const cancelled = await value<BookingSummary>("/api/bookings/" + anotherCall.id, {
+      method: "PATCH", body: { action: "cancel", revision: anotherCall.revision }, jar: creator.jar,
+    });
+    assert.equal(cancelled.status, "cancelled");
+    assert.equal((await value<GuestBookingRequest[]>(guestRequests, { jar: otherGuest.jar }))[0].status, "accepted");
+    assert.deepEqual(await value("/api/bookings/cancel-upcoming", { method: "POST", body: {}, jar: creator.jar }), { count: 1 });
     assert.equal((await value<BookingSummary[]>("/api/bookings", { jar: creator.jar })).find(({ id }) => id === acceptedId)?.status, "cancelled");
+    assert.equal((await value<GuestBookingRequest[]>(guestRequests, { jar: otherGuest.jar }))[0].status, "cancelled");
     await value("/api/website/booking-link", { method: "PUT", jar: creator.jar, body: { published: false } });
     await call(publicUrl, { status: 404 });
   });

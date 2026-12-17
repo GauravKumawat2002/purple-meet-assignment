@@ -4,12 +4,16 @@ type Props = {
 	call: UpcomingBooking;
 	stage: CallStage;
 	countdown: string;
+	lobbyOpensAt: string;
+	minutesSinceStart: number;
 	onJoin: () => void;
 };
 
 /** Shows the next call, its current join window and lobby action. */
-export function NextCallCard({ call, stage, countdown, onJoin }: Props) {
-	const status = stage === "live" ? "In progress" : "in " + countdown;
+export function NextCallCard({ call, stage, countdown, lobbyOpensAt, minutesSinceStart, onJoin }: Props) {
+	const status = stage === "live"
+		? minutesSinceStart > 0 ? "Started " + minutesSinceStart + " min ago" : "Just started"
+		: "in " + countdown;
 	return (
 		<section className="grid gap-3 rounded-[15px] bg-ink p-5 text-white">
 			<div className="flex items-center justify-between gap-2 text-xs">
@@ -31,12 +35,13 @@ export function NextCallCard({ call, stage, countdown, onJoin }: Props) {
 			</div>
 			<button
 				type="button"
-				className="button min-h-[34px] border-transparent bg-white py-1.5 text-xs text-ink disabled:bg-[#302f36] disabled:text-[#bbb7c2]"
+				className={"button min-h-[34px] border-transparent py-1.5 text-xs disabled:bg-[#302f36] disabled:text-[#bbb7c2] " +
+					(stage === "live" ? "button-danger" : "bg-white text-ink")}
 				disabled={stage === "upcoming"}
 				onClick={onJoin}
 			>
 				{stage === "upcoming"
-					? "Lobby opens 10 minutes before"
+					? "Opens at " + lobbyOpensAt
 					: stage === "soon"
 						? "Join call"
 						: "Join now"}
@@ -45,7 +50,7 @@ export function NextCallCard({ call, stage, countdown, onJoin }: Props) {
 				{stage === "upcoming"
 					? "You can join 10 minutes before the call."
 					: stage === "soon"
-						? "The lobby is available."
+						? "Check your camera and mic in the lobby."
 						: "This is a call preview."}
 			</p>
 		</section>

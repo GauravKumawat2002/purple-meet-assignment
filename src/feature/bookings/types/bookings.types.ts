@@ -14,6 +14,7 @@ export type BookingRequest = {
 
 export type UpcomingBooking = {
   id: string;
+  revision: number;
   name: string;
   day: string;
   date: string;

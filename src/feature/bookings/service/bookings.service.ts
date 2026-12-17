@@ -7,6 +7,7 @@ import type {
 	BookingSummary,
 	BrandCall,
 	FanBookingInput,
+	GuestBookingRequest,
 	PublicBookingPage,
 } from "@/types/api.types";
 
@@ -81,6 +82,16 @@ export async function getPublicBooking(username: string, signal?: AbortSignal) {
 	return (
 		await apiClient.get<ApiSuccess<PublicBookingPage>>(
 			endpoints.publicBooking(username),
+			{ signal },
+		)
+	).data.data;
+}
+
+/** Loads the guest's own requests from a specific creator's booking page. */
+export async function getGuestBookingRequests(username: string, signal?: AbortSignal) {
+	return (
+		await apiClient.get<ApiSuccess<GuestBookingRequest[]>>(
+			endpoints.guestBookingRequests(username),
 			{ signal },
 		)
 	).data.data;

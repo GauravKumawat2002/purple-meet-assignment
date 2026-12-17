@@ -20,6 +20,7 @@ export function upcomingBookingView(booking: BookingSummary): UpcomingBooking {
 				}).format(booking.priceRupees);
 	return {
 		id: booking.id,
+		revision: booking.revision,
 		name: booking.name,
 		day: new Intl.DateTimeFormat("en-IN", { weekday: "short" }).format(
 			begin,

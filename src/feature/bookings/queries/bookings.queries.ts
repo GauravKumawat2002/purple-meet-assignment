@@ -7,6 +7,7 @@ import {
 	createBrandCall,
 	getAvailability,
 	getBookings,
+	getGuestBookingRequests,
 	getPublicBooking,
 	requestBooking,
 	saveAvailability,
@@ -16,6 +17,7 @@ import {
 const key = {
 	list: ["bookings", "list"],
 	availability: ["bookings", "availability"],
+	guestRequests: ["bookings", "guest-requests"],
 } as const;
 
 /** Loads the current creator's bookings. */
@@ -79,7 +81,23 @@ export function usePublicBookingQuery(username: string) {
 	});
 }
 
+/** Keeps private request decisions scoped to the authenticated guest and creator. */
+export function useGuestBookingRequestsQuery(username: string, userId: string | undefined) {
+	return useQuery({
+		queryKey: [...key.guestRequests, username, userId],
+		queryFn: ({ signal }) => getGuestBookingRequests(username, signal),
+		enabled: Boolean(userId),
+	});
+}
+
 /** Submits one guest request and leaves slot acceptance to the creator. */
 export function useRequestBookingMutation() {
-	return useMutation({ mutationFn: requestBooking });
+	const client = useQueryClient();
+	const userId = useAuthSessionQuery().data?.user.id;
+	return useMutation({
+		mutationFn: requestBooking,
+		onSuccess: (_, { username }) => {
+			void client.invalidateQueries({ queryKey: [...key.guestRequests, username, userId] });
+		},
+	});
 }

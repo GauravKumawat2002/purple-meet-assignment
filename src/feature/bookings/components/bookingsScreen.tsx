@@ -44,7 +44,7 @@ const RequestDetails = lazy(() =>
 type Tab = "fans" | "brands";
 type Dialog =
 	| { kind: "details" | "decline"; request: PendingBookingView }
-	| { kind: "booking" | "lobby"; booking: UpcomingBooking }
+	| { kind: "booking" | "lobby" | "cancel"; booking: UpcomingBooking }
 	| { kind: "past" | "cancelAll" | "schedule" };
 
 /** Implements the booking request list, upcoming calls and related review states. */
@@ -117,8 +117,9 @@ export function BookingsScreen({
 	const showsStats = dialog?.kind !== "details" && dialog?.kind !== "decline";
 	const next = upcoming[0];
 	const nextRecord = next && all.find((item) => item.id === next.id);
+	const nextStartsAt = nextRecord ? Date.parse(nextRecord.startsAt) : 0;
 	const minutesToNext = nextRecord
-		? Math.ceil((Date.parse(nextRecord.startsAt) - now) / 60_000)
+		? Math.ceil((nextStartsAt - now) / 60_000)
 		: 0;
 	const nextWindow = nextRecord && bookingWindow(nextRecord, now);
 	const nextStage = nextWindow === "live" || nextWindow === "soon" ? nextWindow : "upcoming";
@@ -182,6 +183,21 @@ export function BookingsScreen({
 						? failure.message
 						: "Couldn’t undo the decline.",
 			});
+		}
+	}
+
+	/** Cancels only the confirmed call selected from its row menu. */
+	async function cancelCall(booking: UpcomingBooking) {
+		setError("");
+		try {
+			await mutations.change.mutateAsync({
+				id: booking.id,
+				action: { action: "cancel", revision: booking.revision },
+			});
+			closeDialog();
+			setToast({ text: "Call canceled · " + booking.name });
+		} catch (failure) {
+			setError(failure instanceof Error ? failure.message : "Couldn’t cancel the call.");
 		}
 	}
 
@@ -397,14 +413,19 @@ export function BookingsScreen({
 												Starts in {countdown}
 											</span>
 										) : item.id === next?.id ? (
+											<>
+											<span className={"rounded-full px-2 py-1 text-xs " + (nextStage === "live" ? "bg-red-50 text-red-700" : "bg-emerald-50 text-emerald-800")}>
+												{nextStage === "live" ? "Live" : "Starts in " + countdown}
+											</span>
 											<button
-												className="button button-dark min-h-8 py-1 text-xs"
+												className={"button min-h-8 py-1 text-xs " + (nextStage === "live" ? "button-danger" : "button-dark")}
 												onClick={() => openLobby(item)}
 											>
 												{nextStage === "live"
 													? "Join now"
 													: "Join"}
 											</button>
+											</>
 										) : (
 											<button
 												className="button min-h-8 py-1 text-xs"
@@ -438,30 +459,21 @@ export function BookingsScreen({
 												⋯
 											</button>
 											{menu === item.id && (
-												<div className="panel absolute top-full right-0 z-10 min-w-[195px] p-1.5 shadow-lg">
+											<div className="panel absolute top-full right-0 z-10 grid w-[200px] p-1.5 shadow-lg">
 													<button
-														className="block w-full rounded p-2 text-left text-sm hover:bg-wash"
+													type="button"
+													className="min-h-[35px] rounded-md px-2 text-left text-sm text-red-700 hover:bg-wash"
+													disabled={item.id === next?.id && nextStage === "live"}
 														onClick={() => {
 															setMenu("");
+														setError("");
 															setDialog({
-																kind: "booking",
+															kind: "cancel",
 																booking: item,
 															});
 														}}
 													>
-														View details
-													</button>
-													<button
-														className="block w-full rounded p-2 text-left text-sm text-red-600 hover:bg-wash"
-														onClick={() => {
-															setMenu("");
-															setDialog({
-																kind: "cancelAll",
-															});
-														}}
-													>
-														Cancel all upcoming
-														calls
+													Cancel call
 													</button>
 												</div>
 											)}
@@ -475,6 +487,18 @@ export function BookingsScreen({
 								</p>
 							)}
 						</div>
+					{upcoming.length > (nextStage === "live" ? 1 : 0) && (
+						<button
+							type="button"
+							className="button button-danger mt-6 justify-self-center"
+							onClick={() => {
+								setError("");
+								setDialog({ kind: "cancelAll" });
+							}}
+						>
+							Cancel all upcoming calls
+						</button>
+					)}
 					</section>
 				</div>
 				<aside className="grid gap-4">
@@ -483,6 +507,8 @@ export function BookingsScreen({
 							call={next}
 							stage={nextStage}
 							countdown={countdown}
+							lobbyOpensAt={new Intl.DateTimeFormat("en-IN", { hour: "numeric", minute: "2-digit" }).format(nextStartsAt - 10 * 60_000)}
+							minutesSinceStart={Math.max(0, Math.floor((now - nextStartsAt) / 60_000))}
 							onJoin={() => openLobby(next)}
 						/>
 					)}
@@ -562,6 +588,29 @@ export function BookingsScreen({
 											There are no past calls yet.
 										</p>
 									)}
+								</>
+							)}
+							{activeDialog.kind === "cancel" && (
+								<>
+									<h2 id="booking-dialog-title" className="text-xl">
+										Cancel the call with {activeDialog.booking.name}?
+									</h2>
+									<p className="text-sm text-muted">
+										{activeDialog.booking.day} {activeDialog.booking.date} · {activeDialog.booking.time}
+									</p>
+									<div className="flex flex-wrap justify-end gap-2">
+										<button type="button" className="button" disabled={mutations.change.isPending} onClick={closeDialog}>
+											Keep call
+										</button>
+										<button
+											type="button"
+											className="button button-danger"
+											disabled={mutations.change.isPending}
+											onClick={() => void cancelCall(activeDialog.booking)}
+										>
+											{mutations.change.isPending ? "Canceling…" : "Cancel call"}
+										</button>
+									</div>
 								</>
 							)}
 							{activeDialog.kind === "cancelAll" && (
@@ -739,7 +788,7 @@ export function BookingsScreen({
 									{error}
 								</p>
 							)}
-							<button
+							{activeDialog.kind !== "cancel" && <button
 								type="button"
 								className="button justify-self-end"
 								onClick={closeDialog}
@@ -747,7 +796,7 @@ export function BookingsScreen({
 								{activeDialog.kind === "cancelAll"
 									? "Keep calls"
 									: "Close"}
-							</button>
+							</button>}
 						</div>
 					</SurfaceDialog>
 				)}
@@ -755,9 +804,12 @@ export function BookingsScreen({
 			{toast && (
 				<div
 					role="status"
-					className="fixed right-4 bottom-4 left-4 z-20 flex w-fit max-w-[calc(100%-2rem)] items-center gap-3 rounded-xl bg-ink px-4 py-3 text-sm text-white shadow-xl sm:right-8 sm:left-auto"
+					className={toast.undo
+						? "group fixed bottom-8 left-[50vw] z-20 flex min-h-[41px] w-[370px] max-w-[calc(100%-2rem)] -translate-x-1/2 items-center gap-3 rounded-lg bg-[#248653] px-4 py-2 text-[13px] leading-[17px] text-white shadow-xl"
+						: "fixed right-4 bottom-4 left-4 z-20 flex w-fit max-w-[calc(100%-2rem)] items-center gap-3 rounded-xl bg-ink px-4 py-3 text-sm text-white shadow-xl sm:right-8 sm:left-auto"}
 				>
-					{toast.text}
+					{toast.undo && <span aria-hidden="true" className="grid size-4 shrink-0 place-items-center font-bold">✓</span>}
+					<span className="grow break-words">{toast.text}</span>
 					{toast.undo && (
 						<button
 							type="button"
@@ -769,8 +821,9 @@ export function BookingsScreen({
 						</button>
 					)}
 					<button
+						type="button"
 						aria-label="Dismiss notification"
-						className="text-xl"
+						className={toast.undo ? "shrink-0 text-lg sm:absolute sm:left-full sm:ml-2 sm:rounded sm:bg-[#248653] sm:px-1.5 sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100" : "text-xl"}
 						onClick={() => setToast(null)}
 					>
 						×
