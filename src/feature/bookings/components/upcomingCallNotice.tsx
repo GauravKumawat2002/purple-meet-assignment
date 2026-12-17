@@ -5,6 +5,7 @@ import { useBookingClock } from "../hooks/useBookingClock.hook";
 import { useBookingsQuery } from "../queries/bookings.queries";
 import { useUpcomingCallNoticeStore } from "../store/upcomingCallNotice.store";
 import { bookingWindow } from "../utils/bookingWindow.utils";
+import { UpcomingCallNoticeSkeleton } from "./skeletons/upcomingCallNotice.skeleton";
 
 type Props = {
   aboveFooter?: boolean;
@@ -14,10 +15,17 @@ type Props = {
 
 /** Shows the next confirmed call during its join window on creator workspace pages. */
 export function UpcomingCallNotice({ aboveFooter, belowHeader, onOpenLobby }: Props) {
-  const { data } = useBookingsQuery();
+  const { data, isLoading } = useBookingsQuery();
   const now = useBookingClock();
   const muted = useUpcomingCallNoticeStore((state) => state.muted);
   const mute = useUpcomingCallNoticeStore((state) => state.mute);
+  const cardClassName = [
+    "panel pointer-events-none fixed right-4 left-4 z-10 max-w-[360px] rounded-2xl p-4 shadow-lg sm:left-auto sm:w-[360px] lg:right-6 lg:bottom-auto",
+    aboveFooter ? "bottom-24" : "bottom-5",
+    belowHeader ? "lg:top-24" : "lg:top-6",
+  ].join(" ");
+  if (isLoading) return <UpcomingCallNoticeSkeleton className={cardClassName} />;
+
   const next = data?.filter((item) => {
     const stage = bookingWindow(item, now);
     return stage === "soon" || stage === "live";
@@ -39,14 +47,7 @@ export function UpcomingCallNotice({ aboveFooter, belowHeader, onOpenLobby }: Pr
   }
 
   return (
-    <section
-      aria-label="Upcoming call notification"
-      className={[
-        "panel pointer-events-none fixed right-4 left-4 z-10 max-w-[360px] rounded-2xl p-4 shadow-lg sm:left-auto sm:w-[360px] lg:right-6 lg:bottom-auto",
-        aboveFooter ? "bottom-24" : "bottom-5",
-        belowHeader ? "lg:top-24" : "lg:top-6",
-      ].join(" ")}
-    >
+    <section aria-label="Upcoming call notification" className={cardClassName}>
       <div className="flex gap-3">
         <span className="grid size-10 shrink-0 place-items-center rounded-full bg-wash">{next.name.charAt(0)}</span>
         <div className="min-w-0 grow" aria-live="polite">

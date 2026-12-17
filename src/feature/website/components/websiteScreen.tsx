@@ -16,6 +16,7 @@ import {
 	useWebsiteQuery,
 } from "../queries/website.queries";
 import { CreatorPagePreview } from "./creatorPagePreview";
+import { WebsiteScreenSkeleton } from "./skeletons/websiteScreen.skeleton";
 
 /** Lets the creator preview and locally save the design's color and font choices. */
 export function WebsiteScreen() {
@@ -25,6 +26,9 @@ export function WebsiteScreen() {
 	const saveWebsite = useSaveWebsiteMutation();
 	const [draft, setSettings] = useState<WebsiteSettings | null>(null);
 	const [error, setError] = useState("");
+	if (session.isPending || (session.data?.user && website.isPending))
+		return <WebsiteScreenSkeleton />;
+
 	const settings = draft ?? website.data?.settings ?? defaultWebsite;
 	const username = website.data?.username ?? "aanya";
 
@@ -174,7 +178,7 @@ export function WebsiteScreen() {
 			<div className="mt-[42px] flex flex-wrap gap-[17px]">
 				<button
 					type="button"
-					disabled={session.isPending || saveWebsite.isPending}
+					disabled={saveWebsite.isPending}
 					className="button min-h-16 min-w-[200px] justify-start border-transparent bg-[#5a2af5] text-base text-white hover:bg-[#4a20e5] sm:min-w-[278px]"
 					onClick={() => void continueToBookings()}
 				>

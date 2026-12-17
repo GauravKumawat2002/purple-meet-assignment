@@ -1,5 +1,6 @@
 ﻿import { Suspense } from "react";
 import { ResetPasswordForm } from "@/feature/auth/components/resetPasswordForm";
+import LoadingPasswordRecovery from "./loading";
 
 export const metadata = { referrer: "no-referrer" };
 
@@ -16,7 +17,7 @@ export default function ResetPasswordPage({
 	searchParams,
 }: PageProps<"/auth/reset">) {
 	return (
-		<Suspense fallback={<p className="p-8">Loading recovery…</p>}>
+		<Suspense fallback={<LoadingPasswordRecovery />}>
 			<ResetRoute searchParams={searchParams} />
 		</Suspense>
 	);

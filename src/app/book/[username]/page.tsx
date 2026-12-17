@@ -1,6 +1,7 @@
 ﻿import { Suspense } from "react";
 import { PublicBookingScreen } from "@/feature/bookings/components/publicBookingScreen";
 import { usernameSchema } from "@/feature/auth/schemas/auth.schema";
+import LoadingPublicBooking from "./loading";
 
 /** Loads and validates the public booking link's username. */
 async function PublicBookingRoute({
@@ -22,7 +23,7 @@ export default function PublicBookingPage({
 	params,
 }: PageProps<"/book/[username]">) {
 	return (
-		<Suspense fallback={<p className="p-8">Loading booking page…</p>}>
+		<Suspense fallback={<LoadingPublicBooking />}>
 			<PublicBookingRoute params={params} />
 		</Suspense>
 	);
