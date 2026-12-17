@@ -71,7 +71,7 @@
 | 4451 | C26 — Availability: Copy hours (Popover) | Copy hours popover | Visual parity remains to be checked. |
 | 4758 | C25 — Availability: + Add hours (inline edit) | Inline time editor | Visual parity remains to be checked. |
 | 5060 | C0 (alt) — Bookings: First-time intro (Hero + Get started) | First-time bookings introduction | Visual parity remains to be checked. |
-| 5224 | C5 — Calls: Availability & pricing · Availability tab | Availability settings | Visual parity remains to be checked. |
+| 5224 | C5 — Calls: Availability & pricing · Availability tab | Availability settings | Compared at 1440 × 1024. The live two-column layout is present. The explicit Availability/Pricing control adds vertical space above the weekly hours panel compared with the local reference. |
 | 5510 | C26b — Availability: Copy again (days already match) | Copy to matching days | Visual parity remains to be checked. |
 | 5830 | C40 — Availability: Save · Saving… | Saving state | Visual parity remains to be checked. |
 | 6095 | C40b — Availability: Save · Changes saved (Toast) | Saved confirmation | Visual parity remains to be checked. |
@@ -84,16 +84,16 @@
 | Issue | Status | Verification needed |
 | --- | --- | --- |
 | SMS request accepted, SMS absent on the verified handset | Open | Retrieve the newest attempt from Twilio Verify logs and record the actual delivery outcome and error code. Retest with an approved number and confirm the OTP creates a session. The new app logs include the provider verification ID and avoid logging the phone or code. |
-| OTP screen previously implied that carrier delivery had happened | Fixed locally | The screen now asks for the code and offers email sign-in as a fallback. Verify the wording and fallback on the new deployment. |
-| Filled email modal was positioned like the empty form | Fixed locally | The desktop offset now follows frame 391. Recheck the live position and the mobile form after deployment. |
-| Long account URLs caused a horizontal scrollbar in the bookings sidebar | Fixed locally | Verify the reviewer account name and website link at desktop and mobile widths. |
+| OTP screen previously implied that carrier delivery had happened | Verified on staging | The screen asks for the code and the email fallback returns to sign-in. The test intercepted the SMS request and did not send another OTP. |
+| Filled email modal was positioned like the empty form | Verified on staging | The desktop offset follows frame 391, and the sign-in form fits the 390 px viewport. |
+| Long account URLs caused a horizontal scrollbar in the bookings sidebar | Verified on staging | The long reviewer username fits the sidebar without horizontal scrolling at 1440 px and 390 px. |
 | Reviewers cannot use their own email for Resend's test sender | Open | A verified sender domain is needed to test self-service signup and resets to outside inboxes. A preverified reviewer login can be supplied separately. |
 | Google and Apple buttons cannot complete OAuth | Open | Finish provider setup and test callback, session creation, and guest return path. |
 | Full 1:1 visual comparison | Open | Capture each frame at its native Figma viewport. Compare type, spacing, assets and interactive overlays and record material differences. |
 
 ## Desktop auth geometry
 
-Measured at 1440 × 960 on staging commit `3ca76df`. Numbers are top and height in pixels. Captures of the SMS challenge and recovery inbox used mocked delivery responses to avoid sending more messages. All measured cards were 560 px wide at left 440 px. The phone, password and OTP spacing adjustments below follow this measurement and need remeasurement after deployment.
+Measured at 1440 × 960. Numbers are top and height in pixels. Captures of the SMS challenge and recovery inbox used mocked delivery responses to avoid sending more messages. All measured cards were 560 px wide at left 440 px. Phone and OTP were remeasured after staging release `6fa5bad`. Other measurements are from `3ca76df`.
 
 | Figma frame | Figma top / height | Staging top / height | Result |
 | --- | --- | --- | --- |
@@ -102,8 +102,8 @@ Measured at 1440 × 960 on staging commit `3ca76df`. Numbers are top and height 
 | Existing password (37, 444) | 251 / 458 | 245 / 470 | Desktop form padding reduced locally. |
 | New password (60, 467) | 267 / 453 | 233 / 494 | Open. The app's password requirement and account switch affect height. |
 | Weak password (1352) | 267 / 453 | 217 / 526 | Open. Measure inline feedback and footer placement. |
-| Phone (155, 424) | 262 / 435 | 255 / 450 | Desktop bottom padding reduced locally. |
-| OTP (133, 516) | 287 / 386 | 265 / 430 | The email fallback moved into the resend row locally. |
+| Phone (155, 424) | 262 / 435 | 262.5 / 435 | Phone entry dimensions reverified after padding fix. |
+| OTP (133, 516) | 287 / 386 | 287 / 386 | Geometry reverified after moving the email fallback into the resend row. |
 | Incorrect OTP (1408) | 287 / 425 | 243.6 / 472.8 | Open. Remeasure after moving the email fallback. |
 | Reset request (1321) | 251 / 346 | 271.6 / 344.8 | Open. The staging card is about 21 px lower. |
 | Recovery inbox (1336) | 251 / 386 | 239.6 / 408.8 | Open. The staging card is taller with reset guidance. |
