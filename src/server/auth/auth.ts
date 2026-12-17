@@ -6,6 +6,7 @@ import { phoneSchema } from "@/feature/auth/schemas/auth.schema";
 import { databaseSchema, type Database } from "../db/database";
 import type { RuntimeConfig } from "../runtime/config";
 import { createAuthDelivery } from "./authDelivery.service";
+import { createTwilioVerify } from "./twilioVerify.service";
 
 export const minimumPasswordLength = 15;
 export const maximumPasswordLength = 128;
@@ -13,12 +14,17 @@ export const maximumPasswordLength = 128;
 /** Configures verified identities, persisted sessions and optional delivery providers. */
 export function createAuth(config: RuntimeConfig, db: Database) {
   const delivery = createAuthDelivery(config);
+  const { TWILIO_ACCOUNT_SID: accountSid, TWILIO_AUTH_TOKEN: authToken, TWILIO_VERIFY_SERVICE_SID: serviceSid } = config;
+  const verify = !config.devDelivery && accountSid && authToken && serviceSid
+    ? createTwilioVerify(accountSid, authToken, serviceSid)
+    : undefined;
   return betterAuth({
     appName: "Creators.app",
     baseURL: config.origin,
     secret: config.BETTER_AUTH_SECRET,
     database: drizzleAdapter(db, { provider: "pg", schema: databaseSchema }),
     trustedOrigins: config.capabilities.apple ? [config.origin, "https://appleid.apple.com"] : [config.origin],
+    disabledPaths: ["/phone-number/request-password-reset", "/phone-number/reset-password"],
     advanced: {
       useSecureCookies: config.secureCookies,
       ipAddress: { ipAddressHeaders: config.AUTH_TRUSTED_IP_HEADER ? [config.AUTH_TRUSTED_IP_HEADER] : [] },
@@ -63,7 +69,8 @@ export function createAuth(config: RuntimeConfig, db: Database) {
         expiresIn: 5 * 60,
         allowedAttempts: 4,
         phoneNumberValidator: (phone) => phoneSchema.safeParse(phone).success,
-        sendOTP: ({ phoneNumber: phone, code }) => delivery.sms(phone, code),
+        sendOTP: ({ phoneNumber: phone, code }) => verify ? verify.send(phone) : delivery.sms(phone, code),
+        verifyOTP: verify ? ({ phoneNumber: phone, code }) => verify.check(phone, code) : undefined,
         signUpOnVerification: {
           /** Derives a non-routable account email without exposing the verified phone number. */
           getTempEmail: (phone) => createHmac("sha256", config.BETTER_AUTH_SECRET).update(phone).digest("hex").slice(0, 48) + "@phone.invalid",

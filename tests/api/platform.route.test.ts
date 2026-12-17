@@ -244,6 +244,8 @@ test("creator API across authentication, privacy, scheduling and concurrency", {
   await suite.test("mobile verification and atomically bounded code delivery", async () => {
     const phone = "+1555" + String(Number.parseInt(createHash("sha256").update(runId).digest("hex").slice(0, 8), 16) % 10_000_000).padStart(7, "0");
     const jar: Jar = new Map();
+    await call("/api/auth/phone-number/request-password-reset", { method: "POST", body: { phoneNumber: phone }, jar, status: 404 });
+    await call("/api/auth/phone-number/reset-password", { method: "POST", body: { phoneNumber: phone, otp: "123456", newPassword: testPassword }, jar, status: 404 });
     await call("/api/auth/phone-number/send-otp", { method: "POST", body: { phoneNumber: phone }, jar });
     const code = await delivery("otp", phone);
     assert.match(code, /^\d{6}$/);

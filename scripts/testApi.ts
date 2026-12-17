@@ -77,7 +77,9 @@ async function runTests() {
       waitForApi(origin),
       stopped.then(() => { throw new Error("The isolated test server exited before it was ready."); }),
     ]);
-    const suite = spawn(process.execPath, ["--import", "tsx", "--test", "tests/api/platform.route.test.ts"], {
+    const suite = spawn(process.execPath, [
+      "--import", "tsx", "--test", "tests/api/platform.route.test.ts", "tests/api/twilioVerify.service.test.ts",
+    ], {
       windowsHide: true,
       stdio: "inherit",
       env: { ...process.env, TEST_API_ORIGIN: origin, TEST_DATABASE_URL: connection, TEST_AUTH_LOG: logPath },

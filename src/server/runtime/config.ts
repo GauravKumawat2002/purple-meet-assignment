@@ -12,6 +12,7 @@ const runtimeSchema = z.object({
   TWILIO_ACCOUNT_SID: z.string().regex(/^AC[a-fA-F0-9]{32}$/).optional(),
   TWILIO_AUTH_TOKEN: z.string().min(16).optional(),
   TWILIO_FROM: z.e164().optional(),
+  TWILIO_VERIFY_SERVICE_SID: z.string().regex(/^VA[a-fA-F0-9]{32}$/).optional(),
   GOOGLE_CLIENT_ID: z.string().min(1).optional(),
   GOOGLE_CLIENT_SECRET: z.string().min(1).optional(),
   APPLE_CLIENT_ID: z.string().min(1).optional(),
@@ -35,7 +36,10 @@ export function readRuntimeConfig(env: NodeJS.ProcessEnv = process.env) {
   const devDelivery = settings.AUTH_DEV_DELIVERY === "true";
   const verifyEmail = settings.AUTH_REQUIRE_EMAIL_VERIFICATION === "true";
   const smtpReady = Boolean(settings.SMTP_URL && settings.SMTP_FROM);
-  const phoneReady = Boolean(settings.TWILIO_ACCOUNT_SID && settings.TWILIO_AUTH_TOKEN && settings.TWILIO_FROM);
+  const phoneReady = Boolean(settings.TWILIO_ACCOUNT_SID && settings.TWILIO_AUTH_TOKEN &&
+    (settings.TWILIO_FROM || settings.TWILIO_VERIFY_SERVICE_SID));
+  const phoneConfigured = Boolean(settings.TWILIO_ACCOUNT_SID || settings.TWILIO_AUTH_TOKEN ||
+    settings.TWILIO_FROM || settings.TWILIO_VERIFY_SERVICE_SID);
   const googleReady = Boolean(settings.GOOGLE_CLIENT_ID && settings.GOOGLE_CLIENT_SECRET);
   const appleReady = Boolean(settings.APPLE_CLIENT_ID && settings.APPLE_CLIENT_SECRET);
 
@@ -48,7 +52,7 @@ export function readRuntimeConfig(env: NodeJS.ProcessEnv = process.env) {
   if (verifyEmail && !smtpReady && !devDelivery) throw new ConfigurationError("Email verification needs SMTP or local console delivery.");
   if (production && !local && !settings.AUTH_TRUSTED_IP_HEADER) throw new ConfigurationError("Configure the trusted proxy's client IP header.");
   if (Boolean(settings.SMTP_URL || settings.SMTP_FROM) !== smtpReady ||
-      Boolean(settings.TWILIO_ACCOUNT_SID || settings.TWILIO_AUTH_TOKEN || settings.TWILIO_FROM) !== phoneReady ||
+      phoneConfigured !== phoneReady ||
       Boolean(settings.GOOGLE_CLIENT_ID || settings.GOOGLE_CLIENT_SECRET) !== googleReady ||
       Boolean(settings.APPLE_CLIENT_ID || settings.APPLE_CLIENT_SECRET) !== appleReady) {
     throw new ConfigurationError("Complete or remove the values for each configured delivery or identity provider.");
