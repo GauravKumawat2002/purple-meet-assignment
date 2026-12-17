@@ -2,10 +2,12 @@
 
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { useState, type FormEvent } from "react";
+import { lazy, Suspense, useState, type FormEvent } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useStore } from "zustand";
 import { DesignIcon } from "@/components/designIcon";
+import { LoadingStatus } from "@/components/skeletons/loadingStatus";
+import { SkeletonBlock } from "@/components/skeletons/skeletonBlock";
 import { SurfaceDialog } from "@/components/surfaceDialog";
 import { HomeScreen } from "@/feature/home/components/homeScreen";
 import {
@@ -27,7 +29,15 @@ import {
 } from "../service/auth.service";
 import { createAuthStore, type AuthStep } from "../store/auth.store";
 import { CreatorProfileForm } from "./creatorProfileForm";
-import { VerificationForm } from "./verificationForm";
+import { AuthMethodsSkeleton } from "./skeletons/authScreen.skeleton";
+import { CreatorProfileFormSkeleton } from "./skeletons/creatorProfileForm.skeleton";
+import { VerificationFormSkeleton } from "./skeletons/verificationForm.skeleton";
+
+const VerificationForm = lazy(() =>
+	import("./verificationForm").then(({ VerificationForm }) => ({
+		default: VerificationForm,
+	})),
+);
 
 const titles = {
 	email: "Welcome to Creators.app",
@@ -67,7 +77,7 @@ export function AuthScreen({
 	const [store] = useState(() => createAuthStore(initialStep));
 	const step = useStore(store, (value) => value.step);
 	const setStep = useStore(store, (value) => value.moveTo);
-	const { data: capabilities, isError: unavailable } =
+	const { data: capabilities, isError: unavailable, isPending: loadingMethods } =
 		useAuthCapabilitiesQuery();
 	const session = useAuthSessionQuery();
 	const profile = useCreatorProfileQuery(
@@ -205,9 +215,12 @@ export function AuthScreen({
 				{step === "profile" ? (
 					session.isPending ||
 					(session.data?.user && profile.isPending) ? (
-						<div className="p-10">
-							<h1 id="auth-title">Loading profile…</h1>
-						</div>
+						<>
+							<h1 id="auth-title" className="sr-only">Creator profile</h1>
+							<LoadingStatus label="Loading creator profile">
+								<CreatorProfileFormSkeleton />
+							</LoadingStatus>
+						</>
 					) : session.data?.user ? (
 						<CreatorProfileForm
 							initialProfile={profile.data}
@@ -228,12 +241,14 @@ export function AuthScreen({
 						</div>
 					)
 				) : step === "verification" ? (
-					<VerificationForm
-						phone={fullPhone}
-						onVerify={authenticated}
-						onBack={() => move("phone")}
-						onUseEmail={() => move("email")}
-					/>
+					<Suspense fallback={<VerificationFormSkeleton />}>
+						<VerificationForm
+							phone={fullPhone}
+							onVerify={authenticated}
+							onBack={() => move("phone")}
+							onUseEmail={() => move("email")}
+						/>
+					</Suspense>
 				) : (
 					<>
 						<form
@@ -319,16 +334,20 @@ export function AuthScreen({
 												? "Email"
 												: "Mobile number"}
 										</label>
-									<button
-										type="button"
-										disabled={step === "email" && !capabilities?.phone}
-										title={step === "email" && !capabilities?.phone ? "Mobile sign-in is unavailable" : undefined}
-										className="inline-flex items-center gap-1.5 font-semibold text-muted"
-										onClick={() => move(step === "email" ? "phone" : "email")}
-									>
-										<DesignIcon name="phone" />
-										{step === "email" ? "Use Mobile Number" : "Use Email"}
-									</button>
+										{step === "email" && loadingMethods ? (
+											<SkeletonBlock className="h-6 w-36" />
+										) : (
+											<button
+												type="button"
+												disabled={step === "email" && !capabilities?.phone}
+												title={step === "email" && !capabilities?.phone ? "Mobile sign-in is unavailable" : undefined}
+												className="inline-flex items-center gap-1.5 font-semibold text-muted"
+												onClick={() => move(step === "email" ? "phone" : "email")}
+											>
+												<DesignIcon name="phone" />
+												{step === "email" ? "Use Mobile Number" : "Use Email"}
+											</button>
+										)}
 									</div>
 									{step === "email" ? (
 										<input
@@ -517,7 +536,12 @@ export function AuthScreen({
 								</button>
 							)}
 						</form>
-						{step === "email" && (
+						{step === "email" && loadingMethods && (
+							<LoadingStatus label="Loading sign-in options">
+								<AuthMethodsSkeleton />
+							</LoadingStatus>
+						)}
+						{step === "email" && !loadingMethods && (
 							<div className="grid gap-3 border-t border-line px-6 pt-8 pb-10 sm:px-12 sm:pb-12">
 								{socialProviders.map(({ id, label }) => (
 									<button

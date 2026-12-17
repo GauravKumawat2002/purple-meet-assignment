@@ -3,10 +3,12 @@
 import Link from "next/link";
 import { useState } from "react";
 import { DesignIcon } from "@/components/designIcon";
+import { LoadingStatus } from "@/components/skeletons/loadingStatus";
 import {
 	useBookingPublicationMutation,
 	useWebsiteQuery,
 } from "@/feature/website/queries/website.queries";
+import { BookingLinkPillSkeleton } from "./skeletons/bookingLinkPill.skeleton";
 
 /** Lets a creator publish, copy, open or unpublish their working booking link. */
 export function BookingLinkPill({ compact = false }: { compact?: boolean }) {
@@ -41,6 +43,13 @@ export function BookingLinkPill({ compact = false }: { compact?: boolean }) {
 			);
 		}
 	}
+
+	if (website.isLoading)
+		return (
+			<LoadingStatus label="Loading your booking link">
+				<BookingLinkPillSkeleton compact={compact} />
+			</LoadingStatus>
+		);
 
 	return (
 		<div

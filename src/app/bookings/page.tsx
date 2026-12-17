@@ -1,8 +1,9 @@
 ﻿import type { Metadata } from "next";
-import Link from "next/link";
 import { Suspense } from "react";
 import { CreatorAccess } from "@/feature/auth/components/creatorAccess";
 import { BookingsScreen } from "@/feature/bookings/components/bookingsScreen";
+import { BookingsScreenSkeleton } from "@/feature/bookings/components/skeletons/bookingsScreen.skeleton";
+import LoadingBookings from "./loading";
 
 export const metadata: Metadata = { title: "Bookings" };
 
@@ -12,7 +13,7 @@ async function BookingRoute({
 }: Pick<PageProps<"/bookings">, "searchParams">) {
 	const { tab, lobby } = await searchParams;
 	return (
-		<CreatorAccess>
+		<CreatorAccess fallback={<BookingsScreenSkeleton showBrandControls={tab === "brands"} />}>
 			<BookingsScreen
 				initialTab={tab === "brands" ? "brands" : "fans"}
 				initialLobby={typeof lobby === "string" ? lobby : undefined}
@@ -24,13 +25,7 @@ async function BookingRoute({
 /** Opens the authenticated creator's booking dashboard. */
 export default function BookingsPage({ searchParams }: PageProps<"/bookings">) {
 	return (
-		<Suspense
-			fallback={
-				<p className="p-8">
-					Loading bookings… <Link href="/">Home</Link>
-				</p>
-			}
-		>
+		<Suspense fallback={<LoadingBookings />}>
 			<BookingRoute searchParams={searchParams} />
 		</Suspense>
 	);

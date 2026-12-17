@@ -6,17 +6,14 @@ import {
 	useAuthSessionQuery,
 	useCreatorProfileQuery,
 } from "../queries/auth.queries";
+import { CreatorAccessSkeleton } from "./skeletons/creatorAccess.skeleton";
 
 /** Gates creator screens on the current server session and completed profile. */
-export function CreatorAccess({ children }: { children: ReactNode }) {
+export function CreatorAccess({ children, fallback }: { children: ReactNode; fallback: ReactNode }) {
 	const session = useAuthSessionQuery();
 	const profile = useCreatorProfileQuery(Boolean(session.data?.user));
 	if (session.isPending || (session.data?.user && profile.isPending))
-		return (
-			<p className="p-8" role="status">
-				Loading your workspace…
-			</p>
-		);
+		return <CreatorAccessSkeleton>{fallback}</CreatorAccessSkeleton>;
 	if (session.isError || (session.data?.user && profile.isError))
 		return (
 			<p className="p-8" role="alert">

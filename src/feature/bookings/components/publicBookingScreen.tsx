@@ -9,6 +9,7 @@ import {
 	useRequestBookingMutation,
 } from "../queries/bookings.queries";
 import { formatTimeSlot } from "../utils/formatTimeSlot.utils";
+import { PublicBookingRequestSkeleton, PublicBookingScreenSkeleton } from "./skeletons/publicBookingScreen.skeleton";
 
 /** Presents a creator's published offering and submits booking requests for signed-in guests. */
 export function PublicBookingScreen({ username }: { username: string }) {
@@ -51,13 +52,12 @@ export function PublicBookingScreen({ username }: { username: string }) {
 		}
 	}
 
-	if (page.isPending || page.isError)
+	if (page.isPending) return <PublicBookingScreenSkeleton />;
+	if (page.isError)
 		return (
 			<main className="mx-auto max-w-xl p-8">
 				<h1 className="text-2xl">
-					{page.isPending
-						? "Loading booking page…"
-						: "This booking link is unavailable"}
+					This booking link is unavailable
 				</h1>
 			</main>
 		);
@@ -104,7 +104,7 @@ export function PublicBookingScreen({ username }: { username: string }) {
 						confirmed.
 					</p>
 				) : session.isPending ? (
-					<p className="mt-3">Checking your session…</p>
+					<PublicBookingRequestSkeleton />
 				) : !session.data?.user ? (
 					<Link
 						className="button button-dark mt-3"

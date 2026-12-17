@@ -1,0 +1,54 @@
+import { LoadingStatus } from "@/components/skeletons/loadingStatus";
+import { SkeletonBlock } from "@/components/skeletons/skeletonBlock";
+import { BookingLinkPillSkeleton } from "./bookingLinkPill.skeleton";
+import { DashboardShellSkeleton } from "./dashboardShell.skeleton";
+import { WeeklyHoursSkeleton } from "./weeklyHours.skeleton";
+
+/** Mirrors the availability editor while the route, creator or saved settings resolve. */
+export function AvailabilityScreenSkeleton({ contentOnly = false }: { contentOnly?: boolean }) {
+	const content = (
+		<LoadingStatus label="Loading availability">
+			<SkeletonBlock className="mb-[22px] h-4 w-20" />
+			<div className="flex flex-wrap items-start justify-between gap-4">
+				<div className="grid gap-2">
+					<SkeletonBlock className="h-7 w-36" />
+					<SkeletonBlock className="h-4 w-[min(375px,80vw)]" />
+				</div>
+				<div className="flex flex-wrap gap-3">
+					<SkeletonBlock className="h-10 w-36 rounded-[10px]" />
+					<SkeletonBlock className="h-10 w-[146px] rounded-[10px]" />
+				</div>
+			</div>
+			<div className="mt-5 inline-flex h-[46px] w-[253px] gap-1 rounded-[10px] border border-line bg-paper p-1">
+				<SkeletonBlock className="h-full w-1/2 rounded-[8px]" />
+				<SkeletonBlock className="h-full flex-1 rounded-[8px]" />
+			</div>
+			<div className="mt-5 grid items-start gap-6 pb-10 xl:grid-cols-[minmax(0,2fr)_minmax(275px,1fr)]">
+				<WeeklyHoursSkeleton />
+				<div className="grid min-w-0 gap-4">
+					<div className="panel grid gap-3 p-5">
+						<SkeletonBlock className="h-5 w-36" />
+						<SkeletonBlock className="h-3 w-full" />
+						<SkeletonBlock className="h-[35px] w-full rounded-[10px]" />
+					</div>
+					<div className="panel grid gap-3 p-5">
+						<SkeletonBlock className="h-5 w-28" />
+						<SkeletonBlock className="h-3 w-full" />
+						{[0, 1, 2].map((row) => (
+							<div key={row} className="flex items-center justify-between gap-2">
+								<SkeletonBlock className="h-3.5 w-24" />
+								<SkeletonBlock className="h-7 w-24" />
+							</div>
+						))}
+					</div>
+					<div className="panel grid gap-3 p-5">
+						<SkeletonBlock className="h-5 w-36" />
+						<SkeletonBlock className="h-3 w-full" />
+					</div>
+				</div>
+			</div>
+			<BookingLinkPillSkeleton compact />
+		</LoadingStatus>
+	);
+	return contentOnly ? content : <DashboardShellSkeleton>{content}</DashboardShellSkeleton>;
+}

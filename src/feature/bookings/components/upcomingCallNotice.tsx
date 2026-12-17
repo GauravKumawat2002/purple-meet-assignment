@@ -5,15 +5,18 @@ import { useBookingClock } from "../hooks/useBookingClock.hook";
 import { useBookingsQuery } from "../queries/bookings.queries";
 import { useUpcomingCallNoticeStore } from "../store/upcomingCallNotice.store";
 import { bookingWindow } from "../utils/bookingWindow.utils";
+import { UpcomingCallNoticeSkeleton } from "./skeletons/upcomingCallNotice.skeleton";
 
 type Props = { aboveFooter?: boolean; onOpenLobby?: (bookingId: string) => void };
 
 /** Shows the next confirmed call during its join window on creator workspace pages. */
 export function UpcomingCallNotice({ aboveFooter, onOpenLobby }: Props) {
-  const { data } = useBookingsQuery();
+  const { data, isLoading } = useBookingsQuery();
   const now = useBookingClock();
   const muted = useUpcomingCallNoticeStore((state) => state.muted);
   const mute = useUpcomingCallNoticeStore((state) => state.mute);
+  if (isLoading) return <UpcomingCallNoticeSkeleton aboveFooter={aboveFooter} />;
+
   const next = data?.filter((item) => {
     const stage = bookingWindow(item, now);
     return stage === "soon" || stage === "live";

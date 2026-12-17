@@ -1,7 +1,7 @@
 ﻿"use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { DesignIcon } from "@/components/designIcon";
 import { SurfaceDialog } from "@/components/surfaceDialog";
 import {
@@ -25,8 +25,13 @@ import {
 import { parseDateKey } from "../utils/parseDateKey.utils";
 import { BookingLinkPill } from "./bookingLinkPill";
 import { DashboardShell } from "./dashboardShell";
-import { UnavailableDateForm } from "./unavailableDateForm";
+import { AvailabilityScreenSkeleton } from "./skeletons/availabilityScreen.skeleton";
+import { UnavailableDateFormSkeleton } from "./skeletons/unavailableDateForm.skeleton";
 import { WeeklyHours } from "./weeklyHours";
+
+const UnavailableDateForm = lazy(() =>
+	import("./unavailableDateForm").then(({ UnavailableDateForm }) => ({ default: UnavailableDateForm })),
+);
 
 type Destination = "back" | SettingsTab | { lobbyId: string };
 type Draft = { settings: AvailabilitySettings; base: AvailabilityResponse };
@@ -125,23 +130,23 @@ export function AvailabilityScreen() {
 		}
 	}
 
+	if (!draft && loaded.isPending)
+		return (
+			<DashboardShell suppressCallNotice>
+				<AvailabilityScreenSkeleton contentOnly />
+			</DashboardShell>
+		);
+
 	if (!draft)
 		return (
 			<DashboardShell>
 				<h1 className="text-2xl">Availability</h1>
-				<p className="mt-4 text-sm text-muted">
-					{loaded.isError
-						? "Couldn’t load availability."
-						: "Loading availability…"}
+				<p role="alert" className="mt-4 text-sm text-muted">
+					Couldn’t load availability.
 				</p>
-				{loaded.isError && (
-					<button
-						className="button mt-3"
-						onClick={() => void loaded.refetch()}
-					>
-						Retry
-					</button>
-				)}
+				<button className="button mt-3" onClick={() => void loaded.refetch()}>
+					Retry
+				</button>
 			</DashboardShell>
 		);
 
@@ -438,16 +443,18 @@ export function AvailabilityScreen() {
 			)}
 			<BookingLinkPill compact />
 			{dateForm && (
-				<UnavailableDateForm
-					ranges={draft.dates}
-					bookings={calls.data ?? []}
-					timezone={draft.timezone}
-					onClose={() => setDateForm(false)}
-					onAdd={(range) => {
-						setDraft({ ...draft, dates: [...draft.dates, range] });
-						setDateForm(false);
-					}}
-				/>
+				<Suspense fallback={<UnavailableDateFormSkeleton onClose={() => setDateForm(false)} />}>
+					<UnavailableDateForm
+						ranges={draft.dates}
+						bookings={calls.data ?? []}
+						timezone={draft.timezone}
+						onClose={() => setDateForm(false)}
+						onAdd={(range) => {
+							setDraft({ ...draft, dates: [...draft.dates, range] });
+							setDateForm(false);
+						}}
+					/>
+				</Suspense>
 			)}
 			{unsaved && (
 				<SurfaceDialog

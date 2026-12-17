@@ -44,3 +44,4 @@ next-env.d.ts
 /Assignment.fig
 !/.env.example
 /.next-fullstack-*/
+/.next-*

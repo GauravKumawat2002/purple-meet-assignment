@@ -1,6 +1,7 @@
 ﻿import type { Metadata } from "next";
 import { Suspense } from "react";
 import { AuthScreen } from "@/feature/auth/components/authScreen";
+import LoadingSignIn from "./loading";
 
 export const metadata: Metadata = { title: "Sign in or sign up" };
 
@@ -20,7 +21,7 @@ async function AuthRoute({
 /** Opens creator onboarding or guest sign-in on the landing frame. */
 export default function AuthPage({ searchParams }: PageProps<"/auth">) {
 	return (
-		<Suspense fallback={<p className="p-6">Loading sign in…</p>}>
+		<Suspense fallback={<LoadingSignIn />}>
 			<AuthRoute searchParams={searchParams} />
 		</Suspense>
 	);

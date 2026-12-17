@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { useStore } from "zustand";
 import { DesignIcon } from "@/components/designIcon";
 import { SurfaceDialog } from "@/components/surfaceDialog";
@@ -24,10 +24,22 @@ import { BookingLinkPill } from "./bookingLinkPill";
 import { BookingRequestCard } from "./bookingRequestCard";
 import { BookingStats } from "./bookingStats";
 import { DashboardShell } from "./dashboardShell";
-import { DeclineRequestForm } from "./declineRequestForm";
 import { NextCallCard } from "./nextCallCard";
 import { PersonAvatar } from "./personAvatar";
-import { RequestDetails } from "./requestDetails";
+import { BookingsScreenSkeleton } from "./skeletons/bookingsScreen.skeleton";
+import { DeclineRequestFormSkeleton } from "./skeletons/declineRequestForm.skeleton";
+import { RequestDetailsSkeleton } from "./skeletons/requestDetails.skeleton";
+
+const DeclineRequestForm = lazy(() =>
+	import("./declineRequestForm").then(({ DeclineRequestForm }) => ({
+		default: DeclineRequestForm,
+	})),
+);
+const RequestDetails = lazy(() =>
+	import("./requestDetails").then(({ RequestDetails }) => ({
+		default: RequestDetails,
+	})),
+);
 
 type Tab = "fans" | "brands";
 type Dialog =
@@ -184,6 +196,13 @@ export function BookingsScreen({
 			? { kind: "lobby" as const, booking: next }
 			: null);
 
+	if (records.isPending)
+		return (
+			<DashboardShell suppressCallNotice>
+				<BookingsScreenSkeleton contentOnly showBrandControls={tab === "brands"} />
+			</DashboardShell>
+		);
+
 	return (
 		<DashboardShell
 			suppressCallNotice={Boolean(activeDialog)}
@@ -318,17 +337,10 @@ export function BookingsScreen({
 								}}
 							/>
 						))}
-						{records.isPending ? (
+						{!records.isError && !pending.length && (
 							<p className="panel p-5 text-sm text-muted">
-								Loading requests…
+								You’re all caught up.
 							</p>
-						) : (
-							!records.isError &&
-							!pending.length && (
-								<p className="panel p-5 text-sm text-muted">
-									You’re all caught up.
-								</p>
-							)
 						)}
 					</section>
 
@@ -479,42 +491,46 @@ export function BookingsScreen({
 			</div>
 
 			{activeDialog?.kind === "details" && (
-				<RequestDetails
-					request={activeDialog.request}
-					error={error}
-					pending={mutations.change.isPending}
-					onClose={closeDialog}
-					onDecline={() => {
-						setError("");
-						setDialog({
-							kind: "decline",
-							request: activeDialog.request,
-						});
-					}}
-					onAccept={() =>
-						void decide(activeDialog.request, {
-							action: "accept",
-							revision: activeDialog.request.revision,
-						})
-					}
-				/>
+				<Suspense fallback={<RequestDetailsSkeleton onClose={closeDialog} />}>
+					<RequestDetails
+						request={activeDialog.request}
+						error={error}
+						pending={mutations.change.isPending}
+						onClose={closeDialog}
+						onDecline={() => {
+							setError("");
+							setDialog({
+								kind: "decline",
+								request: activeDialog.request,
+							});
+						}}
+						onAccept={() =>
+							void decide(activeDialog.request, {
+								action: "accept",
+								revision: activeDialog.request.revision,
+							})
+						}
+					/>
+				</Suspense>
 			)}
 			{activeDialog?.kind === "decline" && (
-				<DeclineRequestForm
-					request={activeDialog.request}
-					error={error}
-					pending={mutations.change.isPending}
-					onClose={closeDialog}
-					onDecline={(reason, message, shareLink) =>
-						void decide(activeDialog.request, {
-							action: "decline",
-							revision: activeDialog.request.revision,
-							reason,
-							message,
-							shareLink,
-						})
-					}
-				/>
+				<Suspense fallback={<DeclineRequestFormSkeleton onClose={closeDialog} />}>
+					<DeclineRequestForm
+						request={activeDialog.request}
+						error={error}
+						pending={mutations.change.isPending}
+						onClose={closeDialog}
+						onDecline={(reason, message, shareLink) =>
+							void decide(activeDialog.request, {
+								action: "decline",
+								revision: activeDialog.request.revision,
+								reason,
+								message,
+								shareLink,
+							})
+						}
+					/>
+				</Suspense>
 			)}
 			{activeDialog &&
 				activeDialog.kind !== "details" &&
