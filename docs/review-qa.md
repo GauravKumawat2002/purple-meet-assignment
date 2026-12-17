@@ -35,7 +35,7 @@
 | 4 | 3a — Sign In or Sign Up (Creator) — ACC-001 | Sign-in entry, email and provider controls | Google and Apple require provider setup. Email is live. |
 | 37 | 3b — Continue with Email (Existing Account) — ACC-001 | Password form for an existing account | Visual parity remains to be checked. |
 | 60 | 3c — Continue with Email (New Account) — ACC-001 | New-account password form | Visual parity remains to be checked. |
-| 82 | 3f — Profile Completion (Creator) — PRO-001 | Profile completion | Visual parity remains to be checked. |
+| 82 | 3f — Profile Completion (Creator) — PRO-001 | Profile completion | The desktop form without a photo was compared at 1440 × 960. The design card is 440 × 602 px at x500, y222. Staging is 440 × 610 px at x500, y218, with the Continue button 4 px lower. |
 | 109 | Landing Page — Lo-Fi (Dummy) | Landing page and sign-in entry | Visual parity remains to be checked. |
 | 133 | 3e — OTP Verification — ACC-004 | SMS code entry | Staging accepted the live request. The tester did not receive the SMS. |
 | 155 | 3a — Sign In or Sign Up via Phone (Creator) — ACC-001a | Country code and phone input | Staging phone form is enabled; handset delivery remains open. |
@@ -46,9 +46,9 @@
 | 424 | 3a — Sign In or Sign Up via Phone (Creator) — Filled (Active) | Filled phone and enabled send | Visual parity remains to be checked. |
 | 444 | 3b — Continue with Email (Existing Account) — Filled (Active) | Filled existing password | Visual parity remains to be checked. |
 | 467 | 3c — Continue with Email (New Account) — Filled (Active) | Filled new password | Visual parity remains to be checked. |
-| 489 | 3f — Profile Completion (Creator) — Filled (Active) | Filled profile details | Visual parity remains to be checked. |
+| 489 | 3f — Profile Completion (Creator) — Filled (Active) | Filled profile details | Name fields, username, URL and Continue were compared in a filled reviewer profile without a photo. Field widths and card left edge match. The card and Continue offsets are recorded in frame 82. |
 | 516 | 3e — OTP Verification — Filled (Active) | Filled SMS code | Visual parity remains to be checked. |
-| 544 | 3f — Profile Completion (Creator) — PRO-002 | Saved avatar and replacement control | Visual parity remains to be checked. |
+| 544 | 3f — Profile Completion (Creator) — PRO-002 | Saved avatar and replacement control | Figma shows a visible Replace Photo label beneath the saved image. This control was added to the form. The saved state still needs a fresh desktop measurement. |
 | 571 | 3g — Your Website (Preview + Customize) — New | Website theme and font settings | Desktop comparison confirmed the two-pane settings and preview layout. The action label and type still differ from the reference. |
 | 1240 | 3f — Profile Completion (Creator) — Crop Photo (After Upload) | Image crop and zoom | Visual parity remains to be checked. |
 | 1321 | 3b-recovery-1 — Reset Password (Request) — ACC-006 | Reset request form | Visual parity remains to be checked. |

@@ -12,7 +12,7 @@ import { cropAvatar } from "../utils/cropAvatar.utils";
 
 type Props = { initialProfile?: CreatorProfile | null; onComplete: () => void };
 
-/** Collects the creator name and username, with a preview and optional cropped photo. */
+/** Collects the creator name, username and profile photo for onboarding or profile edits. */
 export function CreatorProfileForm({ initialProfile, onComplete }: Props) {
 	const save = useSaveCreatorProfileMutation();
 	const [firstName, setFirstName] = useState(initialProfile?.firstName ?? "");
@@ -122,23 +122,28 @@ export function CreatorProfileForm({ initialProfile, onComplete }: Props) {
 					type="button"
 					aria-label={avatar ? "Replace profile photo" : "Upload profile photo"}
 					onClick={() => upload.current?.click()}
-					className="relative grid size-[90px] place-items-center rounded-full bg-[#d7d7d7]"
+					className="grid justify-items-center gap-1.5"
 				>
-					{avatar ? (
-						<Image
-							unoptimized
-							src={avatar}
-							alt="Profile photo preview"
-							width={90}
-							height={90}
-							className="rounded-full"
-						/>
-					) : (
-						<DesignIcon name="profile" size={24} />
-					)}
-					<span className="absolute right-0 bottom-0 grid size-[22px] place-items-center rounded-full bg-label text-sm text-white">
-						+
+					<span className="relative grid size-[90px] place-items-center rounded-full bg-[#d7d7d7]">
+						{avatar ? (
+							<Image
+								unoptimized
+								src={avatar}
+								alt="Profile photo preview"
+								width={90}
+								height={90}
+								className="rounded-full"
+							/>
+						) : (
+							<>
+								<DesignIcon name="profile" size={24} />
+								<span aria-hidden="true" className="absolute right-0 bottom-0 grid size-[22px] place-items-center rounded-full bg-label text-sm text-white">
+									+
+								</span>
+							</>
+						)}
 					</span>
+					{avatar && <span className="text-xs leading-4 text-label">Replace Photo</span>}
 				</button>
 				<input
 					ref={upload}
