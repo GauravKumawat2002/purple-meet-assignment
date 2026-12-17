@@ -65,6 +65,8 @@ async function runTests() {
       BETTER_AUTH_SECRET: randomBytes(32).toString("hex"),
       AUTH_DEV_DELIVERY: "true",
       AUTH_REQUIRE_EMAIL_VERIFICATION: "true",
+      GOOGLE_CLIENT_ID: "local-oauth-test.apps.googleusercontent.com",
+      GOOGLE_CLIENT_SECRET: "local-placeholder",
       NEXT_TELEMETRY_DISABLED: "1",
     },
   });
@@ -78,7 +80,7 @@ async function runTests() {
       stopped.then(() => { throw new Error("The isolated test server exited before it was ready."); }),
     ]);
     const suite = spawn(process.execPath, [
-      "--import", "tsx", "--test", "tests/api/platform.route.test.ts", "tests/api/twilioVerify.service.test.ts",
+      "--import", "tsx", "--test", "tests/api/platform.route.test.ts", "tests/api/twilioVerify.service.test.ts", "tests/api/normalizePhone.utils.test.ts",
     ], {
       windowsHide: true,
       stdio: "inherit",

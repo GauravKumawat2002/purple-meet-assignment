@@ -11,7 +11,9 @@ test("Twilio Verify issues SMS and accepts only an approved verification", async
     Response.json({ status: "pending" }),
     Response.json({ status: "approved" }),
     new Response(null, { status: 404 }),
-    new Response(null, { status: 429 }),
+    Response.json({ code: 60202 }, { status: 429 }),
+    Response.json({ code: 60245 }, { status: 400 }),
+    Response.json({ code: 20003, message: "provider-only details" }, { status: 401 }),
   ];
   const requests = context.mock.method(globalThis, "fetch", async () => {
     const response = responses.shift();
@@ -35,5 +37,7 @@ test("Twilio Verify issues SMS and accepts only an approved verification", async
   assert.deepEqual(Object.fromEntries(checkRequest?.body as URLSearchParams), { To: phone, Code: "123456" });
   assert.equal(await service.check(phone, "123456"), true);
   assert.equal(await service.check(phone, "123456"), false);
-  await assert.rejects(service.check(phone, "123456"), { message: "SMS verification unavailable." });
+  await assert.rejects(service.check(phone, "123456"), { statusCode: 429, message: "SMS request limit reached." });
+  await assert.rejects(service.send(phone), { statusCode: 429, message: "SMS request limit reached." });
+  await assert.rejects(service.send(phone), { statusCode: 503, message: "SMS verification unavailable." });
 });

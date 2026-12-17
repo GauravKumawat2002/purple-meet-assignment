@@ -1,6 +1,7 @@
 ﻿import type { Metadata } from "next";
 import { Suspense } from "react";
 import { AuthScreen } from "@/feature/auth/components/authScreen";
+import { bookingReturnPath } from "@/feature/auth/utils/bookingReturnPath.utils";
 import LoadingSignIn from "./loading";
 
 export const metadata: Metadata = { title: "Sign in or sign up" };
@@ -9,13 +10,11 @@ export const metadata: Metadata = { title: "Sign in or sign up" };
 async function AuthRoute({
 	searchParams,
 }: Pick<PageProps<"/auth">, "searchParams">) {
-	const { returnTo } = await searchParams;
-	const safeReturn =
-		typeof returnTo === "string" &&
-		/^\/book\/[a-z0-9][a-z0-9._]{1,28}[a-z0-9]$/.test(returnTo)
-			? returnTo
-			: undefined;
-	return <AuthScreen returnTo={safeReturn} />;
+	const { returnTo, error, social } = await searchParams;
+	const socialError = social === "retry" && typeof error === "string"
+		? error === "access_denied" ? "cancelled" : "failed"
+		: undefined;
+	return <AuthScreen returnTo={bookingReturnPath(returnTo)} socialError={socialError} />;
 }
 
 /** Opens creator onboarding or guest sign-in on the landing frame. */

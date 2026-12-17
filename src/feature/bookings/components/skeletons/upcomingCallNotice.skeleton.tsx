@@ -3,10 +3,10 @@ import { SkeletonBlock } from "@/components/skeletons/skeletonBlock";
 import { PersonAvatarSkeleton } from "./personAvatar.skeleton";
 
 /** Preserves the upcoming call notice while the creator's bookings resolve. */
-export function UpcomingCallNoticeSkeleton({ aboveFooter }: { aboveFooter?: boolean }) {
+export function UpcomingCallNoticeSkeleton({ className }: { className: string }) {
 	return (
 		<LoadingStatus label="Checking for upcoming calls">
-			<div className={`panel fixed right-4 left-4 z-10 max-w-[360px] rounded-2xl p-4 shadow-lg sm:left-auto sm:w-[360px] lg:top-6 lg:right-6 lg:bottom-auto ${aboveFooter ? "bottom-24" : "bottom-5"}`}>
+			<div className={className}>
 				<div className="flex gap-3">
 					<PersonAvatarSkeleton size={40} />
 					<div className="grid min-w-0 grow gap-1">

@@ -26,6 +26,7 @@ export function VerificationForm({ phone, onVerify, onBack, onUseEmail }: Props)
 	async function submit(event: FormEvent<HTMLFormElement>) {
 		event.preventDefault();
 		if (pending || !codeSchema.safeParse(code).success) return;
+		setError("");
 		setPending(true);
 		try {
 			await verifyPhoneCode({ phoneNumber: phone, code });
@@ -43,6 +44,8 @@ export function VerificationForm({ phone, onVerify, onBack, onUseEmail }: Props)
 
 	/** Restarts the resend timer after the provider accepts a fresh delivery request. */
 	async function resend() {
+		if (pending || seconds > 0) return;
+		setError("");
 		setPending(true);
 		try {
 			await sendPhoneCode(phone);
@@ -69,6 +72,7 @@ export function VerificationForm({ phone, onVerify, onBack, onUseEmail }: Props)
 				type="button"
 				aria-label="Edit mobile number"
 				className="justify-self-start"
+				disabled={pending}
 				onClick={onBack}
 			>
 				<DesignIcon name="back" />
@@ -93,6 +97,8 @@ export function VerificationForm({ phone, onVerify, onBack, onUseEmail }: Props)
 					maxLength={6}
 					value={code}
 					aria-invalid={Boolean(error)}
+					aria-describedby={error ? "verification-error" : undefined}
+					readOnly={pending}
 					className="absolute inset-0 h-full w-full opacity-0"
 					onChange={(event) => {
 						setCode(event.target.value.replace(/\D/g, ""));
@@ -118,7 +124,7 @@ export function VerificationForm({ phone, onVerify, onBack, onUseEmail }: Props)
 				</span>
 			</label>
 			{error && (
-				<p role="alert" className="text-center text-sm text-red-600">
+				<p id="verification-error" role="alert" className="text-center text-sm text-red-600">
 					{error}
 				</p>
 			)}

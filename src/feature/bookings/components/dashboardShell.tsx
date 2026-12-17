@@ -84,7 +84,7 @@ export function DashboardShell({ active = "Bookings", children, suppressCallNoti
       <main className="min-w-0 px-4 pt-8 pb-12 sm:px-8 xl:pr-10 xl:pl-[34px]">{children}</main>
       {!suppressCallNotice && (
         <Suspense fallback={null}>
-          <UpcomingCallNotice aboveFooter={noticeAboveFooter} onOpenLobby={onOpenLobby} />
+          <UpcomingCallNotice aboveFooter={noticeAboveFooter} belowHeader={active !== "Home"} onOpenLobby={onOpenLobby} />
         </Suspense>
       )}
     </div>

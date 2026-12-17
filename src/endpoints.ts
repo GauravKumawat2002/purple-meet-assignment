@@ -4,6 +4,7 @@
     session: "/api/auth/get-session",
     signIn: "/api/auth/sign-in/email",
     signUp: "/api/auth/sign-up/email",
+    sendVerificationEmail: "/api/auth/send-verification-email",
     signOut: "/api/auth/sign-out",
     social: "/api/auth/sign-in/social",
     requestReset: "/api/auth/request-password-reset",
