@@ -1,7 +1,7 @@
 ﻿"use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { DesignIcon } from "@/components/designIcon";
 import { SurfaceDialog } from "@/components/surfaceDialog";
 import {
@@ -25,10 +25,15 @@ import {
 import { parseDateKey } from "../utils/parseDateKey.utils";
 import { BookingLinkPill } from "./bookingLinkPill";
 import { DashboardShell } from "./dashboardShell";
-import { UnavailableDateForm } from "./unavailableDateForm";
+import { AvailabilityScreenSkeleton } from "./skeletons/availabilityScreen.skeleton";
+import { UnavailableDateFormSkeleton } from "./skeletons/unavailableDateForm.skeleton";
 import { WeeklyHours } from "./weeklyHours";
 
-type Destination = "back" | SettingsTab;
+const UnavailableDateForm = lazy(() =>
+	import("./unavailableDateForm").then(({ UnavailableDateForm }) => ({ default: UnavailableDateForm })),
+);
+
+type Destination = "back" | SettingsTab | { lobbyId: string };
 type Draft = { settings: AvailabilitySettings; base: AvailabilityResponse };
 
 /** Manages weekly hours, blackout dates, booking rules and sample call pricing. */
@@ -40,6 +45,7 @@ export function AvailabilityScreen() {
 	const [editing, setEditing] = useState<Draft | null>(null);
 	const [tab, setTab] = useState<SettingsTab>("availability");
 	const [unsaved, setUnsaved] = useState<Destination | null>(null);
+	const leaving = unsaved === "back" || typeof unsaved === "object" && unsaved !== null;
 	const [dateForm, setDateForm] = useState(false);
 	const [toast, setToast] = useState("");
 	const [error, setError] = useState("");
@@ -77,6 +83,8 @@ export function AvailabilityScreen() {
 	function go(destination: Destination) {
 		setUnsaved(null);
 		if (destination === "back") router.push("/bookings");
+		else if (typeof destination === "object")
+			router.push("/bookings?lobby=" + encodeURIComponent(destination.lobbyId));
 		else setTab(destination);
 	}
 
@@ -122,28 +130,32 @@ export function AvailabilityScreen() {
 		}
 	}
 
+	if (!draft && loaded.isPending)
+		return (
+			<DashboardShell suppressCallNotice>
+				<AvailabilityScreenSkeleton contentOnly />
+			</DashboardShell>
+		);
+
 	if (!draft)
 		return (
 			<DashboardShell>
 				<h1 className="text-2xl">Availability</h1>
-				<p className="mt-4 text-sm text-muted">
-					{loaded.isError
-						? "Couldn’t load availability."
-						: "Loading availability…"}
+				<p role="alert" className="mt-4 text-sm text-muted">
+					Couldn’t load availability.
 				</p>
-				{loaded.isError && (
-					<button
-						className="button mt-3"
-						onClick={() => void loaded.refetch()}
-					>
-						Retry
-					</button>
-				)}
+				<button className="button mt-3" onClick={() => void loaded.refetch()}>
+					Retry
+				</button>
 			</DashboardShell>
 		);
 
 	return (
-		<DashboardShell>
+		<DashboardShell
+			noticeAboveFooter
+			suppressCallNotice={Boolean(unsaved || dateForm)}
+			onOpenLobby={(lobbyId) => requestNavigation({ lobbyId })}
+		>
 			<button
 				className="mb-[22px] inline-flex items-center gap-1.5 text-[13px] text-muted hover:text-ink"
 				onClick={() => requestNavigation("back")}
@@ -431,16 +443,18 @@ export function AvailabilityScreen() {
 			)}
 			<BookingLinkPill compact />
 			{dateForm && (
-				<UnavailableDateForm
-					ranges={draft.dates}
-					bookings={calls.data ?? []}
-					timezone={draft.timezone}
-					onClose={() => setDateForm(false)}
-					onAdd={(range) => {
-						setDraft({ ...draft, dates: [...draft.dates, range] });
-						setDateForm(false);
-					}}
-				/>
+				<Suspense fallback={<UnavailableDateFormSkeleton onClose={() => setDateForm(false)} />}>
+					<UnavailableDateForm
+						ranges={draft.dates}
+						bookings={calls.data ?? []}
+						timezone={draft.timezone}
+						onClose={() => setDateForm(false)}
+						onAdd={(range) => {
+							setDraft({ ...draft, dates: [...draft.dates, range] });
+							setDateForm(false);
+						}}
+					/>
+				</Suspense>
 			)}
 			{unsaved && (
 				<SurfaceDialog
@@ -454,7 +468,7 @@ export function AvailabilityScreen() {
 							Save changes to {tab}?
 						</h2>
 						<p className="text-sm text-muted">
-							{unsaved === "back"
+							{leaving
 								? "If you leave now, these changes won’t be saved."
 								: "Save your changes before you switch to " +
 									(unsaved === "pricing"
@@ -479,7 +493,7 @@ export function AvailabilityScreen() {
 								disabled={saving}
 								onClick={() => setUnsaved(null)}
 							>
-								{unsaved === "back"
+								{leaving
 									? "Keep editing"
 									: "Stay on " +
 										(tab === "availability"
@@ -493,7 +507,7 @@ export function AvailabilityScreen() {
 							>
 								{saving
 									? "Saving…"
-									: unsaved === "back"
+									: leaving
 										? "Save and leave"
 										: "Save " + tab}
 							</button>

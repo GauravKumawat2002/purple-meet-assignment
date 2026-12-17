@@ -2,11 +2,20 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState, type ReactNode } from "react";
+import { Suspense, useState, type ReactNode } from "react";
 import { DesignIcon } from "@/components/designIcon";
+import { LoadingStatus } from "@/components/skeletons/loadingStatus";
 import { useAuthSessionQuery, useCreatorProfileQuery, useSignOutMutation } from "@/feature/auth/queries/auth.queries";
+import { DashboardAccountSkeleton, DashboardWebsiteLinkSkeleton } from "./skeletons/dashboardShell.skeleton";
+import { UpcomingCallNotice } from "./upcomingCallNotice";
 
-type Props = { active?: "Home" | "Bookings"; children: ReactNode };
+type Props = {
+  active?: "Home" | "Bookings";
+  children: ReactNode;
+  suppressCallNotice?: boolean;
+  noticeAboveFooter?: boolean;
+  onOpenLobby?: (bookingId: string) => void;
+};
 
 const navigation: { title: string; items: { label: string; icon: string; href?: string; count?: number }[] }[] = [
   { title: "Overview", items: [{ label: "Home", icon: "home", href: "/dashboard" }, { label: "Bookings", icon: "calendar", href: "/bookings" }, { label: "Messages", icon: "messages" }, { label: "Analytics", icon: "analytics" }] },
@@ -15,7 +24,7 @@ const navigation: { title: string; items: { label: string; icon: string; href?: 
 ];
 
 /** Provides the bookings dashboard navigation and responsive content area. */
-export function DashboardShell({ active = "Bookings", children }: Props) {
+export function DashboardShell({ active = "Bookings", children, suppressCallNotice, noticeAboveFooter, onOpenLobby }: Props) {
   const router = useRouter();
   const session = useAuthSessionQuery();
   const profile = useCreatorProfileQuery();
@@ -26,6 +35,7 @@ export function DashboardShell({ active = "Bookings", children }: Props) {
   const initials = name.trim().split(/\s+/).slice(0, 2).map((part) => part.charAt(0).toUpperCase()).join("");
   const email = session.data?.user.email;
   const displayEmail = email && !email.endsWith("@phone.invalid") ? email : "";
+  const loadingIdentity = session.isPending || Boolean(session.data?.user && profile.isPending);
 
   /** Ends the session before opening the sign-in screen. */
   async function leaveAccount() {
@@ -43,10 +53,12 @@ export function DashboardShell({ active = "Bookings", children }: Props) {
         <Link href="/dashboard" className="hidden items-center gap-2 text-base text-label lg:flex"><span className="size-6 rounded-[6px] bg-ink" /> Creators.app</Link>
         <div className="grid grid-cols-[minmax(0,1fr)] gap-3">
           <p className="eyebrow tracking-normal">Your website</p>
+          {loadingIdentity ? <DashboardWebsiteLinkSkeleton /> : (
           <Link href="/website" className="panel flex min-h-[54px] items-center gap-3 rounded-[10px] px-2.5 text-[13px] text-label" style={{ fontFamily: "Manrope Variable, sans-serif" }}>
             <span className="grid size-8 shrink-0 place-items-center rounded-full bg-[#302e2b] text-xs font-semibold text-[#ff8a00]">{initials || "C"}</span>
             <span className="min-w-0 grow truncate">{profile.data ? "creators.app/" + profile.data.username : "Preview your website"}</span><DesignIcon name="chevron" className="shrink-0" />
           </Link>
+          )}
         </div>
         <nav aria-label="Dashboard" className="grid gap-6">
           {navigation.map(({ title, items }) => <section key={title}>
@@ -62,7 +74,7 @@ export function DashboardShell({ active = "Bookings", children }: Props) {
         </nav>
         <div className="relative mt-auto">
           {accountOpen && name && <div className="panel mb-2 grid gap-2 p-3 text-sm"><Link href="/auth/profile">Edit profile</Link><button type="button" className="text-left" disabled={logout.isPending} onClick={() => void leaveAccount().catch(() => {})}>Sign out</button>{logout.isError && <p role="alert" className="text-xs text-red-600">Couldn’t sign out. Try again.</p>}</div>}
-          {name ? <button aria-expanded={accountOpen} onClick={() => setAccountOpen(!accountOpen)} className="panel flex w-full items-center gap-2.5 min-h-[63px] rounded-[12px] p-2.5 text-left">
+          {loadingIdentity ? <LoadingStatus label="Loading creator account"><DashboardAccountSkeleton /></LoadingStatus> : name ? <button aria-expanded={accountOpen} onClick={() => setAccountOpen(!accountOpen)} className="panel flex w-full items-center gap-2.5 min-h-[63px] rounded-[12px] p-2.5 text-left">
             <span className="grid size-8 shrink-0 place-items-center rounded-full bg-[#302e2b] text-xs font-semibold text-[#ff8a00]">{initials}</span>
             <span className="min-w-0 grow"><span className="block text-sm text-label">{name}</span><span className="block truncate text-[11px] text-subtle">{displayEmail}</span></span>
             <span className="grid gap-1"><DesignIcon name="chevron" size={13} className="-rotate-90" /><DesignIcon name="chevron" size={13} className="rotate-90" /></span>
@@ -70,6 +82,11 @@ export function DashboardShell({ active = "Bookings", children }: Props) {
         </div>
       </aside>
       <main className="min-w-0 px-4 pt-8 pb-12 sm:px-8 xl:pr-10 xl:pl-[34px]">{children}</main>
+      {!suppressCallNotice && (
+        <Suspense fallback={null}>
+          <UpcomingCallNotice aboveFooter={noticeAboveFooter} onOpenLobby={onOpenLobby} />
+        </Suspense>
+      )}
     </div>
   );
 }
