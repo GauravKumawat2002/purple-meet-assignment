@@ -13,10 +13,18 @@ const limits = {
 	"phone-number/verify": { field: "phoneNumber", max: 10, seconds: 300 },
 } as const;
 
+/** Marks identity responses private while preserving redirects and session cookies. */
+function protectAuthResponse(response: Response) {
+	const headers = new Headers(response.headers);
+	headers.set("Cache-Control", "no-store");
+	headers.set("X-Content-Type-Options", "nosniff");
+	return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
+}
+
 /** Delegates session reads and OAuth redirects to the identity provider handler. */
 export async function GET(request: Request) {
 	try {
-		return await getRuntime().auth.handler(request);
+		return protectAuthResponse(await getRuntime().auth.handler(request));
 	} catch (error) {
 		return apiFailure(error);
 	}
@@ -33,17 +41,17 @@ export async function POST(request: Request) {
 		headers.delete("content-length");
 		if (endpoint === "callback/apple" && config.capabilities.apple) {
 			const form = await readBody(request, 16_384);
-			return await auth.handler(
+			return protectAuthResponse(await auth.handler(
 				new Request(request.url, {
 					method: "POST",
 					headers,
 					body: form,
 				}),
-			);
+			));
 		}
 		requireSameOrigin(request, config.origin);
 		const body = await readJson(request, 16_384);
-		const rule = limits[endpoint as keyof typeof limits];
+		const rule = Object.hasOwn(limits, endpoint) ? limits[endpoint as keyof typeof limits] : undefined;
 		if (
 			rule &&
 			typeof body === "object" &&
@@ -65,13 +73,13 @@ export async function POST(request: Request) {
 				);
 			}
 		}
-		return await auth.handler(
+		return protectAuthResponse(await auth.handler(
 			new Request(request.url, {
 				method: "POST",
 				headers,
 				body: JSON.stringify(body),
 			}),
-		);
+		));
 	} catch (error) {
 		return apiFailure(error);
 	}

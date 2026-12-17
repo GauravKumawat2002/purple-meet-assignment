@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -7,7 +7,9 @@ import { DesignIcon } from "@/components/designIcon";
 import { SurfaceDialog } from "@/components/surfaceDialog";
 import { brandCallSchema } from "@/feature/bookings/schemas/booking.schema";
 import type { BookingAction } from "@/types/api.types";
-import type { CallStage, UpcomingBooking } from "../data/bookings.data";
+import type { UpcomingBooking } from "../types/bookings.types";
+import { useBookingClock } from "../hooks/useBookingClock.hook";
+import { bookingWindow } from "../utils/bookingWindow.utils";
 import {
 	useBookingMutations,
 	useBookingsQuery,
@@ -36,17 +38,15 @@ type Dialog =
 /** Implements the booking request list, upcoming calls and related review states. */
 export function BookingsScreen({
 	initialTab,
-	stage,
 	initialLobby,
 }: {
 	initialTab: Tab;
-	stage: CallStage;
-	initialLobby: boolean;
+	initialLobby?: string;
 }) {
 	const [tab, setTab] = useState<Tab>(initialTab);
 	const records = useBookingsQuery();
 	const mutations = useBookingMutations();
-	const [now, setNow] = useState(() => Date.now());
+	const now = useBookingClock();
 	const [dialog, setDialog] = useState<Dialog | null>(null);
 	const [ui] = useState(createBookingsStore);
 	const { menu, setMenu } = useStore(ui);
@@ -57,10 +57,6 @@ export function BookingsScreen({
 	const [error, setError] = useState("");
 	const [joined, setJoined] = useState(false);
 
-	useEffect(() => {
-		const timer = window.setInterval(() => setNow(Date.now()), 30_000);
-		return () => window.clearInterval(timer);
-	}, []);
 	useEffect(() => {
 		const task = window.setTimeout(() => setTab(initialTab), 0);
 		return () => window.clearTimeout(task);
@@ -112,19 +108,13 @@ export function BookingsScreen({
 	const minutesToNext = nextRecord
 		? Math.ceil((Date.parse(nextRecord.startsAt) - now) / 60_000)
 		: 0;
-	const nextStage =
-		stage !== "upcoming"
-			? stage
-			: minutesToNext <= 0
-				? "live"
-				: minutesToNext <= 10
-					? "soon"
-					: "upcoming";
+	const nextWindow = nextRecord && bookingWindow(nextRecord, now);
+	const nextStage = nextWindow === "live" || nextWindow === "soon" ? nextWindow : "upcoming";
 	const countdown =
 		minutesToNext > 60
 			? Math.floor(minutesToNext / 60) + "h " + (minutesToNext % 60) + "m"
 			: minutesToNext + " min";
-	const showAutoLobby = initialLobby && stage !== "upcoming" && Boolean(next);
+	const showAutoLobby = Boolean(initialLobby && initialLobby === next?.id && nextStage !== "upcoming");
 	const [closedAutoLobby, closeAutoLobby] = useState(false);
 
 	/** Dismisses the current booking dialog and its transient validation messages. */

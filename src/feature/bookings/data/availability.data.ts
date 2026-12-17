@@ -1,4 +1,4 @@
-﻿export const week = [
+export const week = [
 	"Monday",
 	"Tuesday",
 	"Wednesday",
@@ -44,24 +44,6 @@ export const defaultRules = {
 } as const;
 export const defaultPricing = { video: 1500, voice: 800 };
 
-export const initialAvailability = {
-	hours: defaultHours,
-	dates: [
-		{
-			id: "travel",
-			start: "2026-10-15",
-			end: "2026-10-18",
-			note: "Travelling",
-		},
-	] as UnavailableRange[],
-	rules: defaultRules,
-	timezone: "Asia/Kolkata (IST)",
-	pricing: defaultPricing,
-};
-
-export type AvailabilitySettings = typeof initialAvailability;
-export const availabilityKey = "creators.availability";
-
 export const ruleOptions = [
 	{
 		key: "break",
@@ -84,16 +66,3 @@ export const ruleOptions = [
 		],
 	},
 ] as const;
-
-export const sampleConflicts = [
-	{
-		date: "2026-10-21",
-		name: "Ananya Rao",
-		description: "Wed, Oct 21 · 6:00 PM · Voice",
-	},
-	{
-		date: "2026-10-22",
-		name: "Mamaearth",
-		description: "Thu, Oct 22 · 2:00 PM · Video",
-	},
-];

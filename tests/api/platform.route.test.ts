@@ -112,7 +112,11 @@ test("creator API across authentication, privacy, scheduling and concurrency", {
   const capabilities = await value<{ phone: boolean; emailVerification: boolean }>("/api/auth-capabilities");
   assert.equal(capabilities.phone, true);
   assert.equal(capabilities.emailVerification, true);
-  await call("/api/bookings", { status: 401 });
+  const signedOut = await call("/api/bookings", { status: 401 });
+  assert.match(signedOut.headers.get("cache-control") ?? "", /no-store/);
+  const sessionRead = await call("/api/auth/get-session");
+  assert.equal(sessionRead.json, null);
+  assert.match(sessionRead.headers.get("cache-control") ?? "", /no-store/);
 
   const creator = await createAccount("creator");
   const guest = await createAccount("guest");

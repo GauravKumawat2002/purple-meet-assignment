@@ -20,6 +20,7 @@ export function CreatorProfileForm({ initialProfile, onComplete }: Props) {
 	const [username, setUsername] = useState(initialProfile?.username ?? "");
 	const [avatar, setAvatar] = useState(initialProfile?.avatar ?? "");
 	const [photo, setPhoto] = useState("");
+	const [cropFailed, setCropFailed] = useState(false);
 	const [zoom, setZoom] = useState(1);
 	const [error, setError] = useState("");
 	const [fileError, setFileError] = useState("");
@@ -50,6 +51,7 @@ export function CreatorProfileForm({ initialProfile, onComplete }: Props) {
 			if (!isLargeEnough)
 				throw new Error("Image dimensions are too small.");
 			setFileError("");
+			setCropFailed(false);
 			setZoom(1);
 			setPhoto(source);
 		} catch {
@@ -60,12 +62,12 @@ export function CreatorProfileForm({ initialProfile, onComplete }: Props) {
 
 	/** Updates the profile picture with the crop currently shown in the preview. */
 	async function applyPhoto() {
+		setCropFailed(false);
 		try {
 			setAvatar(await cropAvatar(photo, zoom));
 			setPhoto("");
 		} catch {
-			setPhoto("");
-			setFileError("Upload failed. Please try again.");
+			setCropFailed(true);
 		}
 	}
 
@@ -73,6 +75,10 @@ export function CreatorProfileForm({ initialProfile, onComplete }: Props) {
 	async function submit(event: FormEvent<HTMLFormElement>) {
 		event.preventDefault();
 		if (save.isPending) return;
+		if (!initialProfile && !avatar) {
+			setFileError("A profile photo is required");
+			return;
+		}
 		const profile = profileSchema.safeParse({
 			firstName,
 			lastName,
@@ -114,7 +120,7 @@ export function CreatorProfileForm({ initialProfile, onComplete }: Props) {
 			<div className="grid justify-items-center gap-2">
 				<button
 					type="button"
-					aria-label="Upload profile photo"
+					aria-label={avatar ? "Replace profile photo" : "Upload profile photo"}
 					onClick={() => upload.current?.click()}
 					className="relative grid size-[90px] place-items-center rounded-full bg-[#d7d7d7]"
 				>
@@ -247,8 +253,13 @@ export function CreatorProfileForm({ initialProfile, onComplete }: Props) {
 							id="crop-title"
 							className="text-center text-xl font-semibold"
 						>
-							Crop your photo
+							{cropFailed ? "Upload failed" : "Crop your photo"}
 						</h2>
+						{cropFailed && (
+							<p role="alert" className="text-center text-sm text-muted">
+								Try cropping the photo again or choose a different image.
+							</p>
+						)}
 						<div className="relative mx-auto aspect-square w-full overflow-hidden rounded-full bg-wash">
 							<Image
 								unoptimized
@@ -290,7 +301,7 @@ export function CreatorProfileForm({ initialProfile, onComplete }: Props) {
 								className="button button-dark"
 								onClick={() => void applyPhoto()}
 							>
-								Save photo
+								{cropFailed ? "Try again" : "Save photo"}
 							</button>
 						</div>
 					</div>

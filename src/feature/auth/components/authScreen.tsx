@@ -39,7 +39,7 @@ const titles = {
 	verifyEmail: "Verify your email",
 };
 const buttons = {
-	email: "Continue",
+	email: "Continue with Email",
 	phone: "Send verification code",
 	signIn: "Sign in",
 	signUp: "Create account",
@@ -47,6 +47,10 @@ const buttons = {
 	inbox: "Back to sign in",
 	verifyEmail: "Back to sign in",
 };
+const socialProviders = [
+	{ id: "google", label: "Google" },
+	{ id: "apple", label: "Apple" },
+] as const;
 
 /** Runs onboarding over the original landing frame using server-backed authentication. */
 export function AuthScreen({
@@ -81,10 +85,6 @@ export function AuthScreen({
 	const isIdentity = step === "email" || step === "phone";
 	const isRecovery = step === "reset" || step === "inbox";
 	const isPassword = step === "signIn" || step === "signUp";
-	const providers = (["Google", "Apple"] as const).filter(
-		(provider) =>
-			capabilities?.[provider === "Google" ? "google" : "apple"],
-	);
 	const description = {
 		email: "Please sign in or sign up below.",
 		phone: "Please sign in or sign up below.",
@@ -316,25 +316,16 @@ export function AuthScreen({
 												? "Email"
 												: "Mobile number"}
 										</label>
-										{(step === "phone" ||
-											capabilities?.phone) && (
-											<button
-												type="button"
-												className="inline-flex items-center gap-1.5 font-semibold text-muted"
-												onClick={() =>
-													move(
-														step === "email"
-															? "phone"
-															: "email",
-													)
-												}
-											>
-												<DesignIcon name="phone" />
-												{step === "email"
-													? "Use Mobile Number"
-													: "Use Email"}
-											</button>
-										)}
+									<button
+										type="button"
+										disabled={step === "email" && !capabilities?.phone}
+										title={step === "email" && !capabilities?.phone ? "Mobile sign-in is unavailable" : undefined}
+										className="inline-flex items-center gap-1.5 font-semibold text-muted"
+										onClick={() => move(step === "email" ? "phone" : "email")}
+									>
+										<DesignIcon name="phone" />
+										{step === "email" ? "Use Mobile Number" : "Use Email"}
+									</button>
 									</div>
 									{step === "email" ? (
 										<input
@@ -477,7 +468,7 @@ export function AuthScreen({
 								</p>
 							)}
 							<button
-								className="button button-dark min-h-12 w-full justify-start rounded-[8px] px-6 text-base font-semibold"
+								className="button button-dark min-h-12 w-full rounded-[8px] px-6 text-base font-semibold"
 								disabled={
 									busy ||
 									unavailable ||
@@ -523,28 +514,28 @@ export function AuthScreen({
 								</button>
 							)}
 						</form>
-						{step === "email" && providers.length > 0 && (
+						{step === "email" && (
 							<div className="grid gap-3 border-t border-line px-6 pt-8 pb-10 sm:px-12 sm:pb-12">
-								{providers.map((provider) => (
+								{socialProviders.map(({ id, label }) => (
 									<button
-										key={provider}
+										key={id}
 										type="button"
-										className="button min-h-[42px] rounded-[12px] bg-[#fafaf8] text-base text-label"
-										onClick={() =>
-											void startSocialSignIn(
-												provider === "Google"
-													? "google"
-													: "apple",
-											).catch((failure: Error) =>
-												setError(failure.message),
-											)
-										}
+										disabled={busy || !capabilities?.[id]}
+										title={!capabilities?.[id] ? `${label} sign-in is unavailable` : undefined}
+										className="button min-h-[42px] rounded-[12px] bg-[#fafaf8] text-base text-label disabled:border-line disabled:bg-[#fafaf8] disabled:text-muted"
+										onClick={() => {
+												setError("");
+												setBusy(true);
+												void startSocialSignIn(id, returnTo)
+													.catch((failure: Error) => setError(failure.message))
+													.finally(() => setBusy(false));
+											}}
 									>
 										<DesignIcon
-											name={provider.toLowerCase()}
+											name={id}
 											size={20}
 										/>
-										Sign in with {provider}
+										Sign in with {label}
 									</button>
 								))}
 							</div>

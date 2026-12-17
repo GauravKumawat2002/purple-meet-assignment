@@ -6,25 +6,22 @@ import { BookingsScreen } from "@/feature/bookings/components/bookingsScreen";
 
 export const metadata: Metadata = { title: "Bookings" };
 
-/** Reads the selected booking tab and optional call timing state from the URL. */
+/** Reads the selected booking tab and optional lobby link from the URL. */
 async function BookingRoute({
 	searchParams,
 }: Pick<PageProps<"/bookings">, "searchParams">) {
-	const { stage, tab, lobby } = await searchParams;
+	const { tab, lobby } = await searchParams;
 	return (
 		<CreatorAccess>
 			<BookingsScreen
 				initialTab={tab === "brands" ? "brands" : "fans"}
-				stage={
-					stage === "soon" || stage === "live" ? stage : "upcoming"
-				}
-				initialLobby={lobby === "1"}
+				initialLobby={typeof lobby === "string" ? lobby : undefined}
 			/>
 		</CreatorAccess>
 	);
 }
 
-/** Opens the full sample booking dashboard. */
+/** Opens the authenticated creator's booking dashboard. */
 export default function BookingsPage({ searchParams }: PageProps<"/bookings">) {
 	return (
 		<Suspense

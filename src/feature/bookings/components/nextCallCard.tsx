@@ -1,4 +1,4 @@
-﻿import type { CallStage, UpcomingBooking } from "../data/bookings.data";
+import type { CallStage, UpcomingBooking } from "../types/bookings.types";
 
 type Props = {
 	call: UpcomingBooking;

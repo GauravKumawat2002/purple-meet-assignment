@@ -1,45 +1,73 @@
-﻿# Creators.app · PurpleMerit frontend assignment
+# Creators.app
 
-A Next.js, React, TypeScript, and Tailwind CSS implementation of the creator login and booking flows in the supplied Figma file.
-
-## Review the flows
-
-| Flow | Route | What to try |
-| --- | --- | --- |
-| Creator login and signup | `/auth` | Use `aanya@example.com` with `Creator123!` to try existing-account sign-in, or use a different email and create a password. For mobile sign-in, use `123456` on the verification screen. |
-| Profile and website | `/auth`, `/website` | Complete the profile, optionally upload and crop a PNG or JPG, then change the sample website’s color and font. |
-| Booking setup | `/bookings/setup` | Open weekly hours and pricing from the first-time booking screen. |
-| Booking requests | `/bookings` | Open Priya’s details, decline and undo, or accept and check Upcoming. Open **Brands & Work** for the sample brand requests. |
-| Availability and pricing | `/bookings/availability` | Add Monday hours, copy them to other days, and select Oct 20–22 as unavailable to see the booking-conflict state. Switch to Pricing with unsaved changes to see the confirmation. |
-| Call timing | `/bookings?stage=soon`, `/bookings?stage=live` | Try the join window and live states. `/dashboard?stage=soon` also shows the upcoming call notification. |
-
-The login, email, SMS, call, and refund interactions use demo data. Profile, website, booking, and availability changes persist in this browser’s local storage.
+A full-stack Next.js App Router implementation of the PurpleMerit creator onboarding and booking assignment.
 
 ## Run locally
 
+Use Node.js 22 or newer and a PostgreSQL database named `purple_meet_dev`. Install dependencies, copy [.env.example](.env.example) to `.env.local`, and set `DATABASE_URL`, `APP_ORIGIN`, and a randomly generated `BETTER_AUTH_SECRET`. The SQL migrations require permission to create the PostgreSQL `btree_gist` extension.
+
 ```sh
 npm ci
+npm run db:migrate
+npm run db:seed
 npm run dev
 ```
 
-Open [localhost:3000](http://localhost:3000). Run `npm run lint` and `npm run build` to verify the app.
+Open [localhost:3000](http://localhost:3000). The optional seed command creates a local demo creator and sample bookings. Sign in with `aanya@example.com` and `Creator demo passphrase 2026`. The seed checks for a loopback database ending in `_dev` and preserves an existing demo account.
 
-## Source layout
+With local console delivery enabled, the development server logs verification links, reset links, and generated SMS codes for test recipients. Sign up with a second test identity and use its verification link to try the guest booking flow.
 
-Next.js route files live in `src/app/` and render screens from `src/feature/`. Each feature repeats the applicable root-level folders. Feature-specific files belong under their feature. Shared code belongs in the corresponding folder directly under `src/`.
+| Flow | Route | What to try |
+| --- | --- | --- |
+| Creator sign-in and signup | `/auth`, `/auth/signup` | Sign in, verify a new account, use a generated SMS code, or reset a password. |
+| Profile and site preferences | `/auth/profile`, `/website` | Save a name, username, and cropped photo. Change the site color or font. |
+| Booking requests | `/bookings` | Open a request, decline and undo, or accept it into Upcoming. The Brands tab supports creating a brand call. |
+| Availability and pricing | `/bookings/availability` | Edit or copy weekly hours, add a blackout date, change a price, and publish the booking link. |
+| Guest intake | `/book/<username>` | Open a published link and sign in as a separate guest to request a slot. The creator reviews the request on the dashboard. |
 
-| File role | Example |
-| --- | --- |
-| Component | `authForm.tsx` |
-| Skeleton | `authForm.skeleton.tsx` |
-| Hook | `useAuth.hook.ts` |
-| Atomic utility | `formatName.utils.ts` or `formatName.utils.js` |
-| Data | `authOptions.data.ts` |
-| Store | `auth.store.ts` |
-| Slice | `auth.slice.ts` |
-| Service | `auth.service.ts` |
-| Test | `authForm.skeleton.test.ts` |
+The booking calendar and account records persist in PostgreSQL. The call lobby is a UI preview. Payments, refunds, and live media require separate providers.
 
-Give each utility one responsibility and put it in a `utils/` folder. For tests, keep the source basename and its role suffix, then add `.test` before the test file extension. Next.js entry points keep their required names, such as `page.tsx` and `layout.tsx`.
+## Architecture
 
-The app uses individual assets exported from the local Figma file. The original design source stays outside Git and deployment uploads.
+| Layer | Location | Responsibility |
+| --- | --- | --- |
+| Routes | `src/app/`, `src/app/api/` | Next.js pages and thin Route Handlers |
+| Backend | `src/server/`, `drizzle/` | Better Auth, PostgreSQL repositories and transactions, migration SQL, and session-scoped APIs |
+| Frontend features | `src/feature/<name>/` | Components, feature Zod schemas, Axios modules in `service/`, TanStack hooks in `queries/`, and scoped UI state in `store/` |
+| Shared contracts | `src/endpoints.ts`, `src/types/api.types.ts`, `src/service/apiClient.service.ts` | API paths, input and response types, and the shared same-origin HTTP client |
+
+TanStack Query caches private data under the current account ID. Zustand is used for transient feature UI state. Use camelCase components such as `authForm.tsx` and role suffixes such as `.schema.ts`, `.service.ts`, `.queries.ts`, `.store.ts`, `.utils.ts`, and `.skeleton.tsx`. A test adds `.test` after the source name and its role suffix. Next.js entry points retain their framework names.
+
+The backend uses Better Auth's persisted sessions, Zod at API boundaries, Drizzle's PostgreSQL driver, and a database exclusion constraint to enforce confirmed booking overlaps. [Next.js authentication guidance](https://nextjs.org/docs/app/guides/authentication) · [Better Auth documentation](https://better-auth.com/docs/concepts/session-management) · [Drizzle PostgreSQL guide](https://orm.drizzle.team/docs/get-started-postgresql) · [PostgreSQL constraints](https://www.postgresql.org/docs/current/ddl-constraints.html)
+
+## Verify
+
+Run `npm run typecheck`, `npm run lint`, `npm run build`, and `npm audit`. To run the HTTP integration suite, create a separate local PostgreSQL database named `purple_meet_test` and set its URL in `TEST_DATABASE_URL`.
+
+```powershell
+$env:TEST_DATABASE_URL = 'postgresql://postgres:local-only@127.0.0.1:5432/purple_meet_test'
+npm run test:api
+```
+
+The integration runner starts an isolated Next.js instance, applies migrations, verifies test identities, and cleans up the user fixtures. Tests exercise origin checks, unauthenticated reads, cross-account isolation, API validation, concurrent saves and bookings, blackout dates, booking expiry, password reset replay, session revocation, and OTP throttling.
+
+The [Figma flow checklist](docs/figma-qa.md) records the local browser verification.
+
+## Production environment
+
+Set `DATABASE_URL`, an HTTPS `APP_ORIGIN`, a random `BETTER_AUTH_SECRET`, `SMTP_URL`, `SMTP_FROM`, and `AUTH_TRUSTED_IP_HEADER`. The trusted proxy must overwrite the configured client-IP header and be the only way to reach the app. Use `AUTH_DEV_DELIVERY=false` and run `npm run db:migrate` against the intended database before serving the release. Configure Twilio, Google, or Apple only if enabling those sign-in methods. Provider calls require real account credentials.
+
+## Live auth on staging
+
+The dedicated staging project's assigned host is `https://purple-meet-assignment-staging.vercel.app`. Set `APP_ORIGIN` to that origin and `AUTH_DEV_DELIVERY=false` in the staging project's encrypted environment settings. Use a separate hosted PostgreSQL database and a new `BETTER_AUTH_SECRET` for staging. Never copy `.env.local` or its local console-delivery settings into the deployment.
+
+| Provider | Create or configure | Staging environment variables |
+| --- | --- | --- |
+| [Resend](https://resend.com/signup) | Verify a sender domain in Resend and create an API key for SMTP. Set `SMTP_FROM` to a mailbox on that domain. | `SMTP_URL=smtps://resend:<API-key>@smtp.resend.com:465`, `SMTP_FROM` |
+| [Twilio](https://www.twilio.com/try-twilio) | Provision an SMS-capable sender. On a trial account, verify the test recipient and confirm that destination is supported. Use E.164 phone numbers. | `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_FROM` |
+| [Google Cloud](https://console.cloud.google.com/) | Set up Google Auth Platform, create a Web OAuth client, and add approved test users if the app is in Testing. Register `https://purple-meet-assignment-staging.vercel.app/api/auth/callback/google` as an authorized redirect URI. | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` |
+| [Apple Developer](https://developer.apple.com/programs/enroll/) | Create a Services ID associated with a primary App ID enabled for Sign in with Apple. Register `purple-meet-assignment-staging.vercel.app` and the return URL `https://purple-meet-assignment-staging.vercel.app/api/auth/callback/apple`. Use the Services ID and a signed Apple client-secret JWT. Replace the JWT before expiration. | `APPLE_CLIENT_ID`, `APPLE_CLIENT_SECRET` |
+
+After migration and deployment, open `/auth` with a fresh browser session for each method. For email, sign up with a controlled inbox, open the verification link, sign in, and complete a password reset using the delivered email. For SMS, use an approved test number, enter the delivered code, and check that the session opens the profile. For each social provider, sign in through its consent page, confirm the return to Creators.app, then repeat from a published booking link to check the original destination. Confirm that each session can open its own profile and that signing out returns to protected-route access control.
+
+The downloaded Figma file stays out of Git. The app uses individual design assets under `public/design/`.

@@ -1,8 +1,9 @@
 ﻿import { and, desc, eq, gt, lt, ne, sql } from "drizzle-orm";
 import type { BookingAction, BrandCall } from "@/types/api.types";
 import type { Database } from "../db/database";
-import { booking, creatorProfile } from "../db/platform.schema";
+import { availability, booking, creatorProfile } from "../db/platform.schema";
 import { ApiError } from "../http/apiError";
+import { defaultAvailability } from "./availability.service";
 import { bookingSummary } from "./booking.serializers";
 
 type Transaction = Parameters<Parameters<Database["transaction"]>[0]>[0];
@@ -65,7 +66,12 @@ export async function editBooking(db: Database, actorId: string, id: string, inp
     if (input.action === "undo-decline" && now.getTime() - current.updatedAt.getTime() > 60_000) {
       throw new ApiError(409, "UNDO_EXPIRED", "This decline can no longer be undone.");
     }
-    if (input.action === "accept") await checkBookingCollision(tx, actorId, current.startsAt, current.endsAt, id);
+    if (input.action === "accept") {
+      const [schedule] = await tx.select({ settings: availability.settings }).from(availability).where(eq(availability.creatorId, actorId));
+      const rules = (schedule?.settings ?? defaultAvailability).rules;
+      const minutes = current.category === "fan" ? Number.parseInt(rules.break, 10) || 0 : 0;
+      await checkBookingCollision(tx, actorId, new Date(current.startsAt.getTime() - minutes * 60_000), new Date(current.endsAt.getTime() + minutes * 60_000), id);
+    }
 
     const [updated] = await tx.update(booking).set({
       status: input.action === "accept" ? "accepted" : input.action === "decline" ? "declined" : input.action === "cancel" ? "cancelled" : "pending",

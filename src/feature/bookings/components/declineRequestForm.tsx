@@ -1,9 +1,10 @@
-﻿"use client";
+"use client";
 
 import { useState } from "react";
 import { SurfaceDialog } from "@/components/surfaceDialog";
 import { DesignIcon } from "@/components/designIcon";
-import { declineReasons, type BookingRequest } from "../data/bookings.data";
+import { declineReasons } from "../data/bookings.data";
+import type { BookingRequest } from "../types/bookings.types";
 
 type Reason = typeof declineReasons[number];
 type Props = { request: BookingRequest; error?: string; pending?: boolean; onClose: () => void; onDecline: (reason: Reason, message: string, shareLink: boolean) => void };

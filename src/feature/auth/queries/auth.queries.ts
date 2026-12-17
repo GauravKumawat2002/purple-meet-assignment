@@ -34,20 +34,22 @@ export function useAuthSessionQuery() {
 
 /** Loads the actor's profile within the current browser query cache. */
 export function useCreatorProfileQuery(enabled = true) {
+	const userId = useAuthSessionQuery().data?.user.id;
 	return useQuery({
-		queryKey: authQueryKeys.profile,
+		queryKey: [...authQueryKeys.profile, userId],
 		queryFn: ({ signal }) => getProfile(signal),
-		enabled,
+		enabled: enabled && Boolean(userId),
 	});
 }
 
 /** Saves the profile and updates consumers of its query. */
 export function useSaveCreatorProfileMutation() {
 	const client = useQueryClient();
+	const userId = useAuthSessionQuery().data?.user.id;
 	return useMutation({
 		mutationFn: saveProfile,
 		onSuccess: (profile) =>
-			client.setQueryData(authQueryKeys.profile, profile),
+			client.setQueryData([...authQueryKeys.profile, userId], profile),
 	});
 }
 

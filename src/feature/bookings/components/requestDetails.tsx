@@ -1,6 +1,6 @@
-﻿import { DesignIcon } from "@/components/designIcon";
+import { DesignIcon } from "@/components/designIcon";
 import { SurfaceDialog } from "@/components/surfaceDialog";
-import type { BookingRequest } from "../data/bookings.data";
+import type { BookingRequest } from "../types/bookings.types";
 import { PersonAvatar } from "./personAvatar";
 
 type Props = {

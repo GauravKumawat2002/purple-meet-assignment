@@ -1,5 +1,5 @@
-﻿import type { BookingSummary } from "@/types/api.types";
-import type { UpcomingBooking } from "../data/bookings.data";
+import type { BookingSummary } from "@/types/api.types";
+import type { UpcomingBooking } from "../types/bookings.types";
 
 /** Formats a persisted confirmed call for the upcoming and past lists. */
 export function upcomingBookingView(booking: BookingSummary): UpcomingBooking {

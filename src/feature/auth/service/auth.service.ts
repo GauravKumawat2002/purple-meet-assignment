@@ -53,10 +53,10 @@ export async function signOut() {
 }
 
 /** Starts a configured provider's OAuth redirect. */
-export async function startSocialSignIn(provider: "google" | "apple") {
+export async function startSocialSignIn(provider: "google" | "apple", callbackURL = "/auth/profile") {
 	const { data } = await apiClient.post<{ url: string }>(
 		endpoints.auth.social,
-		{ provider, callbackURL: "/auth/profile", disableRedirect: true },
+		{ provider, callbackURL, disableRedirect: true },
 	);
 	const url = new URL(data.url, window.location.origin);
 	if (

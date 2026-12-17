@@ -1,21 +1,37 @@
 ﻿"use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import { DesignIcon } from "@/components/designIcon";
+import { useAuthSessionQuery, useCreatorProfileQuery, useSignOutMutation } from "@/feature/auth/queries/auth.queries";
 
 type Props = { active?: "Home" | "Bookings"; children: ReactNode };
 
 const navigation: { title: string; items: { label: string; icon: string; href?: string; count?: number }[] }[] = [
   { title: "Overview", items: [{ label: "Home", icon: "home", href: "/dashboard" }, { label: "Bookings", icon: "calendar", href: "/bookings" }, { label: "Messages", icon: "messages" }, { label: "Analytics", icon: "analytics" }] },
-  { title: "Main", items: [{ label: "Brands & Work", icon: "handshake", href: "/bookings?tab=brands", count: 3 }, { label: "DM Automation", icon: "lightning" }, { label: "Scheduling Posts", icon: "images" }] },
+  { title: "Main", items: [{ label: "Brands & Work", icon: "handshake", href: "/bookings?tab=brands" }, { label: "DM Automation", icon: "lightning" }, { label: "Scheduling Posts", icon: "images" }] },
   { title: "More", items: [{ label: "Wallet & Earnings", icon: "wallet" }, { label: "Learn & Earn", icon: "book" }] },
 ];
 
 /** Provides the bookings dashboard navigation and responsive content area. */
 export function DashboardShell({ active = "Bookings", children }: Props) {
+  const router = useRouter();
+  const session = useAuthSessionQuery();
+  const profile = useCreatorProfileQuery();
+  const logout = useSignOutMutation();
   const [menuOpen, setMenuOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
+  const name = profile.data ? profile.data.firstName + " " + profile.data.lastName : session.data?.user.name ?? "";
+  const initials = name.trim().split(/\s+/).slice(0, 2).map((part) => part.charAt(0).toUpperCase()).join("");
+  const email = session.data?.user.email;
+  const displayEmail = email && !email.endsWith("@phone.invalid") ? email : "";
+
+  /** Ends the session before opening the sign-in screen. */
+  async function leaveAccount() {
+    await logout.mutateAsync();
+    router.replace("/auth");
+  }
 
   return (
     <div className="min-h-dvh bg-paper lg:grid lg:grid-cols-[266px_minmax(0,1fr)]">
@@ -28,8 +44,8 @@ export function DashboardShell({ active = "Bookings", children }: Props) {
         <div className="grid gap-3">
           <p className="eyebrow tracking-normal">Your website</p>
           <Link href="/website" className="panel flex min-h-[54px] items-center gap-3 rounded-[10px] px-2.5 text-[13px] text-label" style={{ fontFamily: "Manrope Variable, sans-serif" }}>
-            <span className="grid size-8 shrink-0 place-items-center rounded-full bg-[#302e2b] text-xs font-semibold text-[#ff8a00]">UG</span>
-            <span className="truncate">creators.app/aanya</span><DesignIcon name="chevron" className="ml-auto" />
+            <span className="grid size-8 shrink-0 place-items-center rounded-full bg-[#302e2b] text-xs font-semibold text-[#ff8a00]">{initials || "C"}</span>
+            <span className="truncate">{profile.data ? "creators.app/" + profile.data.username : "Preview your website"}</span><DesignIcon name="chevron" className="ml-auto" />
           </Link>
         </div>
         <nav aria-label="Dashboard" className="grid gap-6">
@@ -45,12 +61,12 @@ export function DashboardShell({ active = "Bookings", children }: Props) {
           </section>)}
         </nav>
         <div className="relative mt-auto">
-          {accountOpen && <div className="panel mb-2 grid gap-2 p-3 text-sm"><Link href="/website">Your website</Link><Link href="/auth">Switch account</Link></div>}
-          <button aria-expanded={accountOpen} onClick={() => setAccountOpen(!accountOpen)} className="panel flex w-full items-center gap-2.5 min-h-[63px] rounded-[12px] p-2.5 text-left">
-            <span className="grid size-8 shrink-0 place-items-center rounded-full bg-[#302e2b] text-xs font-semibold text-[#ff8a00]">UG</span>
-            <span className="min-w-0 grow"><span className="block text-sm text-label">Karina Dang</span><span className="block truncate text-[11px] text-subtle">karinadang.design@gmail.com</span></span>
+          {accountOpen && name && <div className="panel mb-2 grid gap-2 p-3 text-sm"><Link href="/auth/profile">Edit profile</Link><button type="button" className="text-left" disabled={logout.isPending} onClick={() => void leaveAccount().catch(() => {})}>Sign out</button>{logout.isError && <p role="alert" className="text-xs text-red-600">Couldn’t sign out. Try again.</p>}</div>}
+          {name ? <button aria-expanded={accountOpen} onClick={() => setAccountOpen(!accountOpen)} className="panel flex w-full items-center gap-2.5 min-h-[63px] rounded-[12px] p-2.5 text-left">
+            <span className="grid size-8 shrink-0 place-items-center rounded-full bg-[#302e2b] text-xs font-semibold text-[#ff8a00]">{initials}</span>
+            <span className="min-w-0 grow"><span className="block text-sm text-label">{name}</span><span className="block truncate text-[11px] text-subtle">{displayEmail}</span></span>
             <span className="grid gap-1"><DesignIcon name="chevron" size={13} className="-rotate-90" /><DesignIcon name="chevron" size={13} className="rotate-90" /></span>
-          </button>
+          </button> : <Link href="/auth" className="button w-full">Sign in</Link>}
         </div>
       </aside>
       <main className="min-w-0 px-4 pt-8 pb-12 sm:px-8 xl:pr-10 xl:pl-[34px]">{children}</main>

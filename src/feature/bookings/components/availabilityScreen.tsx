@@ -163,8 +163,8 @@ export function AvailabilityScreen() {
 				<div className="flex flex-wrap gap-3">
 					<label className="button min-h-[40px] gap-1.5 px-2.5">
 						<DesignIcon name="globe" size={16} />
-						<span className="sr-only">Timezone</span>
 						<select
+							aria-label="Timezone"
 							disabled={saving}
 							className="bg-transparent text-[13px]"
 							value={draft.timezone}

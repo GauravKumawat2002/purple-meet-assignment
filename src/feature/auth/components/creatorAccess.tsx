@@ -1,7 +1,7 @@
 ﻿"use client";
 
 import Link from "next/link";
-import type { ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 import {
 	useAuthSessionQuery,
 	useCreatorProfileQuery,
@@ -49,5 +49,5 @@ export function CreatorAccess({ children }: { children: ReactNode }) {
 				</section>
 			</main>
 		);
-	return children;
+	return <Fragment key={session.data.user.id}>{children}</Fragment>;
 }

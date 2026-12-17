@@ -1,5 +1,5 @@
-﻿import type { BookingSummary } from "@/types/api.types";
-import type { BookingRequest } from "../data/bookings.data";
+import type { BookingSummary } from "@/types/api.types";
+import type { BookingRequest } from "../types/bookings.types";
 
 export type PendingBookingView = BookingRequest & { revision: number };
 

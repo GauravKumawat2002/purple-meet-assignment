@@ -1,5 +1,5 @@
-﻿import { DesignIcon } from "@/components/designIcon";
-import type { BookingRequest } from "../data/bookings.data";
+import { DesignIcon } from "@/components/designIcon";
+import type { BookingRequest } from "../types/bookings.types";
 import { PersonAvatar } from "./personAvatar";
 
 type Props = { request: BookingRequest; onDetails: () => void; onDecline: () => void; onAccept: () => void };

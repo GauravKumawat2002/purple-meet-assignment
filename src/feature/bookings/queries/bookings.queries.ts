@@ -1,6 +1,7 @@
 ﻿"use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useAuthSessionQuery } from "@/feature/auth/queries/auth.queries";
 import {
 	cancelUpcomingBookings,
 	createBrandCall,
@@ -19,26 +20,29 @@ const key = {
 
 /** Loads the current creator's bookings. */
 export function useBookingsQuery(enabled = true) {
+	const userId = useAuthSessionQuery().data?.user.id;
 	return useQuery({
-		queryKey: key.list,
+		queryKey: [...key.list, userId],
 		queryFn: ({ signal }) => getBookings(signal),
-		enabled,
+		enabled: enabled && Boolean(userId),
 	});
 }
 
 /** Loads versioned availability for the current creator. */
 export function useAvailabilityQuery(enabled = true) {
+	const userId = useAuthSessionQuery().data?.user.id;
 	return useQuery({
-		queryKey: key.availability,
+		queryKey: [...key.availability, userId],
 		queryFn: ({ signal }) => getAvailability(signal),
-		enabled,
+		enabled: enabled && Boolean(userId),
 	});
 }
 
 /** Sends booking mutations and reconciles their results with the server list. */
 export function useBookingMutations() {
 	const client = useQueryClient();
-	const invalidate = () => client.invalidateQueries({ queryKey: key.list });
+	const userId = useAuthSessionQuery().data?.user.id;
+	const invalidate = () => client.invalidateQueries({ queryKey: [...key.list, userId] });
 	return {
 		change: useMutation({
 			mutationFn: updateBooking,
@@ -59,10 +63,11 @@ export function useBookingMutations() {
 /** Saves an availability draft and refreshes scheduling consumers. */
 export function useSaveAvailabilityMutation() {
 	const client = useQueryClient();
+	const userId = useAuthSessionQuery().data?.user.id;
 	return useMutation({
 		mutationFn: saveAvailability,
 		onSuccess: (availability) =>
-			client.setQueryData(key.availability, availability),
+			client.setQueryData([...key.availability, userId], availability),
 	});
 }
 

@@ -18,7 +18,7 @@ export function createAuth(config: RuntimeConfig, db: Database) {
     baseURL: config.origin,
     secret: config.BETTER_AUTH_SECRET,
     database: drizzleAdapter(db, { provider: "pg", schema: databaseSchema }),
-    trustedOrigins: [config.origin],
+    trustedOrigins: config.capabilities.apple ? [config.origin, "https://appleid.apple.com"] : [config.origin],
     advanced: {
       useSecureCookies: config.secureCookies,
       ipAddress: { ipAddressHeaders: config.AUTH_TRUSTED_IP_HEADER ? [config.AUTH_TRUSTED_IP_HEADER] : [] },
