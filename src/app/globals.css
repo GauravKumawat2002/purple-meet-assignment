@@ -93,6 +93,24 @@ dialog::backdrop {
 	.auth-email-filled {
 		translate: 0 48.5px;
 	}
+	dialog.auth-email-error {
+		--auth-position: -305.5px;
+	}
+	dialog.auth-signin-dialog,
+	dialog.auth-recovery-dialog {
+		--auth-position: -229px;
+	}
+	dialog.auth-signup-dialog {
+		--auth-position: -213px;
+	}
+	dialog.auth-verification-dialog {
+		--auth-position: -193px;
+	}
+	dialog.auth-dialog:is(.auth-email-error, .auth-signin-dialog, .auth-signup-dialog, .auth-recovery-dialog, .auth-verification-dialog) {
+		--auth-top: max(12px, 50dvh + var(--auth-position));
+		margin-block: var(--auth-top) auto;
+		max-height: calc(100dvh - var(--auth-top) - 12px);
+	}
 }
 dialog :is(h1, h2)[tabindex="-1"]:focus {
 	outline: none;

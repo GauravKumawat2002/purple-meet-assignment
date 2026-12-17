@@ -4,6 +4,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { DesignIcon } from "@/components/designIcon";
 import { codeSchema } from "@/feature/auth/schemas/auth.schema";
 import { sendPhoneCode, verifyPhoneCode } from "../service/auth.service";
+import { AuthInlineError } from "./authInlineError";
 
 type Props = { phone: string; onVerify: () => void; onBack: () => void; onUseEmail: () => void };
 
@@ -11,16 +12,17 @@ type Props = { phone: string; onVerify: () => void; onBack: () => void; onUseEma
 export function VerificationForm({ phone, onVerify, onBack, onUseEmail }: Props) {
 	const [code, setCode] = useState("");
 	const [seconds, setSeconds] = useState(30);
+	const [resendAt, setResendAt] = useState(() => Date.now() + 30_000);
 	const [error, setError] = useState("");
 	const [pending, setPending] = useState(false);
 	useEffect(() => {
-		if (seconds === 0) return;
-		const timer = window.setTimeout(
-			() => setSeconds((remaining) => remaining - 1),
-			1000,
-		);
-		return () => window.clearTimeout(timer);
-	}, [seconds]);
+		const timer = window.setInterval(() => {
+			const remaining = Math.max(0, Math.ceil((resendAt - Date.now()) / 1000));
+			setSeconds(remaining);
+			if (remaining === 0) window.clearInterval(timer);
+		}, 250);
+		return () => window.clearInterval(timer);
+	}, [resendAt]);
 
 	/** Verifies the submitted code with the identity API. */
 	async function submit(event: FormEvent<HTMLFormElement>) {
@@ -49,6 +51,7 @@ export function VerificationForm({ phone, onVerify, onBack, onUseEmail }: Props)
 		setPending(true);
 		try {
 			await sendPhoneCode(phone);
+			setResendAt(Date.now() + 30_000);
 			setSeconds(30);
 			setCode("");
 			setError("");
@@ -123,12 +126,8 @@ export function VerificationForm({ phone, onVerify, onBack, onUseEmail }: Props)
 					))}
 				</span>
 			</label>
-			{error && (
-				<p id="verification-error" role="alert" className="text-center text-sm text-red-600">
-					{error}
-				</p>
-			)}
-			<div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-xs text-muted">
+			{error && <AuthInlineError id="verification-error" message={error} />}
+			<div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-xs leading-4 text-muted">
 				<span>
 					Didn&apos;t get a code?{" "}
 					<button

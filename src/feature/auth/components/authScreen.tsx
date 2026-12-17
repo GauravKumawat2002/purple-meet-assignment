@@ -31,6 +31,7 @@ import {
 } from "../service/auth.service";
 import { createAuthStore, type AuthStep } from "../store/auth.store";
 import { normalizePhone } from "../utils/normalizePhone.utils";
+import { AuthInlineError } from "./authInlineError";
 import { CreatorProfileForm } from "./creatorProfileForm";
 import { AuthMethodsSkeleton } from "./skeletons/authScreen.skeleton";
 import { CreatorProfileFormSkeleton } from "./skeletons/creatorProfileForm.skeleton";
@@ -64,6 +65,17 @@ const socialProviders = [
 	{ id: "google", label: "Google" },
 	{ id: "apple", label: "Apple" },
 ] as const;
+const dialogPosition = {
+	signIn: "auth-signin-dialog",
+	signUp: "auth-signup-dialog",
+	reset: "auth-recovery-dialog",
+	inbox: "auth-recovery-dialog",
+	verification: "auth-verification-dialog",
+	profile: "auth-profile-dialog",
+	email: "",
+	phone: "",
+	verifyEmail: "",
+} satisfies Record<AuthStep, string>;
 
 /** Runs onboarding over the original landing frame using server-backed authentication. */
 export function AuthScreen({
@@ -89,6 +101,7 @@ export function AuthScreen({
 		step === "profile" && Boolean(session.data?.user),
 	);
 	const [email, setEmail] = useState("");
+	const [emailNextStep, setEmailNextStep] = useState<"signUp" | "signIn" | "reset">(preferSignUp ? "signUp" : "signIn");
 	const [phone, setPhone] = useState("");
 	const [country, setCountry] = useState("+91");
 	const [challengePhone, setChallengePhone] = useState("");
@@ -109,21 +122,20 @@ export function AuthScreen({
 	const isRecovery = step === "reset" || step === "inbox";
 	const isPassword = step === "signIn" || step === "signUp";
 	const filledEmail = step === "email" && !error && emailSchema.safeParse(email).success;
+	const invalidEmail = step === "email" && Boolean(error && email.trim()) && !emailSchema.safeParse(email).success;
 	const description = {
 		email: "Please sign in or sign up below.",
 		phone: "Please sign in or sign up below.",
 		signIn: "Welcome back! Enter your password to continue.",
 		signUp: "You’re creating a new Creators.app account.",
 		reset: "We’ll send a reset link to the email above.",
-		inbox:
-			"If an account exists for " +
-			email +
-			", a reset link is on its way.",
+		inbox: "If the account exists, a reset link is on its way.",
 		verifyEmail: "Check your inbox for a link to verify your email.",
 	};
 
 	/** Switches views and clears transient password input. */
 	function move(next: AuthStep) {
+		if (next === "signIn" || next === "signUp") setEmailNextStep(next);
 		setPassword("");
 		setShowPassword(false);
 		setError("");
@@ -131,14 +143,15 @@ export function AuthScreen({
 		setStep(next);
 	}
 
-	/** Requests another verification email and retains the pending account and destination. */
+	/** Resends the email for the current step while keeping the form and destination in place. */
 	async function resendEmail() {
 		if (busy) return;
 		setBusy(true);
 		setError("");
 		setResent(false);
 		try {
-			await resendVerificationEmail(email, returnTo);
+			if (step === "inbox") await requestPasswordReset(email, returnTo);
+			else await resendVerificationEmail(email, returnTo);
 			setResent(true);
 		} catch (failure) {
 			setError(failure instanceof Error ? failure.message : "Couldn’t request another link.");
@@ -165,7 +178,7 @@ export function AuthScreen({
 				return;
 			}
 			setEmail(value.data);
-			move(preferSignUp ? "signUp" : "signIn");
+			move(emailNextStep);
 			return;
 		}
 		if (step === "phone" && !phoneSchema.safeParse(fullPhone).success) {
@@ -239,11 +252,9 @@ export function AuthScreen({
 				maxWidth={step === "profile" ? 440 : 560}
 				className={
 					"auth-dialog border border-line shadow-[0_6px_15px_#18171d1a] " +
-					(step === "profile"
-						? "auth-profile-dialog"
-						: "") +
-					(isRecovery ? " sm:-translate-y-[36px]" : "") +
-					(filledEmail ? " auth-email-filled" : "")
+					dialogPosition[step] +
+					(filledEmail ? " auth-email-filled" : "") +
+					(invalidEmail ? " auth-email-error" : "")
 				}
 				onClose={() => router.push("/")}
 			>
@@ -296,7 +307,7 @@ export function AuthScreen({
 										(step === "email"
 											? "sm:pb-8"
 									: "sm:pb-[33px]")
-								: step === "signIn" ? "sm:py-[42px]" : "sm:py-12")
+								: "sm:py-12")
 							}
 						>
 							{!isIdentity && (
@@ -307,7 +318,7 @@ export function AuthScreen({
 										className="justify-self-start"
 										onClick={() =>
 											move(
-												isRecovery ? "signIn" : "email",
+												step === "inbox" ? "reset" : isRecovery ? "signIn" : "email",
 											)
 										}
 									>
@@ -320,7 +331,10 @@ export function AuthScreen({
 										<button
 											type="button"
 											className="shrink-0 font-semibold"
-											onClick={() => move("email")}
+											onClick={() => {
+												if (isRecovery) setEmailNextStep("reset");
+												move("email");
+											}}
 										>
 											Edit
 										</button>
@@ -473,6 +487,7 @@ export function AuthScreen({
 											placeholder="Enter your password"
 											className="field pr-12"
 											aria-invalid={Boolean(error)}
+											aria-describedby={error ? "auth-error" : step === "signUp" ? "password-requirements" : undefined}
 											maxLength={128}
 										/>
 										<button
@@ -499,33 +514,46 @@ export function AuthScreen({
 											/>
 										</button>
 									</div>
-									{step === "signIn" &&
-										capabilities?.recovery && (
+									{step === "signIn" && error && <AuthInlineError id="auth-error" message={error} />}
+									<div className={
+										"flex flex-wrap items-start justify-between gap-x-3 gap-y-2 " +
+										(step === "signIn" ? "min-h-6" : "mt-1")
+									}>
+										{step === "signUp" ? (
+											error
+												? <AuthInlineError id="auth-error" message={error} />
+												: <p id="password-requirements" className="text-xs leading-[15px] text-subtle">Use a password with 15–128 characters.</p>
+										) : (
 											<button
 												type="button"
-												className="justify-self-end text-base font-semibold text-ink"
+												className="text-[13px] leading-6 text-muted underline"
+												onClick={() => move("signUp")}
+											>
+												Create an account
+											</button>
+										)}
+										{step === "signIn" && capabilities?.recovery && (
+											<button
+												type="button"
+												className="text-base leading-6 font-semibold text-ink"
 												onClick={() => move("reset")}
 											>
 												Forgot password?
 											</button>
 										)}
-									{step === "signUp" && (
-										<p className="text-xs text-subtle">
-											Use a password with 15–128
-											characters.
-										</p>
-									)}
+										{step === "signUp" && (
+											<button
+												type="button"
+												className="text-xs leading-[15px] text-muted underline"
+												onClick={() => move("signIn")}
+											>
+												Already have an account? Sign in
+											</button>
+										)}
+									</div>
 								</div>
 							)}
-							{error && (
-								<p
-									id="auth-error"
-									role="alert"
-									className="-mt-3 text-sm text-red-600"
-								>
-									{error}
-								</p>
-							)}
+							{error && !isPassword && <AuthInlineError id="auth-error" message={error} />}
 							<button
 								className="button button-dark min-h-12 w-full rounded-[8px] px-6 text-base font-semibold"
 								disabled={
@@ -543,34 +571,17 @@ export function AuthScreen({
 									Authentication is temporarily unavailable.
 								</p>
 							)}
-							{isPassword && (
-								<button
-									type="button"
-									className="text-left text-sm text-muted underline"
-									onClick={() =>
-										move(
-											step === "signIn"
-												? "signUp"
-												: "signIn",
-										)
-									}
-								>
-									{step === "signIn"
-										? "Create an account"
-										: "Already have an account? Sign in"}
-								</button>
-							)}
 							{step === "inbox" && (
-								<button
-									type="button"
-									className="text-left text-xs text-muted"
-									onClick={() => move("reset")}
-								>
-									Didn&apos;t get it?{" "}
-									<span className="font-semibold underline">
-										Resend link
-									</span>
-								</button>
+								<p className="text-[13px] leading-4 text-muted">
+									{resent ? <span role="status">Check your inbox for a fresh link.</span> : (
+										<>
+											Didn&apos;t get it?{" "}
+											<button type="button" className="font-semibold underline" disabled={busy} onClick={() => void resendEmail()}>
+												Resend link
+											</button>
+										</>
+									)}
+								</p>
 							)}
 							{step === "verifyEmail" && (
 								<div className="grid gap-2 text-sm">
