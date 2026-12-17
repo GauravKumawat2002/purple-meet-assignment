@@ -48,7 +48,7 @@
 | 467 | 3c — Continue with Email (New Account) — Filled (Active) | Filled new password | Visual parity remains to be checked. |
 | 489 | 3f — Profile Completion (Creator) — Filled (Active) | Filled profile details | Name fields, username, URL and Continue were compared in a filled reviewer profile without a photo. Field widths and card left edge match. The card and Continue offsets are recorded in frame 82. |
 | 516 | 3e — OTP Verification — Filled (Active) | Filled SMS code | Visual parity remains to be checked. |
-| 544 | 3f — Profile Completion (Creator) — PRO-002 | Saved avatar and replacement control | Figma shows a visible Replace Photo label beneath the saved image. This control was added to the form. The saved state still needs a fresh desktop measurement. |
+| 544 | 3f — Profile Completion (Creator) — PRO-002 | Saved avatar and replacement control | At 1440 × 960 a staging sample avatar showed Replace Photo and opened the file chooser. The 90 × 112 px control matches the source dimensions. The card is 440 × 632 px at x500, y207 versus Figma's 440 × 624 px at x500, y222. This check supplied a sample image in the browser without editing the reviewer account. |
 | 571 | 3g — Your Website (Preview + Customize) — New | Website theme and font settings | Desktop comparison confirmed the two-pane settings and preview layout. The action label and type still differ from the reference. |
 | 1240 | 3f — Profile Completion (Creator) — Crop Photo (After Upload) | Image crop and zoom | Visual parity remains to be checked. |
 | 1321 | 3b-recovery-1 — Reset Password (Request) — ACC-006 | Reset request form | Visual parity remains to be checked. |
