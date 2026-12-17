@@ -10,6 +10,7 @@ import { LoadingStatus } from "@/components/skeletons/loadingStatus";
 import { SkeletonBlock } from "@/components/skeletons/skeletonBlock";
 import { SurfaceDialog } from "@/components/surfaceDialog";
 import { HomeScreen } from "@/feature/home/components/homeScreen";
+import { ApiClientError } from "@/service/apiClient.service";
 import {
 	emailSchema,
 	passwordSchema,
@@ -22,12 +23,14 @@ import {
 } from "../queries/auth.queries";
 import {
 	requestPasswordReset,
+	resendVerificationEmail,
 	sendPhoneCode,
 	signInEmail,
 	signUpEmail,
 	startSocialSignIn,
 } from "../service/auth.service";
 import { createAuthStore, type AuthStep } from "../store/auth.store";
+import { normalizePhone } from "../utils/normalizePhone.utils";
 import { CreatorProfileForm } from "./creatorProfileForm";
 import { AuthMethodsSkeleton } from "./skeletons/authScreen.skeleton";
 import { CreatorProfileFormSkeleton } from "./skeletons/creatorProfileForm.skeleton";
@@ -67,10 +70,12 @@ export function AuthScreen({
 	initialStep = "email",
 	preferSignUp = false,
 	returnTo = "/auth/profile",
+	socialError,
 }: {
 	initialStep?: AuthStep;
 	preferSignUp?: boolean;
 	returnTo?: string;
+	socialError?: "cancelled" | "failed";
 }) {
 	const router = useRouter();
 	const client = useQueryClient();
@@ -86,12 +91,20 @@ export function AuthScreen({
 	const [email, setEmail] = useState("");
 	const [phone, setPhone] = useState("");
 	const [country, setCountry] = useState("+91");
+	const [challengePhone, setChallengePhone] = useState("");
 	const [password, setPassword] = useState("");
 	const [showPassword, setShowPassword] = useState(false);
-	const [error, setError] = useState("");
+	const [error, setError] = useState(
+		socialError === "cancelled"
+			? "Sign-in was cancelled. Try again or use email."
+			: socialError === "failed"
+				? "Couldn’t sign in with that provider. Try again or use email."
+				: "",
+	);
 	const [busy, setBusy] = useState(false);
+	const [resent, setResent] = useState(false);
 
-	const fullPhone = country + phone.replace(/\D/g, "");
+	const fullPhone = normalizePhone(phone, country);
 	const isIdentity = step === "email" || step === "phone";
 	const isRecovery = step === "reset" || step === "inbox";
 	const isPassword = step === "signIn" || step === "signUp";
@@ -114,7 +127,24 @@ export function AuthScreen({
 		setPassword("");
 		setShowPassword(false);
 		setError("");
+		setResent(false);
 		setStep(next);
+	}
+
+	/** Requests another verification email and retains the pending account and destination. */
+	async function resendEmail() {
+		if (busy) return;
+		setBusy(true);
+		setError("");
+		setResent(false);
+		try {
+			await resendVerificationEmail(email, returnTo);
+			setResent(true);
+		} catch (failure) {
+			setError(failure instanceof Error ? failure.message : "Couldn’t request another link.");
+		} finally {
+			setBusy(false);
+		}
 	}
 
 	/** Clears data associated with any prior identity and opens the profile step. */
@@ -152,6 +182,7 @@ export function AuthScreen({
 			switch (step) {
 				case "phone":
 					await sendPhoneCode(fullPhone);
+					setChallengePhone(fullPhone);
 					move("verification");
 					break;
 				case "signIn":
@@ -168,7 +199,7 @@ export function AuthScreen({
 					break;
 				}
 				case "reset":
-					await requestPasswordReset(email);
+					await requestPasswordReset(email, returnTo);
 					move("inbox");
 					break;
 				case "inbox":
@@ -177,6 +208,10 @@ export function AuthScreen({
 					break;
 			}
 		} catch (failure) {
+			if (step === "signIn" && failure instanceof ApiClientError && failure.code === "EMAIL_NOT_VERIFIED") {
+				move("verifyEmail");
+				return;
+			}
 			setError(
 				failure instanceof Error
 					? failure.message
@@ -243,7 +278,7 @@ export function AuthScreen({
 				) : step === "verification" ? (
 					<Suspense fallback={<VerificationFormSkeleton />}>
 						<VerificationForm
-							phone={fullPhone}
+							phone={challengePhone}
 							onVerify={authenticated}
 							onBack={() => move("phone")}
 							onUseEmail={() => move("email")}
@@ -371,6 +406,7 @@ export function AuthScreen({
 											<select
 												aria-label="Country calling code"
 												value={country}
+												disabled={busy}
 												onChange={(event) =>
 													setCountry(
 														event.target.value,
@@ -390,6 +426,7 @@ export function AuthScreen({
 												placeholder="Enter your mobile number"
 												className="field min-w-0"
 												value={phone}
+												disabled={busy}
 												aria-invalid={Boolean(error)}
 												aria-describedby={
 													error
@@ -534,6 +571,19 @@ export function AuthScreen({
 										Resend link
 									</span>
 								</button>
+							)}
+							{step === "verifyEmail" && (
+								<div className="grid gap-2 text-sm">
+									<button
+										type="button"
+										disabled={busy}
+										className="justify-self-start text-muted underline"
+										onClick={() => void resendEmail()}
+									>
+										Resend verification link
+									</button>
+									{resent && <p role="status" className="text-muted">Check your inbox for a fresh link.</p>}
+								</div>
 							)}
 						</form>
 						{step === "email" && loadingMethods && (

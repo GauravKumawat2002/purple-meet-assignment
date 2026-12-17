@@ -226,10 +226,13 @@ test("creator API across authentication, privacy, scheduling and concurrency", {
   await suite.test("recovery, single-use token and session revocation", async () => {
     const resetJar: Jar = new Map();
     const anotherPassword = testPassword + " more";
-    await call("/api/auth/request-password-reset", { method: "POST", body: { email: creator.email, redirectTo: "/auth/reset" }, jar: resetJar });
+    const returnTo = "/book/" + username;
+    const redirectTo = "/auth/reset?" + new URLSearchParams({ returnTo });
+    await call("/api/auth/request-password-reset", { method: "POST", body: { email: creator.email, redirectTo }, jar: resetJar });
     const url = new URL(await delivery("reset", creator.email));
     const response = await call(url.pathname + url.search, { status: 302, jar: resetJar });
     const redirect = new URL(response.headers.get("location")!, originUrl);
+    assert.equal(redirect.searchParams.get("returnTo"), returnTo);
     const token = redirect.searchParams.get("token");
     assert.ok(token);
     await call("/api/auth/reset-password", { method: "POST", body: { token, newPassword: anotherPassword }, jar: resetJar });
@@ -239,6 +242,29 @@ test("creator API across authentication, privacy, scheduling and concurrency", {
     await call("/api/profile", { jar: resetJar });
     await call("/api/auth/sign-out", { method: "POST", body: {}, jar: resetJar });
     await call("/api/profile", { jar: resetJar, status: 401 });
+  });
+
+  await suite.test("Google redirect uses the app callback and returns cancelled guests to sign-in", async () => {
+    const jar: Jar = new Map();
+    const callbackURL = "/book/" + username;
+    const errorCallbackURL = "/auth?" + new URLSearchParams({ social: "retry", returnTo: callbackURL });
+    const { json } = await call<{ url: string }>("/api/auth/sign-in/social", {
+      method: "POST", jar, body: { provider: "google", callbackURL, errorCallbackURL, disableRedirect: true },
+    });
+    const consent = new URL(json.url);
+    assert.equal(consent.origin, "https://accounts.google.com");
+    assert.equal(consent.searchParams.get("redirect_uri"), originUrl.origin + "/api/auth/callback/google");
+    const state = consent.searchParams.get("state");
+    assert.ok(state);
+    const denied = await call("/api/auth/callback/google?" + new URLSearchParams({ state, error: "access_denied" }), {
+      status: 302, jar,
+    });
+    const backToSignIn = new URL(denied.headers.get("location")!, originUrl);
+    assert.equal(backToSignIn.origin, originUrl.origin);
+    assert.equal(backToSignIn.pathname, "/auth");
+    assert.equal(backToSignIn.searchParams.get("returnTo"), callbackURL);
+    assert.equal(backToSignIn.searchParams.get("error"), "access_denied");
+    assert.equal((await call("/api/auth/get-session", { jar })).json, null);
   });
 
   await suite.test("mobile verification and atomically bounded code delivery", async () => {

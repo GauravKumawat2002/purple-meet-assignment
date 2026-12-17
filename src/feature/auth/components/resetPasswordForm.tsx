@@ -7,7 +7,7 @@ import { passwordSchema } from "@/feature/auth/schemas/auth.schema";
 import { resetPassword } from "../service/auth.service";
 
 /** Uses the emailed one-time token to replace a password and clear cached identity. */
-export function ResetPasswordForm({ token }: { token: string }) {
+export function ResetPasswordForm({ token, signInPath }: { token: string; signInPath: string }) {
 	const client = useQueryClient();
 	const mutation = useMutation({
 		mutationFn: resetPassword,
@@ -53,7 +53,7 @@ export function ResetPasswordForm({ token }: { token: string }) {
 								? "Your password has been changed."
 								: "This reset link is missing or expired. Request a new link from sign in."}
 						</p>
-						<Link href="/auth" className="button button-dark">
+						<Link href={signInPath} className="button button-dark">
 							Back to sign in
 						</Link>
 					</div>

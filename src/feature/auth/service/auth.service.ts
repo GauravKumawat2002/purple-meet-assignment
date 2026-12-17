@@ -1,10 +1,11 @@
 ﻿import { endpoints } from "@/endpoints";
-import { apiClient } from "@/service/apiClient.service";
+import { apiClient, ApiClientError } from "@/service/apiClient.service";
 import type {
 	ApiSuccess,
 	AuthCapabilities,
 	CreatorProfile,
 } from "@/types/api.types";
+import { bookingReturnPath } from "../utils/bookingReturnPath.utils";
 
 type Credentials = { email: string; password: string };
 type Session = {
@@ -47,6 +48,11 @@ export async function signUpEmail(
 	).data;
 }
 
+/** Requests a fresh verification link for the pending email address. */
+export async function resendVerificationEmail(email: string, callbackURL: string) {
+	await apiClient.post(endpoints.auth.sendVerificationEmail, { email, callbackURL });
+}
+
 /** Ends the active server session. */
 export async function signOut() {
 	await apiClient.post(endpoints.auth.signOut, {});
@@ -54,28 +60,25 @@ export async function signOut() {
 
 /** Starts a configured provider's OAuth redirect. */
 export async function startSocialSignIn(provider: "google" | "apple", callbackURL = "/auth/profile") {
+	const retry = new URLSearchParams({ social: "retry", returnTo: callbackURL });
 	const { data } = await apiClient.post<{ url: string }>(
 		endpoints.auth.social,
-		{ provider, callbackURL, disableRedirect: true },
+		{ provider, callbackURL, errorCallbackURL: "/auth?" + retry, disableRedirect: true },
 	);
 	const url = new URL(data.url, window.location.origin);
-	if (
-		![
-			window.location.origin,
-			"https://accounts.google.com",
-			"https://appleid.apple.com",
-		].includes(url.origin)
-	) {
+	const providerOrigin = provider === "google" ? "https://accounts.google.com" : "https://appleid.apple.com";
+	if (url.origin !== providerOrigin) {
 		throw new Error("The sign-in redirect could not be verified.");
 	}
 	window.location.assign(url.href);
 }
 
 /** Requests a password reset without revealing whether an account exists. */
-export async function requestPasswordReset(email: string) {
+export async function requestPasswordReset(email: string, returnTo?: string) {
+	const booking = bookingReturnPath(returnTo);
 	await apiClient.post(endpoints.auth.requestReset, {
 		email,
-		redirectTo: "/auth/reset",
+		redirectTo: booking ? "/auth/reset?" + new URLSearchParams({ returnTo: booking }) : "/auth/reset",
 	});
 }
 
@@ -89,7 +92,17 @@ export async function resetPassword(input: {
 
 /** Requests a server-generated SMS verification code. */
 export async function sendPhoneCode(phoneNumber: string) {
-	await apiClient.post(endpoints.auth.sendCode, { phoneNumber });
+	try {
+		await apiClient.post(endpoints.auth.sendCode, { phoneNumber });
+	} catch (failure) {
+		if (failure instanceof ApiClientError) {
+			if (failure.status === 429) throw new Error("Too many code requests. Wait a few minutes or use email.");
+			if (failure.status === 0 || failure.status >= 500) {
+				throw new Error("Couldn’t request an SMS code. Try again or use email.");
+			}
+		}
+		throw failure;
+	}
 }
 
 /** Verifies the SMS code and receives a cookie-backed session. */
@@ -97,7 +110,23 @@ export async function verifyPhoneCode(input: {
 	phoneNumber: string;
 	code: string;
 }) {
-	await apiClient.post(endpoints.auth.verifyCode, input);
+	try {
+		const { data } = await apiClient.post<{ status: boolean; token: string | null }>(endpoints.auth.verifyCode, input);
+		if (!data.status || !data.token) throw new Error("Couldn’t start a mobile sign-in session. Try again or use email.");
+	} catch (failure) {
+		if (failure instanceof ApiClientError) {
+			if (failure.status === 429 || failure.code === "TOO_MANY_ATTEMPTS") {
+				throw new Error("Too many attempts. Wait a few minutes or use email.");
+			}
+			if (failure.status === 0 || failure.status >= 500) {
+				throw new Error("Couldn’t verify the SMS code. Try again or use email.");
+			}
+			if (["INVALID_OTP", "OTP_EXPIRED", "OTP_NOT_FOUND"].includes(failure.code)) {
+				throw new Error("The code is incorrect or expired. Check the code or request a new one.");
+			}
+		}
+		throw failure;
+	}
 }
 
 /** Loads the creator profile associated with the current session. */
