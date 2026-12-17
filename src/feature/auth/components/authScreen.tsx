@@ -240,7 +240,7 @@ export function AuthScreen({
 				className={
 					"auth-dialog border border-line shadow-[0_6px_15px_#18171d1a] " +
 					(step === "profile"
-						? "auth-profile-dialog sm:translate-y-[43px]"
+						? "auth-profile-dialog"
 						: "") +
 					(isRecovery ? " sm:-translate-y-[36px]" : "") +
 					(filledEmail ? " auth-email-filled" : "")

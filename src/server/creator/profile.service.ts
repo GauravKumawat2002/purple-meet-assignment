@@ -18,10 +18,17 @@ export async function getCreatorProfile(db: Database, actorId: string): Promise<
   return profile ?? null;
 }
 
-/** Upserts the actor's profile and reports a conflicting username as a field error. */
+/** Saves an existing profile or creates one with a verified avatar. */
 export async function saveCreatorProfile(db: Database, actorId: string, profile: CreatorProfile) {
   if (reservedUsernames.has(profile.username)) throw new ApiError(409, "USERNAME_TAKEN", "This username is already taken.", { username: "Choose another username." });
   try {
+    if (!profile.avatar) {
+      const { firstName, lastName, username } = profile;
+      const [saved] = await db.update(creatorProfile).set({ firstName, lastName, username, updatedAt: new Date() })
+        .where(eq(creatorProfile.userId, actorId)).returning(profileFields);
+      if (!saved) throw new ApiError(422, "AVATAR_REQUIRED", "A profile photo is required", { avatar: "Upload a profile photo." });
+      return saved;
+    }
     const [saved] = await db.insert(creatorProfile).values({ userId: actorId, ...profile })
       .onConflictDoUpdate({ target: creatorProfile.userId, set: { ...profile, updatedAt: new Date() } })
       .returning(profileFields);

@@ -5,26 +5,23 @@ export function CreatorProfileFormSkeleton() {
 	return (
 		<div className="grid gap-6 px-6 py-10 sm:px-10 sm:py-12">
 			<div className="grid justify-items-center">
-				<SkeletonBlock className="h-8 w-56" />
-				<SkeletonBlock className="mt-6 h-4 w-64" />
+				<SkeletonBlock className="h-[34px] w-56" />
+				<SkeletonBlock className="mt-6 h-[17px] w-64" />
 			</div>
-			<div className="grid justify-items-center gap-2">
-				<SkeletonBlock className="size-[90px] rounded-full" />
-				<SkeletonBlock className="h-3 w-24" />
-			</div>
+			<SkeletonBlock className="mx-auto size-[90px] rounded-full" />
 			<div className="grid grid-cols-2 gap-3">
 				{[0, 1].map((field) => (
-					<div key={field} className="grid gap-1">
-						<SkeletonBlock className="h-3 w-16" />
+					<div key={field} className="grid gap-1.5">
+						<SkeletonBlock className="h-4 w-16" />
 						<SkeletonBlock className="h-14 w-full rounded-lg" />
 					</div>
 				))}
 			</div>
-			<div className="grid gap-1">
-				<SkeletonBlock className="h-3 w-20" />
+			<div className="grid gap-1.5">
+				<SkeletonBlock className="h-4 w-20" />
 				<SkeletonBlock className="h-14 w-full rounded-lg" />
 			</div>
-			<SkeletonBlock className="mx-auto h-3 w-3/4" />
+			<SkeletonBlock className="mx-auto h-[15px] w-3/4" />
 			<SkeletonBlock className="h-12 w-full rounded-lg" />
 		</div>
 	);

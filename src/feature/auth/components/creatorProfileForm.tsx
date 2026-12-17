@@ -12,6 +12,9 @@ import { cropAvatar } from "../utils/cropAvatar.utils";
 
 type Props = { initialProfile?: CreatorProfile | null; onComplete: () => void };
 
+const visibleCropRatio = 280 / 376;
+const usernameTakenMessage = "This username is already taken.";
+
 /** Collects the creator name, username and profile photo for onboarding or profile edits. */
 export function CreatorProfileForm({ initialProfile, onComplete }: Props) {
 	const save = useSaveCreatorProfileMutation();
@@ -36,11 +39,12 @@ export function CreatorProfileForm({ initialProfile, onComplete }: Props) {
 	/** Opens the crop preview after checking the selected image type and dimensions. */
 	async function choosePhoto(file?: File) {
 		if (!file) return;
-		if (
-			!["image/png", "image/jpeg"].includes(file.type) ||
-			file.size > 5 * 1024 * 1024
-		) {
-			setFileError("Choose a PNG or JPG image up to 5 MB.");
+		if (file.size > 5 * 1024 * 1024) {
+			setFileError("This file is too large. Please use a PNG or JPG under 5MB.");
+			return;
+		}
+		if (!["image/png", "image/jpeg"].includes(file.type)) {
+			setFileError("Please choose a PNG or JPG image.");
 			return;
 		}
 		const source = URL.createObjectURL(file);
@@ -64,7 +68,7 @@ export function CreatorProfileForm({ initialProfile, onComplete }: Props) {
 	async function applyPhoto() {
 		setCropFailed(false);
 		try {
-			setAvatar(await cropAvatar(photo, zoom));
+			setAvatar(await cropAvatar(photo, zoom / visibleCropRatio));
 			setPhoto("");
 		} catch {
 			setCropFailed(true);
@@ -93,6 +97,10 @@ export function CreatorProfileForm({ initialProfile, onComplete }: Props) {
 			await save.mutateAsync(profile.data);
 			onComplete();
 		} catch (failure) {
+			if (failure instanceof ApiClientError && failure.fields?.avatar) {
+				setFileError(failure.message);
+				return;
+			}
 			setError(
 				failure instanceof ApiClientError
 					? failure.message
@@ -109,11 +117,11 @@ export function CreatorProfileForm({ initialProfile, onComplete }: Props) {
 			<div className="text-center font-inter">
 				<h1
 					id="auth-title"
-					className="text-[28px] leading-tight font-bold text-label"
+					className="text-[28px] leading-[34px] font-bold text-label"
 				>
 					Complete your profile
 				</h1>
-				<p className="mt-6 text-sm text-muted">
+				<p className="mt-6 text-sm leading-[17px] text-muted">
 					This is how fans will see you.
 				</p>
 			</div>
@@ -124,7 +132,7 @@ export function CreatorProfileForm({ initialProfile, onComplete }: Props) {
 					onClick={() => upload.current?.click()}
 					className="grid justify-items-center gap-1.5"
 				>
-					<span className="relative grid size-[90px] place-items-center rounded-full bg-[#d7d7d7]">
+					<span className={`relative grid place-items-center rounded-full bg-[#d7d7d7] ${photo ? "size-[68px]" : "size-[90px]"}`}>
 						{avatar ? (
 							<Image
 								unoptimized
@@ -132,7 +140,7 @@ export function CreatorProfileForm({ initialProfile, onComplete }: Props) {
 								alt="Profile photo preview"
 								width={90}
 								height={90}
-								className="rounded-full"
+								className="size-full rounded-full"
 							/>
 						) : (
 							<>
@@ -143,7 +151,7 @@ export function CreatorProfileForm({ initialProfile, onComplete }: Props) {
 							</>
 						)}
 					</span>
-					{avatar && <span className="text-xs leading-4 text-label">Replace Photo</span>}
+					{avatar && !photo && <span className="text-xs leading-4 text-label">Replace Photo</span>}
 				</button>
 				<input
 					ref={upload}
@@ -155,14 +163,15 @@ export function CreatorProfileForm({ initialProfile, onComplete }: Props) {
 						event.target.value = "";
 					}}
 				/>
-				{fileError && (
-					<p role="alert" className="text-sm text-red-600">
-						{fileError}
-					</p>
-				)}
 			</div>
+			{fileError && (
+				<p role="alert" className="flex items-center justify-center gap-1.5 text-xs leading-4 text-red-600">
+					<span aria-hidden="true" className="grid size-4 shrink-0 place-items-center rounded-full border font-semibold">!</span>
+					{fileError}
+				</p>
+			)}
 			<div className="grid grid-cols-2 gap-3">
-				<label className="grid gap-1 text-[13px] text-muted">
+				<label className="grid gap-1.5 text-[13px] leading-4 text-muted">
 					First Name
 					<input
 						required
@@ -173,7 +182,7 @@ export function CreatorProfileForm({ initialProfile, onComplete }: Props) {
 						onChange={(event) => setFirstName(event.target.value)}
 					/>
 				</label>
-				<label className="grid gap-1 text-[13px] text-muted">
+				<label className="grid gap-1.5 text-[13px] leading-4 text-muted">
 					Last Name
 					<input
 						required
@@ -185,9 +194,10 @@ export function CreatorProfileForm({ initialProfile, onComplete }: Props) {
 					/>
 				</label>
 			</div>
-			<label className="grid gap-1 text-[13px] text-muted">
-				Username
+			<div className="grid gap-1.5">
+				<label htmlFor="creator-username" className="text-[13px] leading-4 text-muted">Username</label>
 				<input
+					id="creator-username"
 					required
 					autoComplete="username"
 					spellCheck={false}
@@ -201,39 +211,35 @@ export function CreatorProfileForm({ initialProfile, onComplete }: Props) {
 						setError("");
 					}}
 				/>
-			</label>
-			{error && (
-				<p
-					id="username-error"
-					role="alert"
-					className="-mt-4 text-sm text-red-600"
-				>
-					{error}
-				</p>
-			)}
-			{error === "This username is already taken." && (
-				<div className="-mt-3 flex flex-wrap items-center gap-2 text-xs text-muted">
-					Try:{" "}
-					{[
-						username.slice(0, 25) + ".co",
-						username.slice(0, 25) + "_me",
-						"its" + username.slice(0, 25),
-					].map((name) => (
-						<button
-							className="rounded-full bg-wash px-3 py-1"
-							type="button"
-							key={name}
-							onClick={() => {
-								setUsername(name);
-								setError("");
-							}}
-						>
-							{name}
-						</button>
-					))}
-				</div>
-			)}
-			<p className="text-center text-xs text-subtle">
+				{error && (
+					<p id="username-error" role="alert" className="text-xs leading-[15px] text-red-600">
+						{error}
+					</p>
+				)}
+				{error === usernameTakenMessage && (
+					<div className="flex flex-wrap items-center gap-2 text-xs leading-[15px] text-muted">
+						Try:{" "}
+						{[
+							username.slice(0, 25) + ".co",
+							username.slice(0, 25) + "_me",
+							"its" + username.slice(0, 25),
+						].map((name) => (
+							<button
+								className="rounded-full bg-wash px-3 py-1"
+								type="button"
+								key={name}
+								onClick={() => {
+									setUsername(name);
+									setError("");
+								}}
+							>
+								{name}
+							</button>
+						))}
+					</div>
+				)}
+			</div>
+			<p className="break-all text-center text-xs leading-[15px] text-subtle">
 				creators.app/{username || "username"}
 			</p>
 			<button
@@ -252,58 +258,75 @@ export function CreatorProfileForm({ initialProfile, onComplete }: Props) {
 					titleId="crop-title"
 					onClose={() => setPhoto("")}
 					maxWidth={440}
+					className="auth-crop-dialog rounded-2xl bg-white"
 				>
-					<div className="grid gap-4 p-6 sm:p-8">
+					<div className="grid gap-5 p-6 sm:p-8">
 						<h2
 							id="crop-title"
-							className="text-center text-xl font-semibold"
+							className="text-center text-xl leading-[27px] font-semibold"
 						>
 							{cropFailed ? "Upload failed" : "Crop your photo"}
 						</h2>
-						{cropFailed && (
-							<p role="alert" className="text-center text-sm text-muted">
-								Try cropping the photo again or choose a different image.
+						{cropFailed ? (
+							<p role="alert" className="text-center text-xs leading-4 text-muted">
+								Try cropping again or choose a different image.
+							</p>
+						) : (
+							<p className="mx-auto max-w-64 text-center text-xs leading-4 text-muted">
+								For best results, use a PNG or JPG image at least 300 × 300px.
 							</p>
 						)}
-						<div className="relative mx-auto aspect-square w-full overflow-hidden rounded-full bg-wash">
+						<div className="relative mx-auto aspect-square w-full overflow-hidden rounded-lg bg-wash">
 							<Image
 								unoptimized
 								src={photo}
 								alt="Photo crop preview"
 								fill
 								sizes="376px"
-								className="object-cover"
+								className={`object-cover ${cropFailed ? "invisible" : ""}`}
 								style={{ transform: "scale(" + zoom + ")" }}
 							/>
+							{cropFailed ? (
+								<div className="absolute inset-0 grid content-center justify-items-center gap-3 text-xs text-muted">
+									<span className="grid size-14 place-items-center rounded-full bg-white"><DesignIcon name="photo" size={24} /></span>
+									Upload failed
+								</div>
+							) : (
+								<div
+									aria-hidden="true"
+									className="pointer-events-none absolute top-1/2 left-1/2 aspect-square -translate-1/2 rounded-full border border-white shadow-[0_0_0_100vmax_#18171d66]"
+									style={{ width: 100 * visibleCropRatio + "%" }}
+								/>
+							)}
 						</div>
-						<label className="grid gap-1 text-xs text-muted">
-							Zoom
+						<label className="grid h-5 grid-cols-[16px_minmax(0,1fr)_20px] items-center gap-3">
+							<span className="sr-only">Zoom</span>
+							<DesignIcon name="photo" size={16} />
 							<input
 								type="range"
 								min="1"
 								max="3"
 								step=".05"
 								value={zoom}
+								disabled={cropFailed}
+								className="w-full accent-ink"
 								onChange={(event) =>
 									setZoom(Number(event.target.value))
 								}
 							/>
+							<DesignIcon name="photo" size={20} />
 						</label>
-						<p className="text-center text-xs text-muted">
-							For best results, use a PNG or JPG image at least
-							300 × 300px.
-						</p>
-						<div className="flex justify-end gap-2">
+						<div className="grid grid-cols-[158fr_206fr] gap-3">
 							<button
 								type="button"
-								className="button"
+								className="button min-h-12"
 								onClick={() => setPhoto("")}
 							>
 								Cancel
 							</button>
 							<button
 								type="button"
-								className="button button-dark"
+								className="button button-dark min-h-12"
 								onClick={() => void applyPhoto()}
 							>
 								{cropFailed ? "Try again" : "Save photo"}

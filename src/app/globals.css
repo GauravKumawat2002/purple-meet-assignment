@@ -41,6 +41,26 @@ dialog::backdrop {
 .auth-profile-dialog {
 	border-radius: 16px;
 }
+.auth-crop-dialog:modal::backdrop {
+	background: rgb(24 23 29 / 36%);
+}
+@media (min-width: 640px) and (min-height: 900px) {
+	.auth-profile-dialog {
+		--dialog-top: calc(50dvh - 258px);
+	}
+	.auth-crop-dialog {
+		--dialog-top: calc(50dvh - 320px);
+	}
+	dialog:is(.auth-profile-dialog, .auth-crop-dialog) {
+		margin-block: var(--dialog-top) auto;
+		max-height: calc(100dvh - var(--dialog-top) - 12px);
+	}
+	.auth-profile-dialog:not(dialog) {
+		align-self: start;
+		margin-block-start: calc(var(--dialog-top) - 12px);
+		max-height: calc(100dvh - var(--dialog-top) - 12px);
+	}
+}
 .auth-dialog::backdrop {
 	background: rgb(253 253 253 / 44%);
 }

@@ -31,7 +31,7 @@ export function AuthScreenSkeleton({ variant = "signIn" }: { variant?: "signIn" 
 				</div>
 				<SurfaceDialogSkeleton
 					maxWidth={isProfile ? 440 : 560}
-					className={`auth-dialog border border-line shadow-[0_6px_15px_#18171d1a] ${isProfile ? "auth-profile-dialog sm:translate-y-[43px]" : ""}`}
+					className={`auth-dialog border border-line shadow-[0_6px_15px_#18171d1a] ${isProfile ? "auth-profile-dialog" : ""}`}
 				>
 					{isProfile ? <CreatorProfileFormSkeleton /> : (
 						<>

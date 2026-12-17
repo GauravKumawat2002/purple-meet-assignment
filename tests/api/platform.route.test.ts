@@ -5,10 +5,11 @@ import { setTimeout as delay } from "node:timers/promises";
 import { after, test } from "node:test";
 import { eq } from "drizzle-orm";
 import { migrate } from "drizzle-orm/node-postgres/migrator";
+import sharp from "sharp";
 import { openDatabase } from "../../src/server/db/database";
 import { user } from "../../src/server/db/auth.schema";
 import { booking } from "../../src/server/db/platform.schema";
-import type { AvailabilityResponse, BookingSummary } from "../../src/types/api.types";
+import type { AvailabilityResponse, BookingSummary, CreatorProfile } from "../../src/types/api.types";
 
 const origin = process.env.TEST_API_ORIGIN;
 const databaseUrl = process.env.TEST_DATABASE_URL;
@@ -122,7 +123,8 @@ test("creator API across authentication, privacy, scheduling and concurrency", {
   const guest = await createAccount("guest");
   const other = await createAccount("other");
   const username = "creator_" + runId;
-  const profile = { firstName: "D’Arcy", lastName: "Patel", username, avatar: "" };
+  const avatar = await sharp({ create: { width: 320, height: 320, channels: 3, background: "#8b56bb" } }).jpeg().toBuffer();
+  const profile = { firstName: "D’Arcy", lastName: "Patel", username, avatar: "data:image/jpeg;base64," + avatar.toString("base64") };
   const publicUrl = "/api/creators/" + username + "/booking";
   await suite.test("same-origin writes, strict validation and unique username", async () => {
     await call("/api/profile", { method: "PUT", jar: creator.jar, body: profile, headers: { Origin: "https://example.com" }, status: 403 });
@@ -131,7 +133,14 @@ test("creator API across authentication, privacy, scheduling and concurrency", {
     await call("/api/profile", { method: "PUT", jar: creator.jar, body: { ...profile, firstName: "x".repeat(220_001) }, status: 413 });
     await call("/api/profile", { method: "PUT", jar: creator.jar, body: { ...profile, userId: other.id }, status: 422 });
     await call("/api/profile", { method: "PUT", jar: creator.jar, body: { ...profile, avatar: "data:image/jpeg;base64,dGVzdA==" }, status: 422 });
-    assert.deepEqual(await value("/api/profile", { method: "PUT", jar: creator.jar, body: profile }), profile);
+    const missing = await call<Api<null>>("/api/profile", { method: "PUT", jar: creator.jar, body: { ...profile, avatar: "" }, status: 422 });
+    assert.equal(missing.json.error?.code, "AVATAR_REQUIRED");
+    assert.equal(await value("/api/profile", { jar: creator.jar }), null);
+    const saved = await value<CreatorProfile>("/api/profile", { method: "PUT", jar: creator.jar, body: profile });
+    assert.equal(saved.username, profile.username);
+    assert.match(saved.avatar, /^data:image\/jpeg;base64,/);
+    assert.deepEqual(await value("/api/profile", { jar: creator.jar }), saved);
+    assert.deepEqual(await value("/api/profile", { method: "PUT", jar: creator.jar, body: { ...profile, avatar: "" } }), saved);
     await call("/api/profile", { method: "PUT", jar: other.jar, body: profile, status: 409 });
     await value("/api/profile", { method: "PUT", jar: other.jar, body: { ...profile, username: "other_" + runId } });
     await call("/api/website", { method: "PUT", jar: creator.jar, body: { color: "Orange", font: "Inter" }, status: 422 });
