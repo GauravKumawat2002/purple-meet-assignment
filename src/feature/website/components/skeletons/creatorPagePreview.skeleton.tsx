@@ -8,7 +8,7 @@ export function CreatorPagePreviewSkeleton() {
 				{[0, 1, 2].map((dot) => <SkeletonBlock key={dot} className="size-2 rounded-full" />)}
 				<SkeletonBlock className="ml-2 h-5 w-38 rounded-full" />
 			</div>
-			<div className="h-[min(64dvh,719px)] min-h-[470px] overflow-hidden">
+			<div className="h-[min(64dvh,718px)] min-h-[470px] overflow-hidden">
 				<div className="flex h-10 items-center gap-4 border-b border-line px-[21px]">
 					<SkeletonBlock className="h-2.5 w-8" />
 					<SkeletonBlock className="h-2.5 w-10" />

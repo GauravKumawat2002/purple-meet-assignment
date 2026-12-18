@@ -5,7 +5,7 @@ import { SkeletonBlock } from "@/components/skeletons/skeletonBlock";
 export function BookingLinkPillSkeleton({ compact = false }: { compact?: boolean }) {
 	return (
 		<div className={compact
-			? "panel fixed right-4 bottom-4 z-10 flex max-w-[calc(100%-2rem)] flex-wrap items-center gap-3 rounded-xl px-4 py-2 shadow-lg sm:right-8 sm:bottom-6"
+			? "panel mt-4 flex max-w-full flex-wrap items-center gap-3 rounded-xl px-4 py-2 shadow-lg xl:fixed xl:right-8 xl:bottom-6 xl:z-10"
 			: "panel grid gap-3 p-5"}>
 			<div className="grid gap-1">
 				<SkeletonBlock className={compact ? "h-3 w-20" : "h-4 w-24"} />

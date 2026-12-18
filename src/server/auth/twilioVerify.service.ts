@@ -1,9 +1,6 @@
 import { APIError } from "better-auth/api";
 import { codeSchema, phoneSchema } from "@/feature/auth/schemas/auth.schema";
 
-const attemptId = /^VL[a-f0-9]{32}$/i;
-const messageStates = new Set(["queued", "accepted", "scheduled", "sending", "sent", "delivered", "undelivered", "failed", "canceled", "read"]);
-
 /** Uses Twilio Verify to issue and redeem SMS codes without exposing provider errors or credentials. */
 export function createTwilioVerify(accountSid: string, authToken: string, serviceSid: string) {
   const origin = "https://verify.twilio.com/v2/Services/" + serviceSid;
@@ -43,51 +40,17 @@ export function createTwilioVerify(accountSid: string, authToken: string, servic
   }
 
   return {
-    /** Returns the latest attempt ID for a separate delivery check after Twilio accepts the SMS. */
+    /** Requests a code and records the provider's verification ID for delivery diagnostics. */
     async send(phone: string) {
       const recipient = phoneSchema.parse(phone);
       const response = await post("Verifications", { To: recipient, Channel: "sms" });
       if (!response.ok) throw await providerRejection("start", response);
-      const result = await response.json() as {
-        sid?: string;
-        status?: string;
-        send_code_attempts?: { attempt_sid?: string }[];
-      };
+      const result = await response.json() as { sid?: string; status?: string };
       if (result.status !== "pending") {
         throw new APIError("SERVICE_UNAVAILABLE", { code: "SMS_UNAVAILABLE", message: "SMS verification unavailable." });
       }
       if (typeof result.sid === "string" && /^VE[a-f0-9]{32}$/i.test(result.sid)) {
         console.info("[twilio-verify] request pending", result.sid);
-      }
-      const latest = Array.isArray(result.send_code_attempts) ? result.send_code_attempts.at(-1)?.attempt_sid : undefined;
-      return typeof latest === "string" && attemptId.test(latest) ? latest : undefined;
-    },
-
-    /** Logs only carrier status and numeric errors. The delivery status never authorizes a session. */
-    async reportDelivery(attempt: string) {
-      if (!attemptId.test(attempt)) return;
-      try {
-        const response = await fetch("https://verify.twilio.com/v2/Attempts/" + attempt, {
-          headers: { Authorization: authorization },
-          cache: "no-store",
-          redirect: "error",
-          signal: AbortSignal.timeout(5_000),
-        });
-        if (!response.ok) {
-          console.warn("[twilio-verify] delivery lookup unavailable", response.status);
-          return;
-        }
-        const result = await response.json() as {
-          channel_data?: { message_status?: string; error_code?: string | number };
-        };
-        const status = result.channel_data?.message_status;
-        const code = String(result.channel_data?.error_code ?? "");
-        console.info("[twilio-verify] SMS delivery", {
-          status: status && messageStates.has(status) ? status : "unknown",
-          code: /^\d{5}$/.test(code) ? code : undefined,
-        });
-      } catch {
-        console.warn("[twilio-verify] delivery lookup unavailable");
       }
     },
 

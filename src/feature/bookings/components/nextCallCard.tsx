@@ -15,9 +15,9 @@ export function NextCallCard({ call, stage, countdown, lobbyOpensAt, minutesSinc
 		? minutesSinceStart > 0 ? "Started " + minutesSinceStart + " min ago" : "Just started"
 		: "in " + countdown;
 	return (
-		<section className="grid gap-3 rounded-[15px] bg-ink p-5 text-white">
+		<section className="grid gap-3.5 rounded-[15px] bg-ink p-5 text-white">
 			<div className="flex items-center justify-between gap-2 text-xs">
-				<span className="rounded-full bg-[#302f36] px-2.5 py-1 text-[#dfdce5]">
+				<span className="rounded-full bg-[#302f36] px-2.5 py-1 leading-[14px] text-[#dfdce5]">
 					{stage === "live" ? "Live now" : "Next call"}
 				</span>
 				<span className="text-[#c4c0cc]">{status}</span>
@@ -26,16 +26,16 @@ export function NextCallCard({ call, stage, countdown, lobbyOpensAt, minutesSinc
 				<span className="grid size-10 shrink-0 place-items-center rounded-full bg-[#302f36]">
 					{call.name[0]}
 				</span>
-				<div>
-					<h2 className="text-[15px]">{call.name}</h2>
+				<div className="min-w-0">
+					<h2 className="truncate text-[15px] leading-[19px]">{call.name}</h2>
 					<p className="mt-0.5 text-xs text-[#c4c0cc]">
-						{call.day} {call.date} · {call.time}
+						{call.day} {call.date} · {call.shortTime}
 					</p>
 				</div>
 			</div>
 			<button
 				type="button"
-				className={"button min-h-[34px] border-transparent py-1.5 text-xs disabled:bg-[#302f36] disabled:text-[#bbb7c2] " +
+				className={"button min-h-[33px] border-transparent py-1.5 text-xs disabled:bg-[#302f36] disabled:text-[#bbb7c2] " +
 					(stage === "live" ? "button-danger" : "bg-white text-ink")}
 				disabled={stage === "upcoming"}
 				onClick={onJoin}
@@ -46,7 +46,7 @@ export function NextCallCard({ call, stage, countdown, lobbyOpensAt, minutesSinc
 						? "Join call"
 						: "Join now"}
 			</button>
-			<p className="text-xs text-[#aaa6b3]">
+			<p className="text-xs leading-[14px] text-[#aaa6b3]">
 				{stage === "upcoming"
 					? "You can join 10 minutes before the call."
 					: stage === "soon"

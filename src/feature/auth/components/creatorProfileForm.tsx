@@ -112,6 +112,20 @@ export function CreatorProfileForm({ initialProfile, onComplete }: Props) {
 	return (
 		<form
 			onSubmit={(event) => void submit(event)}
+			onPaste={(event) => {
+				const file = event.clipboardData.files[0];
+				if (!file || photo || save.isPending) return;
+				event.preventDefault();
+				void choosePhoto(file);
+			}}
+			onDragOver={(event) => {
+				if (event.dataTransfer.types.includes("Files")) event.preventDefault();
+			}}
+			onDrop={(event) => {
+				if (!event.dataTransfer.types.includes("Files")) return;
+				event.preventDefault();
+				if (!photo && !save.isPending) void choosePhoto(event.dataTransfer.files[0]);
+			}}
 			className="grid gap-6 px-6 py-10 sm:px-10 sm:py-12"
 		>
 			<div className="text-center font-inter">
@@ -129,6 +143,8 @@ export function CreatorProfileForm({ initialProfile, onComplete }: Props) {
 				<button
 					type="button"
 					aria-label={avatar ? "Replace profile photo" : "Upload profile photo"}
+					title="Choose, drop or paste a PNG or JPG, at least 300 × 300px and up to 5MB"
+					disabled={save.isPending}
 					onClick={() => upload.current?.click()}
 					className="grid justify-items-center gap-1.5"
 				>
@@ -151,7 +167,9 @@ export function CreatorProfileForm({ initialProfile, onComplete }: Props) {
 							</>
 						)}
 					</span>
-					{avatar && !photo && <span className="text-xs leading-4 text-label">Replace Photo</span>}
+					{avatar && !photo && error !== usernameTakenMessage && (
+						<span className="text-xs leading-4 text-label">Replace Photo</span>
+					)}
 				</button>
 				<input
 					ref={upload}

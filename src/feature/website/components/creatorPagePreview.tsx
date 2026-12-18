@@ -22,9 +22,9 @@ export function CreatorPagePreview({ address, accent, font }: Props) {
     <section aria-label="Creator website preview" className="panel min-w-0 overflow-hidden shadow-[0_7px_24px_#18171d12]" style={{ "--site-accent": accent, fontFamily: font + ", sans-serif" } as CSSProperties}>
       <div className="flex h-[43px] items-center gap-2 bg-[#f0efec] px-4">
         {[0, 1, 2].map((dot) => <span key={dot} className="size-2 rounded-full bg-[#cbcbcb]" />)}
-        <span className="ml-2 rounded-full bg-white px-4 py-1 text-xs text-subtle">{address}</span>
+        <span className="ml-2 min-w-0 truncate rounded-full bg-white px-4 py-1 text-xs text-subtle">{address}</span>
       </div>
-      <div tabIndex={0} aria-label="Scrollable website content" className="preview-scroll h-[min(64dvh,719px)] min-h-[470px] overflow-auto">
+      <div tabIndex={0} aria-label="Scrollable website content" className="preview-scroll h-[min(64dvh,718px)] min-h-[470px] overflow-auto">
         <nav className="flex min-h-[40px] items-center gap-4 border-b border-line px-[21px] text-[9px]">
           <button className={filter === "All" ? "underline underline-offset-4" : ""} onClick={() => setFilter("All")}>Home</button>
           <button className={filter === "Members Only" ? "underline underline-offset-4" : ""} onClick={() => setFilter("Members Only")}>Exclusive</button>

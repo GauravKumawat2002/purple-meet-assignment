@@ -5,10 +5,12 @@ import type { UpcomingBooking } from "../types/bookings.types";
 export function upcomingBookingView(booking: BookingSummary): UpcomingBooking {
 	const begin = new Date(booking.startsAt);
 	const end = new Date(booking.endsAt);
-	const time = Intl.DateTimeFormat("en-IN", {
+	const clock = Intl.DateTimeFormat("en-IN", {
 		hour: "numeric",
 		minute: "2-digit",
-	}).formatRange(begin, end);
+	});
+	const description = (booking.mode === "video" ? "Video" : "Voice") +
+		" · " + (end.getTime() - begin.getTime()) / 60_000 + " min";
 	const cost =
 		booking.priceRupees === null
 			? ""
@@ -26,14 +28,8 @@ export function upcomingBookingView(booking: BookingSummary): UpcomingBooking {
 			begin,
 		),
 		date: String(begin.getDate()),
-		time:
-			time +
-			" · " +
-			(booking.mode === "video" ? "Video" : "Voice") +
-			" · " +
-			(end.getTime() - begin.getTime()) / 60_000 +
-			" min" +
-			cost,
+		shortTime: clock.format(begin) + " · " + description,
+		time: clock.formatRange(begin, end) + " · " + description + cost,
 		photo: booking.photo ?? undefined,
 	};
 }

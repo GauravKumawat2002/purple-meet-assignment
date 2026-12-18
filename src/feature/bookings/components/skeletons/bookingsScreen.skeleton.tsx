@@ -14,10 +14,10 @@ export function BookingsScreenSkeleton({ contentOnly = false, showBrandControls 
 }) {
 	const content = (
 		<LoadingStatus label="Loading bookings">
-			<div className="flex flex-wrap items-start justify-between gap-4">
+			<div className="flex flex-wrap items-center justify-between gap-4">
 				<div className="grid gap-2">
-					<SkeletonBlock className="h-7 w-32" />
-					<SkeletonBlock className="h-4 w-[min(400px,80vw)]" />
+					<SkeletonBlock className="h-[29px] w-32" />
+					<SkeletonBlock className="h-[18px] w-[min(400px,80vw)]" />
 				</div>
 				<div className="flex flex-wrap gap-2">
 					<SkeletonBlock className="h-[42px] w-[255px] rounded-[10px]" />
@@ -25,10 +25,10 @@ export function BookingsScreenSkeleton({ contentOnly = false, showBrandControls 
 				</div>
 			</div>
 			<BookingStatsSkeleton />
-			<div className="mt-8 grid items-start gap-6 xl:grid-cols-[minmax(0,2.16fr)_minmax(275px,1fr)]">
+			<div className="mt-8 grid items-start gap-6 xl:grid-cols-[minmax(0,736fr)_minmax(275px,340fr)]">
 				<div className="min-w-0">
-					<div className="mb-5 flex min-h-6 items-center justify-between gap-3">
-						{showBrandControls ? <SkeletonBlock className="h-9 w-36 rounded-[10px]" /> : <span />}
+					<div className="mb-6 flex min-h-[18px] items-center justify-between gap-3">
+						<SkeletonBlock className="h-4 w-24 rounded-[10px]" />
 						<SkeletonBlock className="h-3.5 w-20" />
 					</div>
 					<div className="grid gap-3">
@@ -58,7 +58,7 @@ export function BookingsScreenSkeleton({ contentOnly = false, showBrandControls 
 				</div>
 				<div className="grid gap-4">
 					<NextCallCardSkeleton />
-					{showBrandControls && <BookingLinkPillSkeleton />}
+					{showBrandControls ? <BookingLinkPillSkeleton /> : <SkeletonBlock className="h-[60px] w-full rounded-[14px]" />}
 				</div>
 			</div>
 		</LoadingStatus>

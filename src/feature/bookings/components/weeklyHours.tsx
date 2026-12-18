@@ -5,6 +5,7 @@ import { DesignIcon } from "@/components/designIcon";
 import { defaultHours, week, type Day, type TimeSlot, type WeekHours } from "../data/availability.data";
 import { findOpenHours } from "../utils/findOpenHours.utils";
 import { formatTimeSlot } from "../utils/formatTimeSlot.utils";
+import { TimePicker } from "./timePicker";
 
 type Props = { hours: WeekHours; onChange: (hours: WeekHours) => void };
 const fallbackSlot = { start: "10:00", end: "13:00" };
@@ -25,6 +26,7 @@ export function WeeklyHours({ hours, onChange }: Props) {
   function addSlot(day: Day) {
     const slot = nextHours.get(day);
     if (!slot) return;
+    setCopyDay(null);
     const slots = [...hours[day], slot].sort((first, second) => first.start.localeCompare(second.start));
     updateDay(day, slots);
     setEditing({ day, index: slots.indexOf(slot) });
@@ -44,17 +46,17 @@ export function WeeklyHours({ hours, onChange }: Props) {
           </label>
           <div className="col-span-2 col-start-1 row-start-2 flex flex-wrap items-center gap-2 sm:col-span-1 sm:col-start-2 sm:row-start-1">
             {hours[day].map((slot, index) => editing?.day === day && editing.index === index ? (
-              <div key={index} className="flex flex-wrap items-center gap-1">
-                <input type="time" aria-label={day + " start time"} className="rounded-md border border-line px-1.5 py-1 text-[13px]" value={slot.start} onChange={(event) => updateDay(day, hours[day].map((item, position) => position === index ? { ...item, start: event.target.value } : item))} />
+              <div key={index} className="grid w-[284px] max-w-full grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)_28px_28px] items-center gap-1 rounded-[10px] bg-wash p-[5px] text-xs">
+                <TimePicker day={day} slots={hours[day]} index={index} edge="start" onChange={(start) => updateDay(day, hours[day].map((item, position) => position === index ? { ...item, start } : item))} />
                 <span>–</span>
-                <input type="time" aria-label={day + " end time"} className="rounded-md border border-line px-1.5 py-1 text-[13px]" value={slot.end} onChange={(event) => updateDay(day, hours[day].map((item, position) => position === index ? { ...item, end: event.target.value } : item))} />
+                <TimePicker day={day} slots={hours[day]} index={index} edge="end" onChange={(end) => updateDay(day, hours[day].map((item, position) => position === index ? { ...item, end } : item))} />
+                <button type="button" aria-label="Done" className="grid size-7 place-items-center rounded-[7px] bg-ink text-base text-white" onClick={() => setEditing(null)}>✓</button>
                 <button type="button" aria-label={"Remove " + day + " time slot"} className="grid size-7 place-items-center rounded border border-line" onClick={() => { updateDay(day, hours[day].filter((_, position) => position !== index)); setEditing(null); }}>×</button>
-                <button type="button" className="text-xs underline" onClick={() => setEditing(null)}>Done</button>
               </div>
-            ) : <button key={index} className="rounded-md border border-[#d9d5ce] px-2.5 py-1.5 text-[13px] hover:bg-wash" onClick={() => setEditing({ day, index })}>{formatTimeSlot(slot)}</button>)}
-            {hours[day].length ? <button type="button" aria-label={"Add hours for " + day} disabled={!nextHours.get(day)} className="grid size-7 place-items-center rounded-[7px] border border-line hover:bg-wash disabled:opacity-50" onClick={() => addSlot(day)}>+</button> : <p className="text-[13px] text-subtle">Unavailable</p>}
+            ) : <button key={index} type="button" className="rounded-md border border-[#d9d5ce] px-2.5 py-1.5 text-[13px] hover:bg-wash" onClick={() => { setCopyDay(null); setEditing({ day, index }); }}>{formatTimeSlot(slot)}</button>)}
+            {!hours[day].length ? <p className="text-[13px] text-subtle">Unavailable</p> : editing?.day !== day && <button type="button" aria-label={"Add hours for " + day} disabled={!nextHours.get(day)} className="grid size-7 place-items-center rounded-[7px] border border-line hover:bg-wash disabled:opacity-50" onClick={() => addSlot(day)}>+</button>}
           </div>
-          <button type="button" disabled={!hours[day].length} className="col-start-2 row-start-1 justify-self-end px-1 text-xs text-subtle hover:text-ink disabled:opacity-60 sm:col-start-3" aria-expanded={copyDay === day} aria-label={"Copy " + day + " hours"} onClick={() => { setCopyDay(copyDay === day ? null : day); setTargets([]); }}>Copy</button>
+          <button type="button" disabled={!hours[day].length} className="col-start-2 row-start-1 justify-self-end px-1 text-xs text-subtle hover:text-ink disabled:opacity-60 sm:col-start-3" aria-expanded={copyDay === day} aria-label={"Copy " + day + " hours"} onClick={() => { setEditing(null); setCopyDay(copyDay === day ? null : day); setTargets([]); }}>Copy</button>
           {copyDay === day && <div className="panel absolute top-full right-0 z-10 grid w-[min(280px,100%)] gap-3 p-4 shadow-lg">
             <div><h3 className="text-sm font-semibold">Copy {day}’s hours to</h3><p className="mt-1 text-xs text-muted">{hours[day].map(formatTimeSlot).join(", ")}</p></div>
             {matchingDays.length > 0 && <p className="rounded bg-wash p-2 text-xs text-muted">{matchingDays.map((item) => item.slice(0, 3)).join(", ")} already have these hours.</p>}

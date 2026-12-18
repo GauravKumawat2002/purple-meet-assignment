@@ -73,7 +73,7 @@ const dialogPosition = {
 	verification: "auth-verification-dialog",
 	profile: "auth-profile-dialog",
 	email: "",
-	phone: "",
+	phone: "auth-phone-dialog",
 	verifyEmail: "",
 } satisfies Record<AuthStep, string>;
 
@@ -94,7 +94,7 @@ export function AuthScreen({
 	const [store] = useState(() => createAuthStore(initialStep));
 	const step = useStore(store, (value) => value.step);
 	const setStep = useStore(store, (value) => value.moveTo);
-	const { data: capabilities, isError: unavailable, isPending: loadingMethods } =
+	const { data: capabilities, isError: unavailable, isPending: loadingMethods, isFetching: retrying, refetch: loadMethods } =
 		useAuthCapabilitiesQuery();
 	const session = useAuthSessionQuery();
 	const profile = useCreatorProfileQuery(
@@ -605,7 +605,10 @@ export function AuthScreen({
 							</button>
 							{unavailable && (
 								<p role="status" className="text-sm text-muted">
-									Authentication is temporarily unavailable.
+									Authentication is temporarily unavailable.{" "}
+									<button type="button" className="underline" disabled={retrying} onClick={() => void loadMethods()}>
+										{retrying ? "Retrying…" : "Try again"}
+									</button>
 								</p>
 							)}
 							{step === "inbox" && (

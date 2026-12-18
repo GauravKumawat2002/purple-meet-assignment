@@ -2,6 +2,16 @@
 
 A full-stack Next.js App Router implementation of the PurpleMerit creator onboarding and booking assignment.
 
+## Review the app
+
+Open [the full-stack staging app](https://purple-meet-assignment-staging.vercel.app/auth). This deployment uses Neon PostgreSQL and is separate from the frontend demo. The [45-frame review checklist](docs/review-qa.md) records the browser measurements, provider checks and remaining differences.
+
+1. Use **Continue with Email** with the preverified creator login supplied separately. Open [Bookings](https://purple-meet-assignment-staging.vercel.app/bookings) to review requests and availability. The account menu at the bottom of the sidebar opens the profile and sign-out controls.
+2. In Availability, check the prices and weekly hours. Copy the published booking link and sign out before opening it as the guest. Sign in with the separate guest login, request a time in the creator’s available hours, then sign out.
+3. Sign back in as the creator to accept or decline the request. The guest can read the decision from the same booking link.
+
+Google sign-in was tested with the configured Google account. Twilio is on a trial and only approved numbers can receive codes. The Resend test sender delivers verification and reset emails only to the account inbox. Other inboxes are offered Google sign-in. Apple credentials are pending. To try email registration and recovery with arbitrary test addresses, use the local environment below.
+
 ## Run locally
 
 Use Node.js 22 or newer and a PostgreSQL database named `purple_meet_dev`. Install dependencies, copy [.env.example](.env.example) to `.env.local`, and set `DATABASE_URL`, `APP_ORIGIN`, and a randomly generated `BETTER_AUTH_SECRET`. The SQL migrations require permission to create the PostgreSQL `btree_gist` extension.
@@ -51,7 +61,7 @@ npm run test:api
 
 The integration runner starts an isolated Next.js instance, applies migrations, verifies test identities, and cleans up the user fixtures. Tests exercise origin checks, unauthenticated reads, cross-account isolation, API validation, concurrent saves and bookings, blackout dates, booking expiry, password reset replay, session revocation, and OTP throttling.
 
-The [Figma flow checklist](docs/figma-qa.md) records the local browser verification.
+The [local Figma flow checklist](docs/figma-qa.md) and [release QA report](docs/review-qa.md) separate browser fixtures from live tests.
 
 ## Production environment
 
@@ -63,7 +73,7 @@ The dedicated staging project's assigned host is `https://purple-meet-assignment
 
 | Provider | Create or configure | Staging environment variables |
 | --- | --- | --- |
-| [Resend](https://resend.com/signup) | Verify a sender domain in Resend and create an API key for SMTP. Set `SMTP_FROM` to a mailbox on that domain. | `SMTP_URL=smtps://resend:<API-key>@smtp.resend.com:465`, `SMTP_FROM` |
+| [Resend](https://resend.com/signup) | Verify a sender domain in Resend and set `SMTP_FROM` to a mailbox on that domain. For the `resend.dev` test sender, set `SMTP_TEST_RECIPIENT` privately to the Resend account inbox. | `SMTP_URL=smtps://resend:<API-key>@smtp.resend.com:465`, `SMTP_FROM`, `SMTP_TEST_RECIPIENT` for sandbox use |
 | [Twilio](https://www.twilio.com/docs/usage/trials/try-out-verify) | On a trial, use the existing service SID shown on **Try out Verify** and a verified test recipient. For a paid account, use a Verify service configured for six-digit codes. Enter phone numbers in E.164 format. Accounts that support custom Programmable Messaging bodies can use `TWILIO_FROM` instead. | `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_VERIFY_SERVICE_SID` |
 | [Google Cloud](https://console.cloud.google.com/) | Set up Google Auth Platform, create a Web OAuth client, and add approved test users if the app is in Testing. Register `https://purple-meet-assignment-staging.vercel.app/api/auth/callback/google` as an authorized redirect URI. | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` |
 | [Apple Developer](https://developer.apple.com/programs/enroll/) | Create a Services ID associated with a primary App ID enabled for Sign in with Apple. Register `purple-meet-assignment-staging.vercel.app` and the return URL `https://purple-meet-assignment-staging.vercel.app/api/auth/callback/apple`. Use the Services ID and a signed Apple client-secret JWT. Replace the JWT before expiration. | `APPLE_CLIENT_ID`, `APPLE_CLIENT_SECRET` |

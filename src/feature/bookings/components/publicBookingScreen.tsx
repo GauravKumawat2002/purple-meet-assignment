@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
-import { useAuthSessionQuery } from "@/feature/auth/queries/auth.queries";
+import { week } from "../data/availability.data";
+import { useAuthSessionQuery, useSignOutMutation } from "@/feature/auth/queries/auth.queries";
 import { fanRequestSchema } from "../schemas/booking.schema";
 import {
 	useGuestBookingRequestsQuery,
@@ -17,6 +18,7 @@ import { PublicBookingRequestSkeleton, PublicBookingScreenSkeleton } from "./ske
 export function PublicBookingScreen({ username }: { username: string }) {
 	const page = usePublicBookingQuery(username);
 	const session = useAuthSessionQuery();
+	const logout = useSignOutMutation();
 	const userId = session.data?.user.id;
 	const requests = useGuestBookingRequestsQuery(username, userId);
 	const mutation = useRequestBookingMutation();
@@ -69,12 +71,24 @@ export function PublicBookingScreen({ username }: { username: string }) {
 	const returnTarget = "/book/" + info.username;
 
 	return (
-		<main className="mx-auto grid max-w-[780px] gap-5 p-5 sm:p-10">
+		<main className="mx-auto grid max-w-[780px] grid-cols-1 gap-5 p-5 sm:p-10">
 			<header>
-				<Link href="/" className="text-sm text-muted">
-					Creators.app
-				</Link>
-				<h1 className="mt-3 text-3xl font-semibold">
+				<div className="flex items-center justify-between gap-3 text-sm text-muted">
+					<Link href="/">Creators.app</Link>
+					{userId && (
+						<button type="button" disabled={logout.isPending || mutation.isPending}
+							onClick={() => logout.mutate(undefined, {
+								onSuccess: () => {
+									setError("");
+									setSent(false);
+								},
+							})}>
+							{logout.isPending ? "Signing out…" : "Sign out"}
+						</button>
+					)}
+				</div>
+				{logout.isError && <p role="alert" className="text-sm text-red-700">Couldn’t sign out. Try again.</p>}
+				<h1 className="mt-3 text-3xl font-semibold [overflow-wrap:anywhere]">
 					Book a call with {info.name}
 				</h1>
 				<p className="mt-2 text-sm text-muted">
@@ -85,15 +99,15 @@ export function PublicBookingScreen({ username }: { username: string }) {
 			<section className="panel grid gap-4 p-5">
 				<h2 className="text-lg font-semibold">Weekly hours</h2>
 				<dl className="grid gap-2 text-sm">
-					{Object.entries(info.hours).map(([day, slots]) => (
+					{week.map((day) => (
 						<div
 							key={day}
 							className="flex flex-wrap justify-between gap-2 border-b border-line pb-2"
 						>
 							<dt>{day}</dt>
 							<dd className="text-muted">
-								{slots.length
-									? slots.map(formatTimeSlot).join(", ")
+								{info.hours[day].length
+									? info.hours[day].map(formatTimeSlot).join(", ")
 									: "Unavailable"}
 							</dd>
 						</div>
@@ -109,7 +123,7 @@ export function PublicBookingScreen({ username }: { username: string }) {
 			)}
 			<section id="request-booking" className="panel p-5">
 				<h2 className="text-lg font-semibold">Request a call</h2>
-				{sent ? (
+				{userId && sent ? (
 					<div className="mt-3 grid gap-2">
 						<p role="status">Request sent. The creator will review it before it’s confirmed.</p>
 						<button type="button" className="justify-self-start text-sm underline" onClick={() => setSent(false)}>
@@ -129,7 +143,8 @@ export function PublicBookingScreen({ username }: { username: string }) {
 					</Link>
 				) : (
 					<form
-						className="mt-3 grid gap-4"
+						key={userId}
+						className="mt-3 grid grid-cols-1 gap-4"
 						onSubmit={(event) => void submit(event)}
 					>
 						<label className="grid gap-1 text-sm">
@@ -169,7 +184,7 @@ export function PublicBookingScreen({ username }: { username: string }) {
 						)}
 						<button
 							className="button button-dark justify-self-start"
-							disabled={mutation.isPending}
+							disabled={mutation.isPending || logout.isPending}
 						>
 							{mutation.isPending
 								? "Sending…"

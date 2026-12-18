@@ -82,6 +82,7 @@ async function runTests() {
     const suite = spawn(process.execPath, [
       "--import", "tsx", "--test", "tests/api/platform.route.test.ts", "tests/api/twilioVerify.service.test.ts",
       "tests/api/normalizePhone.utils.test.ts", "tests/api/config.test.ts", "tests/api/findOpenHours.utils.test.ts",
+      "tests/api/timeOptions.utils.test.ts",
     ], {
       windowsHide: true,
       stdio: "inherit",

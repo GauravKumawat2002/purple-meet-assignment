@@ -93,6 +93,9 @@ dialog::backdrop {
 	.auth-email-filled {
 		translate: 0 48.5px;
 	}
+	.auth-phone-dialog {
+		translate: 0 -0.5px;
+	}
 	dialog.auth-email-error {
 		--auth-position: -305.5px;
 	}

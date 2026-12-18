@@ -226,10 +226,10 @@ export function BookingsScreen({
 				if (next?.id === id && nextStage !== "upcoming") openLobby(next);
 			}}
 		>
-			<header className="flex flex-wrap items-start justify-between gap-4">
+			<header className="flex flex-wrap items-center justify-between gap-4">
 				<div>
-					<h1 className="text-2xl leading-tight">Bookings</h1>
-					<p className="mt-2 text-sm text-muted">
+					<h1 className="text-2xl leading-[29px]">Bookings</h1>
+					<p className="mt-2 text-sm leading-[18px] text-muted">
 						Manage 1:1 call requests from fans and brands, and your
 						upcoming calls.
 					</p>
@@ -259,7 +259,7 @@ export function BookingsScreen({
 					)}
 				</div>
 			</header>
-			{showsStats && <BookingStats bookings={all} />}
+			{showsStats && <BookingStats bookings={all} now={now} />}
 			{records.isError && (
 				<p role="alert" className="mt-4 text-sm text-red-600">
 					Couldn’t load bookings.{" "}
@@ -276,19 +276,14 @@ export function BookingsScreen({
 					{error}
 				</p>
 			)}
-			<div className="mt-8 grid items-start gap-6 xl:grid-cols-[minmax(0,2.16fr)_minmax(275px,1fr)]">
+			<div className="mt-8 grid items-start gap-6 xl:grid-cols-[minmax(0,736fr)_minmax(275px,340fr)]">
 				<div className="min-w-0">
 					<div
-						className={
-							"mb-5 flex items-center gap-3 " +
-							(showsRequestControls
-								? "justify-between"
-								: "min-h-6 justify-end")
-						}
+						className="mb-6 flex flex-wrap items-center justify-between gap-3"
 					>
 						<div
 							aria-label="Booking types"
-							className="inline-flex rounded-[10px] border border-line bg-wash p-1 text-[13px]"
+							className="inline-flex gap-4 text-[13px] leading-[18px]"
 						>
 							{(["brands", "fans"] as const).map((type) => (
 								<button
@@ -296,9 +291,9 @@ export function BookingsScreen({
 									onClick={() => setTab(type)}
 									aria-pressed={tab === type}
 									className={
-										"min-w-[68px] rounded-[8px] px-3 py-1.5 capitalize " +
+										"relative capitalize after:absolute after:-inset-y-2 after:inset-x-0 " +
 										(tab === type
-											? "bg-ink text-white"
+											? "font-medium text-ink underline underline-offset-4"
 											: "text-muted")
 									}
 								>
@@ -308,7 +303,7 @@ export function BookingsScreen({
 						</div>
 						<button
 							onClick={() => setDialog({ kind: "past" })}
-							className="inline-flex items-center gap-2 text-[13px] text-label"
+							className="inline-flex items-center gap-2 text-[13px] leading-[18px] text-label"
 						>
 							Past calls <DesignIcon name="chevron" />
 						</button>
@@ -524,7 +519,14 @@ export function BookingsScreen({
 							onJoin={() => openLobby(next)}
 						/>
 					)}
-					{tab === "brands" && <BookingLinkPill />}
+					{tab === "brands" ? <BookingLinkPill /> : (
+						<button type="button" className="panel flex min-h-[60px] items-center gap-2 px-4 py-3 text-left text-[13px] leading-[17px] hover:bg-wash" onClick={() => setTab("brands")}>
+							<DesignIcon name="sparkle" size={20} />
+							<span className="grow">AI agent is off. Manage brand calls yourself.</span>
+							<span className="shrink-0 text-xs">View all</span>
+							<DesignIcon name="chevron" size={14} />
+						</button>
+					)}
 				</aside>
 			</div>
 

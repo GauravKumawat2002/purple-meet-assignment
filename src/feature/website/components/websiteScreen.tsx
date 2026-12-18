@@ -60,8 +60,8 @@ export function WebsiteScreen() {
 
 	return (
 		<main className="mx-auto max-w-[1440px] px-4 pt-10 pb-14 sm:px-8 xl:px-12">
-			<header className="mb-[38px] text-center font-inter">
-				<h1 className="text-[30px] leading-tight font-bold text-label">
+			<header className="mb-[42px] text-center font-inter">
+				<h1 className="text-[30px] leading-9 font-bold text-label">
 					Here&apos;s your website
 				</h1>
 				<p className="mt-1 text-[15px] leading-[18px] text-muted">
@@ -150,7 +150,7 @@ export function WebsiteScreen() {
 							))}
 						</fieldset>
 					</section>
-					<div className="panel grid gap-4 p-6 text-muted shadow-[0_4px_16px_#18171d10] sm:p-7">
+					<div className="panel grid gap-4 p-6 text-muted lg:min-h-[172px] shadow-[0_4px_16px_#18171d10] sm:p-7">
 						{[
 							[
 								"photo",
@@ -185,7 +185,7 @@ export function WebsiteScreen() {
 					{saveWebsite.isPending ? "Saving…" : "Save and continue"}
 				</button>
 				<Link
-					className="button min-h-16 min-w-[170px] justify-start bg-[#f8f8f7] text-base sm:min-w-[218px]"
+					className="button min-h-16 min-w-[170px] justify-start bg-[#f8f8f7] text-base sm:min-w-[217px]"
 					href="/bookings/setup"
 				>
 					Skip for now

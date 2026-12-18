@@ -41,6 +41,9 @@ export function UpcomingCallNotice({ aboveFooter, belowHeader, onOpenLobby }: Pr
   const firstName = next.name.trim().split(/\s+/)[0];
   const action = stage === "live" ? "Join now" : "Open lobby";
 
+  const joinStyle = "button pointer-events-auto min-h-[35px] px-2 text-[13px] " +
+    (stage === "live" ? "button-danger" : "button-dark");
+
   /** Hides this call's current notification for the remainder of its stage. */
   function dismiss() {
     if (next) mute(next.id, stage, Number.POSITIVE_INFINITY);
@@ -51,9 +54,9 @@ export function UpcomingCallNotice({ aboveFooter, belowHeader, onOpenLobby }: Pr
       <div className="flex gap-3">
         <span className="grid size-10 shrink-0 place-items-center rounded-full bg-wash">{next.name.charAt(0)}</span>
         <div className="min-w-0 grow" aria-live="polite">
-          <p className="eyebrow leading-[14px]">{stage === "live" ? "Live now" : "Starts in " + minutes + " min"}</p>
-          <h2 className="mt-[3px] text-[15px] leading-5">{stage === "live" ? "Your call with " + firstName + " has started" : "Your call with " + firstName + " is coming up"}</h2>
-          <p className="mt-[3px] text-xs leading-4 text-muted">{next.name} · {next.mode === "video" ? "Video" : "Voice"} · {duration} min</p>
+          <p className={"eyebrow leading-[14px] " + (stage === "live" ? "text-red-600" : "")}>{stage === "live" ? "● Live now" : "Starts in " + minutes + " min"}</p>
+          <h2 className={"mt-[3px] text-[15px] leading-5 [overflow-wrap:anywhere] " + (stage === "live" ? "min-h-10" : "")}>{stage === "live" ? "Your call with " + firstName + " has started" : "Your call with " + firstName + " is coming up"}</h2>
+          <p className="mt-[3px] truncate text-xs leading-4 text-muted">{next.name} · {next.mode === "video" ? "Video" : "Voice"} · {duration} min</p>
         </div>
         <button type="button" className="pointer-events-auto self-start text-xl text-muted" aria-label="Dismiss notification" onClick={dismiss}>×</button>
       </div>
@@ -64,9 +67,9 @@ export function UpcomingCallNotice({ aboveFooter, belowHeader, onOpenLobby }: Pr
           <button type="button" className="button pointer-events-auto min-h-[35px] px-2 text-[13px]" onClick={dismiss}>Dismiss</button>
         )}
         {onOpenLobby ? (
-          <button type="button" className="button button-dark pointer-events-auto min-h-[35px] px-2 text-[13px]" onClick={() => onOpenLobby(next.id)}>{action}</button>
+          <button type="button" className={joinStyle} onClick={() => onOpenLobby(next.id)}>{action}</button>
         ) : (
-          <Link className="button button-dark pointer-events-auto min-h-[35px] px-2 text-[13px]" href={"/bookings?lobby=" + encodeURIComponent(next.id)}>{action}</Link>
+          <Link className={joinStyle} href={"/bookings?lobby=" + encodeURIComponent(next.id)}>{action}</Link>
         )}
       </div>
     </section>

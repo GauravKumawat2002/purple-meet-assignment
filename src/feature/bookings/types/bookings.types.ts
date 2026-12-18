@@ -18,6 +18,7 @@ export type UpcomingBooking = {
   name: string;
   day: string;
   date: string;
+  shortTime: string;
   time: string;
   photo?: string;
 };

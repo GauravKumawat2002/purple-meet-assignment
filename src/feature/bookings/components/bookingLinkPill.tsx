@@ -55,7 +55,7 @@ export function BookingLinkPill({ compact = false }: { compact?: boolean }) {
 		<div
 			className={
 				compact
-					? "panel fixed right-4 bottom-4 z-10 flex max-w-[calc(100%-2rem)] flex-wrap items-center gap-3 rounded-xl px-4 py-2 shadow-lg sm:right-8 sm:bottom-6"
+					? "panel mt-4 flex max-w-full flex-wrap items-center gap-3 rounded-xl px-4 py-2 shadow-lg xl:fixed xl:right-8 xl:bottom-6 xl:z-10"
 					: "panel grid gap-3 p-5"
 			}
 		>
@@ -69,7 +69,7 @@ export function BookingLinkPill({ compact = false }: { compact?: boolean }) {
 				>
 					Your booking page
 				</p>
-				<div className="mt-0.5 flex items-center gap-1.5 text-xs">
+				<div className="mt-0.5 flex items-center gap-1.5 text-xs [overflow-wrap:anywhere]">
 					<DesignIcon name={compact ? "globe" : "link"} />
 					{info?.bookingLinkPublished
 						? path

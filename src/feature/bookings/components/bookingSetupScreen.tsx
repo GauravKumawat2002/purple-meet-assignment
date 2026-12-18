@@ -1,9 +1,20 @@
-﻿import Link from "next/link";
+﻿"use client";
+
+import Link from "next/link";
+import { SkeletonBlock } from "@/components/skeletons/skeletonBlock";
+import { useCreatorProfileQuery } from "@/feature/auth/queries/auth.queries";
+import { useWebsiteQuery } from "@/feature/website/queries/website.queries";
+import { useAvailabilityQuery } from "../queries/bookings.queries";
 import { DesignIcon } from "@/components/designIcon";
 import { DashboardShell } from "./dashboardShell";
 
 /** Renders the first-time booking introduction with the availability entry point. */
 export function BookingSetupScreen() {
+  const profile = useCreatorProfileQuery();
+  const availability = useAvailabilityQuery(Boolean(profile.data));
+  const website = useWebsiteQuery(Boolean(profile.data));
+  const loading = availability.isLoading || website.isLoading || profile.isLoading;
+  const done = Number(Boolean(availability.data?.revision)) + Number(Boolean(website.data?.bookingLinkPublished));
   return (
     <DashboardShell>
       <div className="xl:ml-1.5 xl:pt-2">
@@ -29,7 +40,15 @@ export function BookingSetupScreen() {
         </div>
       </section>
       <section className="panel mt-5 min-h-[257px] rounded-[20px] p-6 sm:p-7">
-        <div className="flex flex-wrap items-center justify-between gap-2"><p className="eyebrow">Get started · 2 steps + optional setup</p><p className="text-xs text-subtle">0 of 2 done</p></div>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <p className="eyebrow">Get started · 2 steps + optional setup</p>
+          {loading ? <SkeletonBlock className="h-4 w-32" /> : (
+            <p className="flex items-center gap-1 text-xs text-subtle" title="Save your hours and prices, then publish your booking link">
+              {[1, 2].map((step) => <span aria-hidden="true" key={step} className={"h-1 w-7 rounded-full " + (done >= step ? "bg-ink" : "bg-line")} />)}
+              <span className="ml-1">{availability.isError || website.isError || profile.isError ? "Progress unavailable" : done + " of 2 done"}</span>
+            </p>
+          )}
+        </div>
         <div className="mt-[42px] grid gap-6 md:grid-cols-2">
           <div><span className="inline-grid size-8 place-items-center rounded-lg bg-wash text-sm">1</span><h2 className="mt-2 text-lg">Set your hours &amp; prices</h2><p className="mt-2 text-sm text-muted">Pick when people can book you and what each call costs — all on one page.</p><Link className="button button-dark mt-2" href="/bookings/availability"><DesignIcon name="calendar" className="brightness-0 invert" /> Set hours &amp; prices</Link></div>
           <div><span className="inline-grid size-8 place-items-center rounded-lg bg-wash text-sm">2</span><h2 className="mt-2 text-lg">Let AI take brand calls <span className="ml-1 rounded-full bg-wash px-2 py-1 text-xs text-muted">Optional</span></h2><p className="mt-2 text-sm text-muted">Your AI agent talks in your voice, finds out budget and timeline, and sends you a summary.</p></div>

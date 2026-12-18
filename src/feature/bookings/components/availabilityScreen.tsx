@@ -164,13 +164,13 @@ export function AvailabilityScreen() {
 			onOpenLobby={(lobbyId) => requestNavigation({ lobbyId })}
 		>
 			<button
-				className="mb-[22px] inline-flex items-center gap-1.5 text-[13px] text-muted hover:text-ink"
+				className="mb-[18px] flex items-center gap-1.5 text-[13px] leading-5 text-muted hover:text-ink"
 				onClick={() => requestNavigation("back")}
 			>
 				<DesignIcon name="back" size={17} />
 				Bookings
 			</button>
-			<header className="flex flex-wrap items-start justify-between gap-4">
+			<header className="flex flex-wrap items-center justify-between gap-4">
 				<div>
 					<h1 className="text-2xl leading-tight">
 						{tab === "pricing" ? "Pricing" : "Availability"}
@@ -179,7 +179,7 @@ export function AvailabilityScreen() {
 						Set when people can book you, and what your calls cost.
 					</p>
 				</div>
-				<div className="flex flex-wrap gap-3">
+				<div className="flex flex-wrap items-center gap-3 xl:order-last">
 					<label className="button min-h-[40px] gap-1.5 px-2.5">
 						<DesignIcon name="globe" size={16} />
 						<select
@@ -216,26 +216,27 @@ export function AvailabilityScreen() {
 								: "Save availability"}
 					</button>
 				</div>
+				<div
+					aria-label="Booking settings"
+					role="group"
+					className="inline-flex h-10 max-w-full gap-1 rounded-[10px] border border-line bg-paper p-1 text-[13px]"
+				>
+					{(["availability", "pricing"] as const).map((item) => (
+						<button
+							key={item}
+							aria-pressed={item === tab}
+							disabled={saving}
+							className={
+								"grow rounded-[8px] px-4 py-1.5 capitalize " +
+								(item === tab ? "bg-ink text-white" : "text-muted")
+							}
+							onClick={() => requestNavigation(item)}
+						>
+							{item === "pricing" ? "Pricing" : "Availability"}
+						</button>
+					))}
+				</div>
 			</header>
-			<div
-				aria-label="Booking settings"
-				className="mt-5 inline-flex h-[46px] w-[253px] gap-1 rounded-[10px] border border-line bg-paper p-1 text-[13px]"
-			>
-				{(["availability", "pricing"] as const).map((item) => (
-					<button
-						key={item}
-						aria-pressed={item === tab}
-						disabled={saving}
-						className={
-							"grow rounded-[8px] px-4 py-1.5 capitalize " +
-							(item === tab ? "bg-ink text-white" : "text-muted")
-						}
-						onClick={() => requestNavigation(item)}
-					>
-						{item === "pricing" ? "Pricing" : "Availability"}
-					</button>
-				))}
-			</div>
 			{error && (
 				<div
 					role="alert"

@@ -9,7 +9,7 @@ export function WebsiteScreenSkeleton() {
 	return (
 		<LoadingStatus label="Loading your website">
 			<div className="mx-auto max-w-[1440px] px-4 pt-10 pb-14 sm:px-8 xl:px-12">
-				<div className="mb-[38px] grid justify-items-center gap-1">
+				<div className="mb-[42px] grid justify-items-center gap-1">
 					<SkeletonBlock className="h-9 w-64" />
 					<SkeletonBlock className="h-[18px] w-96" />
 				</div>
@@ -35,7 +35,7 @@ export function WebsiteScreenSkeleton() {
 								{websiteFonts.map(({ label }) => <SkeletonBlock key={label} className="h-[48px] w-full rounded-[10px]" />)}
 							</div>
 						</div>
-						<div className="panel grid gap-4 p-6 sm:p-7">
+						<div className="panel grid gap-4 p-6 sm:p-7 lg:min-h-[172px]">
 							{[0, 1, 2].map((item) => (
 								<div key={item} className="flex items-center gap-2">
 									<DesignIconSkeleton size={19} />
@@ -47,7 +47,7 @@ export function WebsiteScreenSkeleton() {
 				</div>
 				<div className="mt-[42px] flex flex-wrap gap-[17px]">
 					<SkeletonBlock className="h-16 w-[200px] rounded-[10px] sm:w-[278px]" />
-					<SkeletonBlock className="h-16 w-[170px] rounded-[10px] sm:w-[218px]" />
+					<SkeletonBlock className="h-16 w-[170px] rounded-[10px] sm:w-[217px]" />
 				</div>
 			</div>
 		</LoadingStatus>

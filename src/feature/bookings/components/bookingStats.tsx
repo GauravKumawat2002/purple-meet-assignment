@@ -2,49 +2,60 @@
 import type { BookingSummary } from "@/types/api.types";
 
 /** Shows summary metrics derived from the creator's persisted bookings. */
-export function BookingStats({ bookings }: { bookings: BookingSummary[] }) {
+export function BookingStats({ bookings, now }: { bookings: BookingSummary[]; now: number }) {
 	const confirmed = bookings.filter(({ status }) => status === "accepted");
 	const stats = [
-		[
-			"Total video calls",
-			confirmed.filter(({ mode }) => mode === "video").length,
-		],
-		[
-			"Total audio calls",
-			confirmed.filter(({ mode }) => mode === "voice").length,
-		],
-		[
-			"Pending requests",
-			bookings.filter(({ status }) => status === "pending").length,
-		],
-		["Total bookings", bookings.length],
+		["Total brand calls", confirmed.filter(({ category }) => category === "brand")],
+		["Total video calls", confirmed.filter(({ mode }) => mode === "video")],
+		["Total audio calls", confirmed.filter(({ mode }) => mode === "voice")],
+		["Total bookings", confirmed],
 	] as const;
+
+	/** Compares calls starting in the last seven days with the prior seven days. */
+	function change(calls: BookingSummary[]) {
+		const week = 7 * 24 * 60 * 60 * 1000;
+		return calls.reduce((total, call) => {
+			const age = now - Date.parse(call.startsAt);
+			if (age < 0 || age >= 2 * week) return total;
+			return total + (age < week ? 1 : -1);
+		}, 0);
+	}
 
 	return (
 		<section
 			aria-label="Booking statistics"
-			className="mt-8 grid grid-cols-2 gap-3 border-b border-line pb-6 sm:gap-6 xl:grid-cols-4"
+			className="mt-8 grid grid-cols-2 gap-3 border-b border-line pb-[23px] sm:gap-6 xl:mr-[7px] xl:grid-cols-4"
 		>
-			{stats.map(([label, count]) => (
-				<article
-					key={label}
-					className="panel min-h-[106px] rounded-[8px] p-2.5"
-				>
-					<div className="flex min-h-[64px] items-start gap-2 rounded-[4px] bg-[#f3f3f3] p-2">
-						<span className="grid size-5 shrink-0 place-items-center rounded bg-[#e8dff1]">
-							<DesignIcon name="broadcast" size={15} />
-						</span>
-						<div>
-							<h2 className="text-[15px] leading-tight text-[#666666]">
-								{label}
-							</h2>
-							<p className="mt-1 text-lg leading-none">
-								{count.toLocaleString("en-IN")}
-							</p>
+			{stats.map(([label, calls]) => {
+				const delta = change(calls);
+				return (
+					<article
+						key={label}
+						className="panel min-h-[134px] rounded-[8px] p-2.5"
+					>
+						<div className="flex min-h-[64px] flex-wrap items-start gap-2 rounded-[4px] bg-[#f3f3f3] p-2 sm:flex-nowrap">
+							<span className="grid size-5 shrink-0 place-items-center rounded bg-[#e8dff1]">
+								<DesignIcon name="broadcast" size={15} />
+							</span>
+							<div className="min-w-0 [overflow-wrap:anywhere]">
+								<h2 className="text-[15px] leading-tight text-[#666666]">
+									{label}
+								</h2>
+								<p className="mt-1 text-lg leading-none">
+									{calls.length.toLocaleString("en-IN")}
+								</p>
+							</div>
 						</div>
-					</div>
-				</article>
-			))}
+						<p className="mt-5 flex flex-wrap items-center gap-1 px-1 text-sm leading-5 text-subtle">
+							<DesignIcon name="trend" size={15} className={delta < 0 ? "rotate-90" : ""} />
+							<span className={delta > 0 ? "text-green-700" : delta < 0 ? "text-red-700" : ""}>
+								{delta > 0 ? "+" : ""}{delta}
+							</span>
+							from last week
+						</p>
+					</article>
+				);
+			})}
 		</section>
 	);
 }

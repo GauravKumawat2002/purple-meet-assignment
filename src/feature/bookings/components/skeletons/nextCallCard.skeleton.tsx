@@ -4,9 +4,9 @@ import { PersonAvatarSkeleton } from "./personAvatar.skeleton";
 /** Reserves the next call summary and lobby action in the dashboard sidebar. */
 export function NextCallCardSkeleton() {
 	return (
-		<div className="grid gap-3 rounded-[15px] bg-ink p-5 [&_span]:bg-[#36343e]">
+		<div className="grid gap-3.5 rounded-[15px] bg-ink p-5 [&_span]:bg-[#36343e]">
 			<div className="flex items-center justify-between gap-2">
-				<SkeletonBlock className="h-6 w-20 rounded-full" />
+				<SkeletonBlock className="h-[22px] w-20 rounded-full" />
 				<SkeletonBlock className="h-3 w-16" />
 			</div>
 			<div className="flex items-center gap-3">
@@ -16,8 +16,8 @@ export function NextCallCardSkeleton() {
 					<SkeletonBlock className="h-3 w-36" />
 				</div>
 			</div>
-			<SkeletonBlock className="h-[34px] w-full rounded-[10px]" />
-			<SkeletonBlock className="h-3 w-48" />
+			<SkeletonBlock className="h-[33px] w-full rounded-[10px]" />
+			<SkeletonBlock className="h-[14px] w-48" />
 		</div>
 	);
 }

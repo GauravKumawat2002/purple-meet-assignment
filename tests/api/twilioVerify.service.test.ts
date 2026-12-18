@@ -14,7 +14,6 @@ test("Twilio Verify issues SMS and accepts only an approved verification", async
     Response.json({ code: 60202 }, { status: 429 }),
     Response.json({ code: 60245 }, { status: 400 }),
     Response.json({ code: 20003, message: "provider-only details" }, { status: 401 }),
-    Response.json({ code: 21608 }, { status: 400 }),
   ];
   const requests = context.mock.method(globalThis, "fetch", async () => {
     const response = responses.shift();
@@ -41,6 +40,15 @@ test("Twilio Verify issues SMS and accepts only an approved verification", async
   await assert.rejects(service.check(phone, "123456"), { statusCode: 429, message: "SMS request limit reached." });
   await assert.rejects(service.send(phone), { statusCode: 429, message: "SMS request limit reached." });
   await assert.rejects(service.send(phone), { statusCode: 503, message: "SMS verification unavailable." });
+});
+
+test("unverified trial recipients get a usable fallback without exposing provider details", async (context) => {
+  const phone = "+12025550123";
+  const warn = context.mock.method(console, "warn", () => {});
+  context.mock.method(globalThis, "fetch", async () => Response.json({
+    code: 21608, message: "Private details about " + phone,
+  }, { status: 400 }));
+  const service = createTwilioVerify("AC" + "a".repeat(32), "test-secret", "VA" + "b".repeat(32));
   await assert.rejects(service.send(phone), {
     statusCode: 400,
     body: {
@@ -48,34 +56,5 @@ test("Twilio Verify issues SMS and accepts only an approved verification", async
       message: "This demo can only text approved test numbers. Try Google or email instead.",
     },
   });
-});
-
-test("SMS diagnostics inspect only the latest attempt and exclude private channel data", async (context) => {
-  const attempt = "VL" + "d".repeat(32);
-  const phone = "+12025550123";
-  const info = context.mock.method(console, "info", () => {});
-  const warn = context.mock.method(console, "warn", () => {});
-  const responses = [
-    Response.json({ status: "pending", send_code_attempts: [{ attempt_sid: "VL" + "a".repeat(32) }, { attempt_sid: attempt }] }),
-    Response.json({ channel_data: { to: phone, message_status: "undelivered", error_code: "30008" } }),
-    Response.json({ channel_data: { message_status: phone, error_code: phone } }),
-    new Response(null, { status: 403 }),
-  ];
-  const requests = context.mock.method(globalThis, "fetch", async () => {
-    const response = responses.shift();
-    if (!response) throw new Error("Private provider diagnostics " + phone);
-    return response;
-  });
-  const service = createTwilioVerify("AC" + "a".repeat(32), "test-secret", "VA" + "b".repeat(32));
-  assert.equal(await service.send(phone), attempt);
-  await service.reportDelivery("../bad-path");
-  assert.equal(requests.mock.callCount(), 1);
-  await service.reportDelivery(attempt);
-  assert.equal(requests.mock.calls[1].arguments[0], "https://verify.twilio.com/v2/Attempts/" + attempt);
-  assert.deepEqual(info.mock.calls[0].arguments[1], { status: "undelivered", code: "30008" });
-  await service.reportDelivery(attempt);
-  await service.reportDelivery(attempt);
-  await service.reportDelivery(attempt);
-  assert.equal(warn.mock.callCount(), 2);
-  assert.equal(JSON.stringify([...info.mock.calls, ...warn.mock.calls].map(call => call.arguments)).includes(phone), false);
+  assert.equal(JSON.stringify(warn.mock.calls.map(call => call.arguments)).includes(phone), false);
 });
