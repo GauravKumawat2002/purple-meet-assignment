@@ -38,9 +38,7 @@
     ".next-fullstack-test/types/**/*.ts",
     ".next-fullstack-test/dev/types/**/*.ts",
     ".next-fullstack-run/types/**/*.ts",
-    ".next-fullstack-run/dev/types/**/*.ts",
-    ".next-skeleton-check/types/**/*.ts",
-    ".next-skeleton-check/dev/types/**/*.ts"
+    ".next-fullstack-run/dev/types/**/*.ts"
   ],
   "exclude": [
     "node_modules"
