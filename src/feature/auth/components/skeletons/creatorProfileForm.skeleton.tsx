@@ -6,7 +6,7 @@ export function CreatorProfileFormSkeleton() {
 		<div className="grid gap-6 px-6 py-10 sm:px-10 sm:py-12">
 			<div className="grid justify-items-center">
 				<SkeletonBlock className="h-[34px] w-56" />
-				<SkeletonBlock className="mt-6 h-[17px] w-64" />
+				<SkeletonBlock className="mt-6 h-[17px] w-full max-w-64" />
 			</div>
 			<SkeletonBlock className="mx-auto size-[90px] rounded-full" />
 			<div className="grid grid-cols-2 gap-3">

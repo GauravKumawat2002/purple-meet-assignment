@@ -1,6 +1,6 @@
 ﻿"use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { DesignIcon } from "@/components/designIcon";
 import { codeSchema } from "@/feature/auth/schemas/auth.schema";
 import { sendPhoneCode, verifyPhoneCode } from "../service/auth.service";
@@ -10,6 +10,7 @@ type Props = { phone: string; onVerify: () => void; onBack: () => void; onUseEma
 
 /** Renders the SMS challenge, resend countdown and email fallback. */
 export function VerificationForm({ phone, onVerify, onBack, onUseEmail }: Props) {
+	const input = useRef<HTMLInputElement>(null);
 	const [code, setCode] = useState("");
 	const [seconds, setSeconds] = useState(30);
 	const [resendAt, setResendAt] = useState(() => Date.now() + 30_000);
@@ -34,6 +35,7 @@ export function VerificationForm({ phone, onVerify, onBack, onUseEmail }: Props)
 			await verifyPhoneCode({ phoneNumber: phone, code });
 			onVerify();
 		} catch (failure) {
+			input.current?.select();
 			setError(
 				failure instanceof Error
 					? failure.message
@@ -54,6 +56,7 @@ export function VerificationForm({ phone, onVerify, onBack, onUseEmail }: Props)
 			setResendAt(Date.now() + 30_000);
 			setSeconds(30);
 			setCode("");
+			input.current?.focus();
 			setError("");
 		} catch (failure) {
 			setError(
@@ -68,7 +71,7 @@ export function VerificationForm({ phone, onVerify, onBack, onUseEmail }: Props)
 
 	return (
 		<form
-			className="grid gap-6 px-6 py-9 sm:px-12 sm:py-12"
+			className="grid grid-cols-1 gap-6 px-6 py-9 sm:px-12 sm:py-12"
 			onSubmit={(event) => void submit(event)}
 		>
 			<button
@@ -91,29 +94,29 @@ export function VerificationForm({ phone, onVerify, onBack, onUseEmail }: Props)
 					Enter the 6-digit SMS code for {phone}.
 				</p>
 			</div>
-			<label className="relative block w-full">
+			<label className="relative block w-full min-w-0 rounded-lg has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-4 has-[:focus-visible]:outline-ink">
 				<span className="sr-only">Verification code</span>
 				<input
+					ref={input}
 					autoFocus
 					autoComplete="one-time-code"
 					inputMode="numeric"
-					maxLength={6}
 					value={code}
 					aria-invalid={Boolean(error)}
 					aria-describedby={error ? "verification-error" : undefined}
 					readOnly={pending}
 					className="absolute inset-0 h-full w-full opacity-0"
 					onChange={(event) => {
-						setCode(event.target.value.replace(/\D/g, ""));
+						setCode(event.target.value.replace(/\D/g, "").slice(0, 6));
 						setError("");
 					}}
 				/>
-				<span aria-hidden="true" className="flex justify-between gap-2">
+				<span aria-hidden="true" className="grid grid-cols-6 gap-2 sm:flex sm:justify-between">
 					{[0, 1, 2, 3, 4, 5].map((index) => (
 						<span
 							key={index}
 							className={
-								"grid h-12 w-10 place-items-center sm:size-14 rounded-[8px] border text-xl " +
+								"grid h-12 min-w-0 place-items-center rounded-[8px] border text-xl sm:size-14 " +
 								(error
 									? "border-red-500"
 									: index === code.length

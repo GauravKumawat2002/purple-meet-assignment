@@ -15,7 +15,7 @@ export function HomeScreen({ isBackdrop = false }: Props) {
 		<div
 			inert={isBackdrop}
 			aria-hidden={isBackdrop || undefined}
-			className="min-h-[max(100dvh,1396px)] bg-[#fafafa] font-inter text-[#303030]"
+			className="min-h-[max(100dvh,1396px)] bg-[#fafafa] font-inter text-[#333]"
 		>
 			<header className="relative flex min-h-[65px] items-center justify-between gap-4 bg-[#f5f5f5] px-4 sm:px-6">
 				<Link
@@ -25,7 +25,7 @@ export function HomeScreen({ isBackdrop = false }: Props) {
 				/>
 				<nav
 					aria-label="Primary"
-					className="hidden items-center gap-8 text-sm text-[#737373] md:flex lg:absolute lg:left-[29%]"
+					className="hidden items-center gap-[32.66px] text-sm leading-[17px] text-[#737373] md:flex lg:absolute lg:left-[28.935%]"
 				>
 					{navItems.map(([label, href]) => (
 						<Link
@@ -37,7 +37,7 @@ export function HomeScreen({ isBackdrop = false }: Props) {
 						</Link>
 					))}
 				</nav>
-				<div className="flex shrink-0 items-center gap-4 text-sm sm:gap-6">
+				<div className="flex shrink-0 items-center gap-4 text-sm leading-[17px] sm:gap-6">
 					<Link href="/auth" className="text-black hover:underline">
 						Sign In
 					</Link>
@@ -50,13 +50,13 @@ export function HomeScreen({ isBackdrop = false }: Props) {
 				</div>
 			</header>
 			<main className="mx-auto px-4 pt-24 text-center">
-				<p className="text-xs tracking-[.1em] text-[#8c8c8c]">
+				<p className="mx-auto w-fit text-xs leading-[15px] tracking-[1.2px] text-[#8c8c8c]">
 					PLACEHOLDER EYEBROW TEXT
 				</p>
-				<h1 className="mx-auto mt-5 max-w-[720px] text-[clamp(34px,4.5vw,48px)] leading-[1.18] font-bold">
-					Lo-Fi Dummy Headline Goes Here
+				<h1 className="mx-auto mt-5 max-w-[760px] text-[clamp(34px,4.5vw,48px)] leading-[1.20834] font-bold">
+					Lo-Fi Dummy Headline Goes{" "}<br className="hidden lg:block" />Here
 				</h1>
-				<p className="mx-auto mt-6 max-w-[550px] text-lg leading-[1.2] text-[#676767]">
+				<p className="mx-auto mt-5 max-w-[560px] text-lg leading-[22px] text-[#737373]">
 					Placeholder supporting copy for the dummy landing page. This
 					text stands in for real messaging until content is
 					finalized.
@@ -64,13 +64,13 @@ export function HomeScreen({ isBackdrop = false }: Props) {
 				<div className="mt-5 flex justify-center gap-3 text-sm">
 					<Link
 						href="/auth/signup"
-						className="rounded-sm bg-[#484848] px-6 py-3 text-white"
+						className="inline-flex min-h-[43px] w-[126px] items-center justify-center rounded-sm bg-[#484848] text-white"
 					>
 						Get Started
 					</Link>
 					<Link
 						href="/bookings/setup"
-						className="rounded-sm border border-[#b5b5b5] bg-white px-6 py-3"
+						className="inline-flex min-h-[43px] w-[126px] items-center justify-center rounded-sm border border-[#b5b5b5] bg-white text-[#4d4d4d]"
 					>
 						Learn More
 					</Link>

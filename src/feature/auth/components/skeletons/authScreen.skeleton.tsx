@@ -38,7 +38,7 @@ export function AuthScreenSkeleton({ variant = "signIn" }: { variant?: "signIn" 
 							<div className="grid gap-6 px-6 py-8 sm:px-12 sm:pt-12">
 								<div className="grid justify-items-center">
 									<SkeletonBlock className="mb-6 size-[72px] rounded-full" />
-									<SkeletonBlock className="h-6 w-64" />
+									<SkeletonBlock className="h-6 w-full max-w-64" />
 									<SkeletonBlock className="mt-2 h-4 w-52" />
 								</div>
 								<div className="flex items-center justify-between gap-2">
