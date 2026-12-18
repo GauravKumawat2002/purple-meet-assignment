@@ -49,24 +49,24 @@ export function DashboardShell({ active = "Bookings", children, suppressCallNoti
         <Link href="/dashboard" className="inline-flex items-center gap-2"><span className="size-6 rounded-[6px] bg-ink" />Creators.app</Link>
         <button className="button" aria-expanded={menuOpen} aria-controls="dashboard-nav" onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? "Close menu" : "Menu"}</button>
       </div>
-      <aside id="dashboard-nav" className={(menuOpen ? "flex" : "hidden") + " min-h-0 min-w-0 flex-col gap-6 border-r border-line bg-[#f5f6f9] px-[21px] pt-[25px] pb-[25px] lg:sticky lg:top-0 lg:flex lg:h-dvh lg:overflow-y-auto"}>
-        <Link href="/dashboard" className="hidden items-center gap-2 text-base text-label lg:flex"><span className="size-6 rounded-[6px] bg-ink" /> Creators.app</Link>
-        <div className="grid grid-cols-[minmax(0,1fr)] gap-3">
-          <p className="eyebrow tracking-normal">Your website</p>
+      <aside id="dashboard-nav" className={(menuOpen ? "flex" : "hidden") + " min-h-0 min-w-0 flex-col gap-5 border-r border-[#f0eeeb] bg-[#f5f6f9] pr-5 pl-[21px] pt-[25px] pb-[25px] lg:sticky lg:top-0 lg:flex lg:h-[min(100dvh,1024px)] lg:overflow-y-auto"}>
+        <Link href="/dashboard" className="hidden items-center gap-2 text-base font-semibold text-label lg:flex"><span className="size-6 rounded-[6px] bg-ink" /> Creators.app</Link>
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-3.5 pt-1">
+          <p className="eyebrow text-xs tracking-normal">Your website</p>
           {loadingIdentity ? <DashboardWebsiteLinkSkeleton /> : (
-          <Link href="/website" className="panel flex min-h-[54px] items-center gap-3 rounded-[10px] px-2.5 text-[13px] text-label" style={{ fontFamily: "Manrope Variable, sans-serif" }}>
-            <span className="grid size-8 shrink-0 place-items-center rounded-full bg-[#302e2b] text-xs font-semibold text-[#ff8a00]">{initials || "C"}</span>
+          <Link href="/website" className="panel flex min-h-14 items-center gap-2.5 rounded-[10px] px-[11px] text-[13px] font-medium text-label" style={{ fontFamily: "Manrope Variable, sans-serif" }}>
+            <span className="grid size-8 shrink-0 place-items-center rounded-full bg-[#2b2b2b] text-xs font-semibold text-[#ff8a00]">{initials || "C"}</span>
             <span className="min-w-0 grow truncate">{profile.data ? "creators.app/" + profile.data.username : "Preview your website"}</span><DesignIcon name="chevron" className="shrink-0" />
           </Link>
           )}
         </div>
-        <nav aria-label="Dashboard" className="grid gap-6">
+        <nav aria-label="Dashboard" className="grid gap-5 text-label">
           {navigation.map(({ title, items }) => <section key={title}>
-            <p className="eyebrow mb-2 px-2.5 tracking-normal">{title}</p>
-            <ul>
+            <p className="eyebrow mb-2 px-2.5 pt-1 text-xs tracking-normal">{title}</p>
+            <ul className="grid gap-0.5">
               {items.map(({ label, icon, href, count }) => {
                 const content = <><DesignIcon name={icon} size={18} /><span>{label}</span>{count && <span className="ml-auto grid size-[18px] place-items-center rounded-full bg-[#e7474d] text-[10px] text-white">{count}</span>}</>;
-                const style = "flex min-h-11 items-center gap-2 rounded-[8px] border px-2.5 text-[16px] " + (label === active ? "border-line bg-paper" : "border-transparent");
+                const style = "flex min-h-[42px] items-center gap-2 rounded-[8px] px-2.5 text-[16px] " + (label === active ? "min-h-11 border border-line bg-paper font-semibold" : "");
                 return <li key={label}>{href ? <Link href={href} aria-current={label === active ? "page" : undefined} className={style + " hover:bg-white"}>{content}</Link> : <span className={style}>{content}</span>}</li>;
               })}
             </ul>
@@ -74,9 +74,9 @@ export function DashboardShell({ active = "Bookings", children, suppressCallNoti
         </nav>
         <div className="relative mt-auto">
           {accountOpen && name && <div className="panel mb-2 grid gap-2 p-3 text-sm"><Link href="/auth/profile">Edit profile</Link><button type="button" className="text-left" disabled={logout.isPending} onClick={() => void leaveAccount().catch(() => {})}>Sign out</button>{logout.isError && <p role="alert" className="text-xs text-red-600">Couldn’t sign out. Try again.</p>}</div>}
-          {loadingIdentity ? <LoadingStatus label="Loading creator account"><DashboardAccountSkeleton /></LoadingStatus> : name ? <button aria-expanded={accountOpen} onClick={() => setAccountOpen(!accountOpen)} className="panel flex w-full items-center gap-2.5 min-h-[63px] rounded-[12px] p-2.5 text-left">
-            <span className="grid size-8 shrink-0 place-items-center rounded-full bg-[#302e2b] text-xs font-semibold text-[#ff8a00]">{initials}</span>
-            <span className="min-w-0 grow"><span className="block text-sm text-label">{name}</span><span className="block truncate text-[11px] text-subtle">{displayEmail}</span></span>
+          {loadingIdentity ? <LoadingStatus label="Loading creator account"><DashboardAccountSkeleton /></LoadingStatus> : name ? <button aria-expanded={accountOpen} onClick={() => setAccountOpen(!accountOpen)} className="panel flex w-full items-center gap-3 min-h-[63px] rounded-[12px] p-2.5 text-left">
+            <span className="grid size-8 shrink-0 place-items-center rounded-full bg-[#2b2b2b] text-xs font-semibold text-[#ff8a00]">{initials}</span>
+            <span className="min-w-0 grow"><span className="block truncate text-sm leading-6 font-semibold text-label" style={{ fontFamily: "Manrope Variable, sans-serif" }}>{name}</span><span className="mt-px block truncate text-[11px] leading-4 text-subtle" style={{ fontFamily: "Manrope Variable, sans-serif" }}>{displayEmail}</span></span>
             <span className="grid gap-1"><DesignIcon name="chevron" size={13} className="-rotate-90" /><DesignIcon name="chevron" size={13} className="rotate-90" /></span>
           </button> : <Link href="/auth" className="button w-full">Sign in</Link>}
         </div>

@@ -1,8 +1,8 @@
 ﻿export const websiteColors = [
-	{ label: "Purple", value: "#5a2af5" },
-	{ label: "Charcoal", value: "#18171d" },
-	{ label: "Orange", value: "#ff5100" },
-	{ label: "Red", value: "#ed211e" },
+	{ label: "Purple", value: "#592eff" },
+	{ label: "Charcoal", value: "#000100" },
+	{ label: "Orange", value: "#ff4d00" },
+	{ label: "Red", value: "#e9281f" },
 ] as const;
 
 export const websiteFonts = [

@@ -21,11 +21,11 @@ export function HomeScreen({ isBackdrop = false }: Props) {
 				<Link
 					href="/"
 					aria-label="Creators.app home"
-					className="h-6 w-[74px] shrink-0 bg-[#b9bbba] sm:w-[110px]"
+					className="h-6 w-[74px] shrink-0 bg-[#bfbfbf] sm:w-[110px]"
 				/>
 				<nav
 					aria-label="Primary"
-					className="hidden items-center gap-[32.66px] text-sm leading-[17px] text-[#737373] md:flex lg:absolute lg:left-[28.935%]"
+					className="hidden items-center gap-8 bg-white text-sm leading-[17px] text-[#737373] md:flex lg:absolute lg:left-[28.935%] lg:w-[250px] lg:justify-between"
 				>
 					{navItems.map(([label, href]) => (
 						<Link
@@ -38,12 +38,12 @@ export function HomeScreen({ isBackdrop = false }: Props) {
 					))}
 				</nav>
 				<div className="flex shrink-0 items-center gap-4 text-sm leading-[17px] sm:gap-6">
-					<Link href="/auth" className="text-black hover:underline">
+					{!isBackdrop && <Link href="/auth" className="text-black hover:underline">
 						Sign In
-					</Link>
+					</Link>}
 					<Link
 						href="/auth/signup"
-						className="rounded bg-[#202020] px-4 py-2 text-white"
+						className="rounded bg-[#202020] text-center sm:w-[145px] px-4 py-2 text-white"
 					>
 						Join as a Creator
 					</Link>
@@ -61,7 +61,7 @@ export function HomeScreen({ isBackdrop = false }: Props) {
 					text stands in for real messaging until content is
 					finalized.
 				</p>
-				<div className="mt-5 flex justify-center gap-3 text-sm">
+				<div className="mx-auto mt-5 flex w-fit justify-center gap-3 bg-white text-sm leading-[17px]">
 					<Link
 						href="/auth/signup"
 						className="inline-flex min-h-[43px] w-[126px] items-center justify-center rounded-sm bg-[#484848] text-white"

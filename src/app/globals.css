@@ -7,9 +7,9 @@
 	--color-label: #353241;
 	--color-muted: #5f5f69;
 	--color-subtle: #6c6c77;
-	--color-line: #e2e1e7;
-	--color-wash: #f3f4f7;
-	--color-paper: #fdfdfd;
+	--color-line: #e2e0e6;
+	--color-wash: #f5f6f9;
+	--color-paper: #fff;
 }
 
 :root {
@@ -55,9 +55,11 @@ dialog::backdrop {
 .auth-dialog {
 	background: white;
 	border-radius: 24px;
+	box-shadow: 0 4px 12px rgb(0 0 0 / 8%);
 }
 .auth-profile-dialog {
 	border-radius: 16px;
+	box-shadow: 0 4px 16px rgb(0 0 0 / 6%);
 }
 .auth-crop-dialog:modal::backdrop {
 	background: rgb(255 255 255 / 17%);
@@ -87,7 +89,7 @@ dialog::backdrop {
 	}
 }
 .auth-dialog::backdrop {
-	background: rgb(253 253 253 / 44%);
+	background: transparent;
 }
 @media (min-width: 640px) and (min-height: 850px) {
 	.auth-email-filled {
@@ -124,11 +126,30 @@ dialog :is(h1, h2)[tabindex="-1"]:focus {
 }
 .auth-dialog .button-dark:disabled {
 	background: #e6e6e8;
-	color: #85818c;
+	color: #8a8a94;
 }
 .auth-profile-dialog .button-dark[data-photo-error]:disabled {
 	background: #8a8a94;
 	color: white;
+}
+.auth-crop-dialog {
+	border-radius: 20px;
+	box-shadow: 0 12px 40px rgb(0 0 0 / 25%);
+}
+.crop-zoom {
+	appearance: none;
+	height: 4px;
+	border-radius: 99px;
+	background: var(--color-line);
+}
+.crop-zoom::-webkit-slider-thumb {
+	appearance: none;
+	background: #d9d9d9;
+	border: 1px solid var(--color-ink);
+	border-radius: 50%;
+	width: 18px;
+	height: 18px;
+	cursor: grab;
 }
 .preview-scroll {
 	scrollbar-width: thin;
@@ -157,7 +178,7 @@ dialog :is(h1, h2)[tabindex="-1"]:focus {
 		@apply w-full rounded-[8px] border border-line bg-paper px-4 py-3.5 text-label placeholder:text-subtle;
 	}
 	.field[aria-invalid="true"] {
-		@apply border-[#df4548];
+		@apply border-[#db332e];
 	}
 	.panel {
 		@apply rounded-[14px] border border-line bg-paper;

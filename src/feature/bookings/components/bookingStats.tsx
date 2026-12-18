@@ -31,23 +31,23 @@ export function BookingStats({ bookings, now }: { bookings: BookingSummary[]; no
 				return (
 					<article
 						key={label}
-						className="panel min-h-[134px] rounded-[8px] p-2.5"
+						className="panel min-h-[134px] rounded-[7px] border-[#ededed] p-2.5"
 					>
-						<div className="flex min-h-[64px] flex-wrap items-start gap-2 rounded-[4px] bg-[#f3f3f3] p-2 sm:flex-nowrap">
-							<span className="grid size-5 shrink-0 place-items-center rounded bg-[#e8dff1]">
+						<div className="flex min-h-[64px] flex-wrap items-start gap-[5px] rounded-[4px] bg-[#f5f5f5] p-1.5 sm:flex-nowrap">
+							<span className="grid size-[19px] shrink-0 place-items-center rounded bg-[#e5deeb]">
 								<DesignIcon name="broadcast" size={15} />
 							</span>
 							<div className="min-w-0 [overflow-wrap:anywhere]">
-								<h2 className="text-[15px] leading-tight text-[#666666]">
+								<h2 className="text-[15px] leading-[21px] text-[#757575]">
 									{label}
 								</h2>
-								<p className="mt-1 text-lg leading-none">
+								<p className="mt-[3px] text-lg leading-5 font-semibold text-black">
 									{calls.length.toLocaleString("en-IN")}
 								</p>
 							</div>
 						</div>
-						<p className="mt-5 flex flex-wrap items-center gap-1 px-1 text-sm leading-5 text-subtle">
-							<DesignIcon name="trend" size={15} className={delta < 0 ? "rotate-90" : ""} />
+						<p className="mt-5 flex flex-wrap items-center gap-1 text-sm leading-[22px] text-subtle sm:text-base">
+							<DesignIcon name="trend" size={17} className={"mx-0.5 " + (delta < 0 ? "rotate-90" : "")} />
 							<span className={delta > 0 ? "text-green-700" : delta < 0 ? "text-red-700" : ""}>
 								{delta > 0 ? "+" : ""}{delta}
 							</span>

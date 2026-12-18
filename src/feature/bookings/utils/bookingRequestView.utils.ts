@@ -11,12 +11,12 @@ export function bookingRequestView(
 ): PendingBookingView {
 	const start = new Date(booking.startsAt);
 	const end = new Date(booking.endsAt);
-	const date = Intl.DateTimeFormat("en-IN", {
+	const date = Intl.DateTimeFormat("en-US", {
 		month: "short",
 		day: "numeric",
 		weekday: "short",
 	}).format(start);
-	const time = Intl.DateTimeFormat("en-IN", {
+	const time = Intl.DateTimeFormat("en-US", {
 		hour: "numeric",
 		minute: "2-digit",
 	});

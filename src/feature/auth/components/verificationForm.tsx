@@ -91,10 +91,10 @@ export function VerificationForm({ phone, onVerify, onBack, onUseEmail }: Props)
 					Enter verification code
 				</h1>
 				<p className="mt-1 text-muted">
-					Enter the 6-digit SMS code for {phone}.
+					We sent a 6-digit code to {phone.replace(/^(\+91)(\d{5})(\d{5})$/, "$1 $2 $3")}.
 				</p>
 			</div>
-			<label className="relative block w-full min-w-0 rounded-lg has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-4 has-[:focus-visible]:outline-ink">
+			<label className="group relative block w-full min-w-0 rounded-lg has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-4 has-[:focus-visible]:outline-ink">
 				<span className="sr-only">Verification code</span>
 				<input
 					ref={input}
@@ -116,11 +116,11 @@ export function VerificationForm({ phone, onVerify, onBack, onUseEmail }: Props)
 						<span
 							key={index}
 							className={
-								"grid h-12 min-w-0 place-items-center rounded-[8px] border text-xl sm:size-14 " +
+								"grid h-12 min-w-0 place-items-center rounded-[8px] border font-inter text-xl font-medium sm:size-14 " +
 								(error
-									? "border-red-500"
+									? "border-[#db332e] text-[#db332e]"
 									: index === code.length
-										? "border-ink"
+										? "border-line group-focus-within:border-ink"
 										: "border-line")
 							}
 						>
@@ -144,15 +144,15 @@ export function VerificationForm({ phone, onVerify, onBack, onUseEmail }: Props)
 							: "Resend code"}
 					</button>
 				</span>
-				<button type="button" disabled={pending} className="font-medium text-label underline" onClick={onUseEmail}>
+				{(error || !seconds) && <button type="button" disabled={pending} className="font-medium text-label underline" onClick={onUseEmail}>
 					Use email instead
-				</button>
+				</button>}
 			</div>
 			<button
-				className="button button-dark min-h-12 w-full justify-start rounded-[8px] px-6 text-base font-semibold"
+				className="button button-dark min-h-12 w-full rounded-[8px] px-6 text-base font-semibold"
 				disabled={pending || code.length !== 6}
 			>
-				{pending ? "Please wait…" : "Verify code"}
+				{pending ? "Please wait…" : "Verify"}
 			</button>
 		</form>
 	);

@@ -104,13 +104,13 @@ export function BookingsScreen({
 				item.status === "accepted" && Date.parse(item.endsAt) > now,
 		)
 		.sort((a, b) => a.startsAt.localeCompare(b.startsAt))
-		.map(upcomingBookingView);
+		.map((item) => upcomingBookingView(item, now));
 	const past = all
 		.filter(
 			(item) =>
 				item.status === "accepted" && Date.parse(item.endsAt) <= now,
 		)
-		.map(upcomingBookingView);
+		.map((item) => upcomingBookingView(item, now));
 	const showsRequestControls =
 		tab === "brands" ||
 		dialog?.kind === "details" ||
@@ -229,13 +229,13 @@ export function BookingsScreen({
 		>
 			<header className="flex flex-wrap items-center justify-between gap-4">
 				<div>
-					<h1 className="text-2xl leading-[29px]">Bookings</h1>
-					<p className="mt-2 text-sm leading-[18px] text-muted">
+					<h1 className="text-2xl leading-[31px] font-semibold">Bookings</h1>
+					<p className="mt-1.5 text-sm leading-[18px] text-muted">
 						Manage 1:1 call requests from fans and brands, and your
 						upcoming calls.
 					</p>
 				</div>
-				<div className="flex flex-wrap gap-2">
+				<div className="flex flex-wrap gap-3 font-semibold">
 					<Link
 						href="/bookings/availability"
 						className="button min-h-[42px] sm:min-w-[255px]"
@@ -245,7 +245,7 @@ export function BookingsScreen({
 					</Link>
 					{showsRequestControls && (
 						<button
-							className="button button-dark"
+							className="button button-dark min-h-10 sm:min-w-[205px]"
 							onClick={() => {
 								setError("");
 								setDialog({ kind: "schedule" });
@@ -260,7 +260,7 @@ export function BookingsScreen({
 					)}
 				</div>
 			</header>
-			{showsStats && <BookingStats bookings={all} now={now} />}
+			{showsStats && <BookingStats bookings={all} now={now} compact={Boolean(toast?.undo)} />}
 			{records.isError && (
 				<p role="alert" className="mt-4 text-sm text-red-600">
 					Couldn’t load bookings.{" "}
@@ -277,14 +277,14 @@ export function BookingsScreen({
 					{error}
 				</p>
 			)}
-			<div className="mt-8 grid items-start gap-6 xl:grid-cols-[minmax(0,736fr)_minmax(275px,340fr)]">
+			<div className={`grid items-start gap-6 xl:grid-cols-[minmax(0,736fr)_minmax(275px,340fr)] ${toast?.undo || dialog?.kind === "details" ? "mt-6" : "mt-8"}`}>
 				<div className="min-w-0">
 					<div
-						className="mb-6 flex flex-wrap items-center justify-between gap-3"
+						className={`flex flex-wrap items-center justify-between gap-3 ${toast?.undo || !showsStats ? "mb-5" : "mb-6"}`}
 					>
 						<div
 							aria-label="Booking types"
-							className="inline-flex gap-4 text-[13px] leading-[18px]"
+							className={showsStats ? "inline-flex gap-4 text-[13px] leading-[18px]" : "inline-flex h-11 w-[166px] gap-1 rounded-[10px] border border-line p-1 text-[13px] font-semibold"}
 						>
 							{(["brands", "fans"] as const).map((type) => (
 								<button
@@ -293,9 +293,9 @@ export function BookingsScreen({
 									aria-pressed={tab === type}
 									className={
 										"relative capitalize after:absolute after:-inset-y-2 after:inset-x-0 " +
-										(tab === type
-											? "font-medium text-ink underline underline-offset-4"
-											: "text-muted")
+										(showsStats
+											? tab === type ? "font-semibold text-ink underline underline-offset-4" : "text-muted"
+											: "grow rounded-lg " + (tab === type ? "bg-ink text-white" : "text-muted"))
 									}
 								>
 									{type === "brands" ? "Brands" : "Fans"}
@@ -304,7 +304,7 @@ export function BookingsScreen({
 						</div>
 						<button
 							onClick={() => setDialog({ kind: "past" })}
-							className="inline-flex items-center gap-2 text-[13px] leading-[18px] text-label"
+							className="inline-flex items-center gap-2 text-sm leading-[18px] font-medium text-label"
 						>
 							Past calls <DesignIcon name="chevron" />
 						</button>
@@ -316,7 +316,7 @@ export function BookingsScreen({
 						<div className="flex flex-wrap items-center justify-between gap-2">
 							<h2
 								id="needs-response"
-								className="eyebrow flex items-center gap-2"
+								className="eyebrow flex min-h-[18px] items-center gap-2 font-semibold text-muted"
 							>
 								Needs your response{" "}
 								<span className="rounded-full bg-wash px-2 text-[11px] text-ink">
@@ -332,6 +332,7 @@ export function BookingsScreen({
 							<BookingRequestCard
 								key={request.id}
 								request={request}
+								showMessage={Boolean(toast?.undo) || !showsStats}
 								pending={mutations.change.isPending}
 								onDetails={() => {
 									setError("");
@@ -357,10 +358,10 @@ export function BookingsScreen({
 						)}
 					</section>
 
-					<section aria-labelledby="upcoming" className="mt-6">
+					<section aria-labelledby="upcoming" className={toast?.undo || !showsStats ? "mt-5" : "mt-6"}>
 						<h2
 							id="upcoming"
-							className="eyebrow mb-3 flex items-center gap-2"
+							className="eyebrow mb-3 flex min-h-[18px] items-center gap-2 font-semibold text-muted"
 						>
 							Upcoming{" "}
 							<span className="rounded-full bg-wash px-2 text-[11px] text-ink">
@@ -375,7 +376,7 @@ export function BookingsScreen({
 								>
 									<div
 										className={
-											"grid h-[54px] w-[54px] shrink-0 place-content-center rounded-[10px] text-center " +
+											"grid h-[54px] w-[54px] shrink-0 place-content-center rounded-[10px] text-center font-semibold " +
 											(item.id === next?.id
 												? "bg-ink text-white"
 												: "bg-wash")
@@ -391,12 +392,12 @@ export function BookingsScreen({
 									<PersonAvatar
 										name={item.name}
 										photo={item.photo}
-										size={30}
+										size={26}
 									/>
 									<div className="min-w-[125px] grow">
-										<h3 className="text-sm">{item.name}</h3>
-										<p className="mt-0.5 text-[13px] text-muted">
-											{item.time}
+										<h3 className="text-sm leading-[18px] font-semibold">{item.name}</h3>
+										<p className="mt-1 flex items-center gap-2 text-[13px] leading-[17px] text-muted">
+											<DesignIcon name="clock" size={13} />{item.time}
 										</p>
 									</div>
 									<div className="ml-auto flex items-center gap-3">
@@ -450,7 +451,7 @@ export function BookingsScreen({
 										>
 											<button
 												type="button"
-												className="grid size-8 place-items-center rounded-md text-muted hover:bg-wash"
+												className="grid size-8 place-items-center rounded-md font-bold text-label hover:bg-wash"
 												aria-label={
 													"More options for " +
 													item.name
@@ -498,7 +499,7 @@ export function BookingsScreen({
 					{upcoming.length > (nextStage === "live" ? 1 : 0) && (
 						<button
 							type="button"
-							className="button button-danger mx-auto mt-6 flex w-fit min-h-12"
+							className="button button-danger mx-auto mt-11 flex min-h-[49px] w-[200px] max-w-full px-2 text-[13px] font-semibold"
 							onClick={() => {
 								setError("");
 								setDialog({ kind: "cancelAll" });
@@ -510,22 +511,22 @@ export function BookingsScreen({
 					</section>
 				</div>
 				<aside className="grid gap-4">
-					{toast?.undo && <BookingDecisionSummary bookings={all} pending={pendingRecords} now={now} />}
+					{(toast?.undo || dialog?.kind === "details") && <BookingDecisionSummary bookings={all} pending={pendingRecords} now={now} />}
 					{next && (
 						<NextCallCard
 							call={next}
 							stage={nextStage}
 							countdown={countdown}
-							lobbyOpensAt={new Intl.DateTimeFormat("en-IN", { hour: "numeric", minute: "2-digit" }).format(nextStartsAt - 10 * 60_000)}
+							lobbyOpensAt={new Intl.DateTimeFormat("en-US", { hour: "numeric", minute: "2-digit" }).format(nextStartsAt - 10 * 60_000)}
 							minutesSinceStart={Math.max(0, Math.floor((now - nextStartsAt) / 60_000))}
 							onJoin={() => openLobby(next)}
 						/>
 					)}
 					{tab === "brands" ? <BookingLinkPill /> : (
-						<button type="button" className="panel flex min-h-[60px] items-center gap-2 px-4 py-3 text-left text-[13px] leading-[17px] hover:bg-wash" onClick={() => setTab("brands")}>
+						<button type="button" className="panel flex min-h-[60px] items-center gap-2 px-4 py-3 text-left text-[13px] leading-[17px] font-medium hover:bg-wash" onClick={() => setTab("brands")}>
 							<DesignIcon name="sparkle" size={20} />
 							<span className="grow">AI agent is off. Manage brand calls yourself.</span>
-							<span className="shrink-0 text-xs">View all</span>
+							<span className="shrink-0 text-[13px] font-semibold">View all</span>
 							<DesignIcon name="chevron" size={14} />
 						</button>
 					)}
@@ -821,7 +822,7 @@ export function BookingsScreen({
 				<div
 					role="status"
 					className={toast.undo
-						? "group fixed bottom-8 left-[50vw] z-20 flex min-h-[41px] w-[370px] max-w-[calc(100%-2rem)] -translate-x-1/2 items-center gap-3 rounded-lg bg-[#248653] px-4 py-2 text-[13px] leading-[17px] text-white shadow-xl"
+						? "group fixed bottom-8 left-[50vw] lg:bottom-[max(32px,calc(100dvh-992px))] z-20 flex min-h-[41px] w-[370px] max-w-[calc(100%-2rem)] -translate-x-1/2 items-center gap-3 rounded-xl bg-[#1a9e58] px-4 py-2 text-[13px] font-medium leading-[17px] text-white shadow-xl"
 						: "fixed right-4 bottom-4 left-4 z-20 flex w-fit max-w-[calc(100%-2rem)] items-center gap-3 rounded-xl bg-ink px-4 py-3 text-sm text-white shadow-xl sm:right-8 sm:left-auto"}
 				>
 					{toast.undo && <span aria-hidden="true" className="grid size-4 shrink-0 place-items-center font-bold">✓</span>}

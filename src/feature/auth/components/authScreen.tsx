@@ -54,11 +54,11 @@ const titles = {
 };
 const buttons = {
 	email: "Continue with Email",
-	phone: "Send verification code",
-	signIn: "Sign in",
-	signUp: "Create account",
-	reset: "Send reset link",
-	inbox: "Back to sign in",
+	phone: "Send Code",
+	signIn: "Log In",
+	signUp: "Create Account",
+	reset: "Send Reset Link",
+	inbox: "Back to Log In",
 	verifyEmail: "Back to sign in",
 };
 const socialProviders = [
@@ -128,9 +128,9 @@ export function AuthScreen({
 		email: "Please sign in or sign up below.",
 		phone: "Please sign in or sign up below.",
 		signIn: "Welcome back! Enter your password to continue.",
-		signUp: "You’re creating a new Creators.app account.",
-		reset: "We’ll send a reset link to the email above.",
-		inbox: "If the account exists, a reset link is on its way.",
+		signUp: "You're creating a new Creators.app account.",
+		reset: "We'll send a reset link to the email above.",
+		inbox: `If registered, we’ll send a reset link to ${email}.`,
 		verifyEmail: "Check your inbox for a link to verify your email.",
 	};
 
@@ -149,7 +149,9 @@ export function AuthScreen({
 	function showFailure(failure: unknown) {
 		setDeliveryRestricted(failure instanceof ApiClientError &&
 			["EMAIL_DELIVERY_RESTRICTED", "SMS_DELIVERY_RESTRICTED"].includes(failure.code));
-		setError(failure instanceof Error ? failure.message : "Couldn’t complete this step.");
+		setError(failure instanceof ApiClientError && failure.code === "INVALID_EMAIL_OR_PASSWORD"
+			? "Incorrect email or password. Try again or reset it."
+			: failure instanceof Error ? failure.message : "Couldn’t complete this step.");
 	}
 
 	/** Opens the provider with the original return path and resets the UI if starting it fails. */
@@ -260,8 +262,8 @@ export function AuthScreen({
 				className={
 					"pointer-events-none -translate-y-[26px] " +
 					(isIdentity
-						? "opacity-45 blur-[2px]"
-						: "opacity-60 blur-[8px]")
+						? "opacity-20 blur-[2px]"
+						: "opacity-50 blur-[9.3px]")
 				}
 			>
 				<HomeScreen isBackdrop />
@@ -270,7 +272,7 @@ export function AuthScreen({
 				titleId="auth-title"
 				maxWidth={step === "profile" ? 440 : 560}
 				className={
-					"auth-dialog border border-line shadow-[0_6px_15px_#18171d1a] " +
+					"auth-dialog border border-line " +
 					dialogPosition[step] +
 					(filledEmail ? " auth-email-filled" : "") +
 					(invalidEmail ? " auth-email-error" : "")
@@ -357,7 +359,7 @@ export function AuthScreen({
 										<button
 											type="button"
 											disabled={busy}
-											className="shrink-0 font-semibold"
+											className="shrink-0 font-semibold text-ink"
 											onClick={() => {
 												if (isRecovery) setEmailNextStep("reset");
 												move("email");
@@ -395,7 +397,7 @@ export function AuthScreen({
 								>
 									{titles[step]}
 								</h1>
-								<p className="mt-1 leading-6 text-muted">
+								<p className="mt-1 leading-6 wrap-anywhere text-muted">
 									{description[step]}
 								</p>
 							</div>
@@ -430,7 +432,7 @@ export function AuthScreen({
 											id="identifier"
 											type="email"
 											autoComplete="email"
-											placeholder="Enter your email"
+											placeholder="you@email.com"
 											className="field"
 											value={email}
 											aria-invalid={Boolean(error)}
@@ -443,7 +445,7 @@ export function AuthScreen({
 											}}
 										/>
 									) : (
-										<div className="flex gap-2">
+										<div className="flex min-h-14 items-center gap-1 rounded-lg border border-line bg-white px-[15px] text-label has-[input[aria-invalid=true]]:border-[#db332e]">
 											<select
 												aria-label="Country calling code"
 												value={country}
@@ -453,7 +455,7 @@ export function AuthScreen({
 														event.target.value,
 													)
 												}
-												className="field w-auto"
+												className="w-auto appearance-none bg-transparent py-2 text-label hover:underline"
 											>
 												<option>+91</option>
 												<option>+1</option>
@@ -464,8 +466,8 @@ export function AuthScreen({
 												id="identifier"
 												type="tel"
 												autoComplete="tel-national"
-												placeholder="Enter your mobile number"
-												className="field min-w-0"
+												placeholder={country === "+91" ? "00000 00000" : "Mobile number"}
+												className="min-w-0 grow py-2 placeholder:text-subtle"
 												value={phone}
 												disabled={busy}
 												aria-invalid={Boolean(error)}
@@ -513,7 +515,7 @@ export function AuthScreen({
 													? "new-password"
 													: "current-password"
 											}
-											placeholder="Enter your password"
+											placeholder={step === "signUp" ? "Create a password" : "Enter your password"}
 											className="field pr-12"
 											aria-invalid={Boolean(error)}
 											aria-describedby={error ? "auth-error" : step === "signUp" ? "password-requirements" : undefined}
@@ -551,7 +553,7 @@ export function AuthScreen({
 										{step === "signUp" ? (
 											error
 												? <AuthInlineError id="auth-error" message={error} />
-												: <p id="password-requirements" className="text-xs leading-[15px] text-subtle">Use a password with 15–128 characters.</p>
+												: <p id="password-requirements" className="font-inter text-xs leading-[15px] text-subtle">Use a password with 15–128 characters.</p>
 										) : (
 											<button
 												type="button"
@@ -613,7 +615,7 @@ export function AuthScreen({
 								</p>
 							)}
 							{step === "inbox" && (
-								<p className="text-[13px] leading-4 text-muted">
+								<p className="font-inter text-[13px] leading-4 text-subtle">
 									{resent ? <span role="status">Check your inbox for a fresh link.</span> : (
 										<>
 											Didn&apos;t get it?{" "}
@@ -644,14 +646,14 @@ export function AuthScreen({
 							</LoadingStatus>
 						)}
 						{step === "email" && !loadingMethods && (
-							<div className="grid gap-3 border-t border-line px-6 pt-8 pb-10 sm:px-12 sm:pb-12">
+							<div className="grid gap-3 border-t border-[#f0eeeb] px-6 pt-8 pb-10 sm:px-12 sm:pb-12">
 								{socialProviders.map(({ id, label }) => (
 									<button
 										key={id}
 										type="button"
 										disabled={busy || !capabilities?.[id]}
 										title={!capabilities?.[id] ? `${label} sign-in is unavailable` : undefined}
-										className="button min-h-[42px] rounded-[12px] bg-[#fafaf8] text-base text-label disabled:border-line disabled:bg-[#fafaf8] disabled:text-muted"
+										className="button min-h-[42px] gap-2.5 rounded-[12px] bg-[#fafaf8] text-base font-semibold text-label disabled:border-line disabled:bg-[#fafaf8] disabled:text-label"
 										onClick={() => void socialSignIn(id)}
 									>
 										<DesignIcon

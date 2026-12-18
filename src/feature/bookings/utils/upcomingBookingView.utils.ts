@@ -2,10 +2,10 @@ import type { BookingSummary } from "@/types/api.types";
 import type { UpcomingBooking } from "../types/bookings.types";
 
 /** Formats a persisted confirmed call for the upcoming and past lists. */
-export function upcomingBookingView(booking: BookingSummary): UpcomingBooking {
+export function upcomingBookingView(booking: BookingSummary, now: number): UpcomingBooking {
 	const begin = new Date(booking.startsAt);
 	const end = new Date(booking.endsAt);
-	const clock = Intl.DateTimeFormat("en-IN", {
+	const clock = Intl.DateTimeFormat("en-US", {
 		hour: "numeric",
 		minute: "2-digit",
 	});
@@ -24,7 +24,7 @@ export function upcomingBookingView(booking: BookingSummary): UpcomingBooking {
 		id: booking.id,
 		revision: booking.revision,
 		name: booking.name,
-		day: new Intl.DateTimeFormat("en-IN", { weekday: "short" }).format(
+		day: begin.toDateString() === new Date(now).toDateString() ? "Today" : new Intl.DateTimeFormat("en-IN", { weekday: "short" }).format(
 			begin,
 		),
 		date: String(begin.getDate()),

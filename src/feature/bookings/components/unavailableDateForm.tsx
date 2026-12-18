@@ -76,7 +76,7 @@ export function UnavailableDateForm({
 			id: item.id,
 			name: item.name,
 			description:
-				localTime.format(new Date(item.startsAt)) + " · " + item.mode,
+				localTime.format(new Date(item.startsAt)) + " · " + (item.mode === "voice" ? "Voice" : "Video"),
 		}));
 	const overlaps = ranges.some(
 		(range) => start <= range.end && selectedEnd >= range.start,
@@ -112,7 +112,7 @@ export function UnavailableDateForm({
 	}
 
 	return (
-		<SurfaceDialog titleId="unavailable-date-title" onClose={onClose} className="unavailable-date-dialog">
+		<SurfaceDialog titleId="unavailable-date-title" onClose={onClose} className="unavailable-date-dialog rounded-[18px]">
 			<form
 				className="grid gap-[18px] p-5 sm:p-7"
 				onSubmit={(event) => {
@@ -128,10 +128,10 @@ export function UnavailableDateForm({
 			>
 				<div className="flex justify-between gap-3">
 					<div>
-						<h2 id="unavailable-date-title" className="text-xl">
+						<h2 id="unavailable-date-title" className="text-xl leading-[26px] font-semibold">
 							Add unavailable days
 						</h2>
-						<p className="mt-1 text-[13px] text-muted">
+						<p className="mt-1 text-[13px] leading-[17px] text-muted">
 							Pick the days you’re not available. No one can book
 							you on these days.
 						</p>
@@ -145,11 +145,11 @@ export function UnavailableDateForm({
 						×
 					</button>
 				</div>
-				<div className="panel p-4">
-					<div className="mb-3 flex items-center justify-between">
+				<div className="panel min-h-[312px] rounded-xl border-[#e6e3de] p-4">
+					<div className="mb-1.5 flex h-[18px] items-center justify-between">
 						<button
 							type="button"
-							className="button min-h-8 px-2.5 py-1"
+							className="button button-quiet -mx-2 min-h-8 px-2 py-0 text-lg text-muted"
 							aria-label="Previous month"
 							onClick={() =>
 								setMonth(
@@ -166,7 +166,7 @@ export function UnavailableDateForm({
 						<h3 className="text-sm font-semibold">{label}</h3>
 						<button
 							type="button"
-							className="button min-h-8 px-2.5 py-1"
+							className="button button-quiet -mx-2 min-h-8 px-2 py-0 text-lg text-muted"
 							aria-label="Next month"
 							onClick={() =>
 								setMonth(
@@ -181,9 +181,9 @@ export function UnavailableDateForm({
 							›
 						</button>
 					</div>
-					<div className="grid grid-cols-7 gap-1.5 text-center text-sm">
+					<div className="grid grid-cols-7 gap-y-1.5 text-center text-[13px]">
 						{weekdays.map((day) => (
-							<span key={day} className="text-xs text-subtle">
+							<span key={day} className="text-xs leading-6 text-subtle">
 								{day}
 							</span>
 						))}
@@ -214,7 +214,7 @@ export function UnavailableDateForm({
 									className={
 									"min-h-9 rounded-lg " +
 										(isSelected
-											? "bg-ink text-white"
+											? (key === start || key === selectedEnd ? "bg-ink text-white" : "rounded-none bg-[#f3f2f0] text-ink")
 											: booked
 												? "bg-wash text-subtle line-through"
 												: "hover:bg-wash")
@@ -236,7 +236,7 @@ export function UnavailableDateForm({
 					)}
 				</div>
 				{start && (
-					<p className="flex min-h-[37px] items-center gap-2 rounded-lg bg-wash px-3 py-2 text-[13px] text-muted">
+					<p className="flex min-h-[37px] items-center gap-2 rounded-[10px] bg-[#f3f2f0] px-3 py-2 text-[13px] leading-[17px] font-semibold text-label">
 						<DesignIcon name="calendar" size={14} />
 						<span>
 							{brief(start)}
@@ -250,7 +250,7 @@ export function UnavailableDateForm({
 						This range includes days that are already unavailable.
 					</p>
 				)}
-				<label className="grid gap-1.5 text-[13px] leading-4">
+				<label className="grid gap-1.5 text-[13px] leading-4 font-medium text-label">
 					Note for yourself (optional)
 					<input
 						className="field h-10 py-2 text-sm"
@@ -261,8 +261,9 @@ export function UnavailableDateForm({
 					/>
 				</label>
 				{conflicts.length > 0 && (
-					<section className="rounded-xl bg-[#fff6e8] p-3.5 text-xs leading-[17px]">
-						<h3 className="mb-2 font-semibold">
+					<section className="rounded-xl bg-[#fff4e5] px-4 py-3.5 text-[13px] leading-[17px]">
+						<h3 className="mb-2.5 flex items-center gap-2 font-semibold text-[#b06810]">
+							<DesignIcon name="warning" size={14} />
 							{conflicts.length} booked{" "}
 							{conflicts.length === 1
 								? "call falls"
@@ -271,21 +272,21 @@ export function UnavailableDateForm({
 						</h3>
 						{conflicts.map(({ id, name, description }) => (
 							<p className="mb-2.5" key={id}>
-								{name} · {description}
+								<span className="mr-2 font-semibold">{name}</span><span className="text-xs text-muted">{description}</span>
 							</p>
 						))}
-						<p className="mt-2 text-muted">
+						<p className="mt-2 leading-[19px] text-[#b06810]">
 							These calls stay booked. If you can’t make one,
-							cancel it from Upcoming.
+							cancel it from Upcoming so the guest can book a new time.
 						</p>
 					</section>
 				)}
-				<div className="flex justify-end gap-2">
-					<button type="button" className="button" onClick={onClose}>
+				<div className="flex justify-end gap-2.5 font-semibold">
+					<button type="button" className="button min-h-[42px]" onClick={onClose}>
 						Cancel
 					</button>
 					<button
-						className="button button-dark"
+						className="button button-dark min-h-10 self-center"
 						disabled={!start || overlaps}
 					>
 						Add unavailable days

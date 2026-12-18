@@ -28,6 +28,13 @@ export function CreatorProfileForm({ initialProfile, onComplete }: Props) {
 	const [error, setError] = useState("");
 	const [fileError, setFileError] = useState("");
 	const upload = useRef<HTMLInputElement>(null);
+	const surname = lastName.toLowerCase().replace(/[^a-z0-9]/g, "");
+	const stem = username.slice(0, 25).replace(/[._]+$/, "");
+	const suggestions = [
+		stem + "." + (surname.slice(0, 29 - stem.length) || "co"),
+		stem + "_" + (surname[0] || "me"),
+		"its" + stem,
+	];
 
 	useEffect(
 		() => () => {
@@ -126,7 +133,7 @@ export function CreatorProfileForm({ initialProfile, onComplete }: Props) {
 				event.preventDefault();
 				if (!photo && !save.isPending) void choosePhoto(event.dataTransfer.files[0]);
 			}}
-			className="grid gap-6 px-6 py-10 sm:px-10 sm:py-12"
+			className="grid gap-6 px-6 py-10 font-inter sm:px-10 sm:py-12"
 		>
 			<div className="text-center font-inter">
 				<h1
@@ -160,15 +167,15 @@ export function CreatorProfileForm({ initialProfile, onComplete }: Props) {
 							/>
 						) : (
 							<>
-								<DesignIcon name="profile" size={24} />
-								<span aria-hidden="true" className="absolute right-0 bottom-0 grid size-[22px] place-items-center rounded-full bg-label text-sm text-white">
+								<DesignIcon name="profile" size={32} />
+								<span aria-hidden="true" className="absolute right-0 bottom-0 grid size-[22px] place-items-center rounded-full bg-label text-sm font-bold text-white">
 									+
 								</span>
 							</>
 						)}
 					</span>
 					{avatar && !photo && error !== usernameTakenMessage && (
-						<span className="text-xs leading-4 text-label">Replace Photo</span>
+						<span className="text-[13px] leading-4 font-medium text-muted">Replace Photo</span>
 					)}
 				</button>
 				<input
@@ -183,29 +190,29 @@ export function CreatorProfileForm({ initialProfile, onComplete }: Props) {
 				/>
 			</div>
 			{fileError && (
-				<p role="alert" className="flex items-center justify-center gap-1.5 text-xs leading-4 text-red-600">
+				<p role="alert" className="flex items-center justify-center gap-1.5 text-xs leading-4 text-[#9c2226]">
 					<DesignIcon name="warning" size={16} />
 					{fileError}
 				</p>
 			)}
 			<div className="grid grid-cols-2 gap-3">
-				<label className="grid gap-1.5 text-[13px] leading-4 text-muted">
+				<label className="grid gap-1.5 text-[13px] leading-4 font-medium text-muted">
 					First Name
 					<input
 						required
 						autoComplete="given-name"
-						className="field text-base"
+						className="field font-sans text-base font-normal"
 						placeholder="First name"
 						value={firstName}
 						onChange={(event) => setFirstName(event.target.value)}
 					/>
 				</label>
-				<label className="grid gap-1.5 text-[13px] leading-4 text-muted">
+				<label className="grid gap-1.5 text-[13px] leading-4 font-medium text-muted">
 					Last Name
 					<input
 						required
 						autoComplete="family-name"
-						className="field text-base"
+						className="field font-sans text-base font-normal"
 						placeholder="Last name"
 						value={lastName}
 						onChange={(event) => setLastName(event.target.value)}
@@ -213,14 +220,14 @@ export function CreatorProfileForm({ initialProfile, onComplete }: Props) {
 				</label>
 			</div>
 			<div className="grid gap-1.5">
-				<label htmlFor="creator-username" className="text-[13px] leading-4 text-muted">Username</label>
+				<label htmlFor="creator-username" className="text-[13px] leading-4 font-medium text-muted">Username</label>
 				<input
 					id="creator-username"
 					required
 					autoComplete="username"
 					spellCheck={false}
-					className="field text-base"
-					placeholder="Username"
+					className="field font-sans text-base font-normal"
+					placeholder="Choose a username"
 					aria-invalid={Boolean(error)}
 					aria-describedby={error ? "username-error" : undefined}
 					value={username}
@@ -230,7 +237,7 @@ export function CreatorProfileForm({ initialProfile, onComplete }: Props) {
 					}}
 				/>
 				{error && (
-					<p id="username-error" role="alert" className="flex items-center gap-1.5 text-xs leading-[15px] text-red-600">
+					<p id="username-error" role="alert" className="flex items-center gap-1.5 text-xs leading-[15px] text-[#db332e]">
 						<DesignIcon name="warning" size={14} />
 						{error}
 					</p>
@@ -238,13 +245,9 @@ export function CreatorProfileForm({ initialProfile, onComplete }: Props) {
 				{error === usernameTakenMessage && (
 					<div className="flex flex-wrap items-center gap-2 text-xs leading-[15px] text-muted">
 						Try:{" "}
-						{[
-							username.slice(0, 25) + ".co",
-							username.slice(0, 25) + "_me",
-							"its" + username.slice(0, 25),
-						].map((name) => (
+						{suggestions.map((name) => (
 							<button
-								className="rounded-full bg-wash px-2.5 py-1"
+								className="rounded-full bg-wash px-2.5 py-1 text-ink"
 								type="button"
 								key={name}
 								onClick={() => {
@@ -263,7 +266,7 @@ export function CreatorProfileForm({ initialProfile, onComplete }: Props) {
 			</p>
 			<button
 				data-photo-error={fileError && !avatar ? true : undefined}
-				className={"button button-dark min-h-12 w-full justify-start rounded-[8px] px-6 text-base font-semibold " +
+				className={"button button-dark min-h-12 w-full rounded-[8px] px-6 font-sans text-base font-semibold " +
 					(avatar && !error ? "border-[#592eff] bg-[#592eff] hover:bg-[#4d28db]" : "")}
 				disabled={
 					save.isPending ||
@@ -280,25 +283,25 @@ export function CreatorProfileForm({ initialProfile, onComplete }: Props) {
 					titleId="crop-title"
 					onClose={() => setPhoto("")}
 					maxWidth={440}
-					className="auth-crop-dialog rounded-2xl bg-white"
+					className="auth-crop-dialog bg-white"
 				>
 					<div className="grid gap-5 p-6 sm:p-8">
 						<h2
 							id="crop-title"
-							className="text-center text-xl leading-[27px] font-semibold"
+							className="text-center text-[22px] leading-[27px] font-bold text-label"
 						>
 							{cropFailed ? "Upload failed" : "Crop your photo"}
 						</h2>
 						{cropFailed ? (
-							<p role="alert" className="text-center text-xs leading-4 text-muted">
-								Try cropping again or choose a different image.
+							<p role="alert" className="text-center text-[13px] leading-4 text-muted">
+								Try again or choose a different image.
 							</p>
 						) : (
-							<p className="mx-auto max-w-64 text-center text-xs leading-4 text-muted">
+							<p className="mx-auto min-h-8 text-center text-[13px] leading-4 text-muted">
 								For best results, use a PNG or JPG image at least 300 × 300px.
 							</p>
 						)}
-						<div className="relative mx-auto aspect-square w-full overflow-hidden rounded-lg bg-wash">
+						<div className="relative mx-auto aspect-square w-full overflow-hidden rounded-[12px] bg-[#f1f0ec]">
 							<Image
 								unoptimized
 								src={photo}
@@ -309,19 +312,19 @@ export function CreatorProfileForm({ initialProfile, onComplete }: Props) {
 								style={{ transform: "scale(" + zoom + ")" }}
 							/>
 							{cropFailed ? (
-								<div className="absolute inset-0 grid content-center justify-items-center gap-3 text-xs text-muted">
+								<div className="absolute inset-0 grid content-center justify-items-center gap-3.5 text-sm font-medium text-label">
 									<span className="grid size-14 place-items-center rounded-full bg-white"><DesignIcon name="warning" size={28} /></span>
 									Upload failed
 								</div>
 							) : (
 								<div
 									aria-hidden="true"
-									className="pointer-events-none absolute top-1/2 left-1/2 aspect-square -translate-1/2 rounded-full border border-white shadow-[0_0_0_100vmax_#18171d66]"
+									className="pointer-events-none absolute top-1/2 left-1/2 aspect-square -translate-1/2 rounded-full border-2 border-white shadow-[0_0_0_100vmax_#0000004d]"
 									style={{ width: 100 * visibleCropRatio + "%" }}
 								/>
 							)}
 						</div>
-						{!cropFailed && <label className="grid h-5 grid-cols-[16px_minmax(0,1fr)_20px] items-center gap-3">
+						{!cropFailed && <label className="grid h-5 grid-cols-[16px_minmax(0,1fr)_20px] items-center gap-3.5">
 							<span className="sr-only">Zoom</span>
 							<DesignIcon name="photo" size={16} />
 							<input
@@ -330,7 +333,7 @@ export function CreatorProfileForm({ initialProfile, onComplete }: Props) {
 								max="3"
 								step=".05"
 								value={zoom}
-								className="w-full accent-ink"
+								className="crop-zoom w-full accent-ink"
 								onChange={(event) =>
 									setZoom(Number(event.target.value))
 								}
@@ -340,17 +343,17 @@ export function CreatorProfileForm({ initialProfile, onComplete }: Props) {
 						<div className="grid grid-cols-[158fr_206fr] gap-3">
 							<button
 								type="button"
-								className="button min-h-12"
+								className="button button-quiet min-h-12 font-medium text-muted"
 								onClick={() => setPhoto("")}
 							>
 								Cancel
 							</button>
 							<button
 								type="button"
-								className="button button-dark min-h-12"
+								className="button button-dark min-h-12 rounded-lg font-sans text-base font-semibold"
 								onClick={() => void applyPhoto()}
 							>
-								{cropFailed ? "Try again" : "Save photo"}
+								{cropFailed ? "Try Again" : "Save Photo"}
 							</button>
 						</div>
 					</div>

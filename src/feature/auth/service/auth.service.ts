@@ -121,7 +121,8 @@ export async function verifyPhoneCode(input: {
 			if (failure.status === 0 || failure.status >= 500) {
 				throw new Error("Couldn’t verify the SMS code. Try again or use email.");
 			}
-			if (["INVALID_OTP", "OTP_EXPIRED", "OTP_NOT_FOUND"].includes(failure.code)) {
+			if (failure.code === "INVALID_OTP") throw new Error("That code didn't match. Try again.");
+			if (["OTP_EXPIRED", "OTP_NOT_FOUND"].includes(failure.code)) {
 				throw new Error("The code is incorrect or expired. Check the code or request a new one.");
 			}
 		}

@@ -55,22 +55,23 @@ export function BookingLinkPill({ compact = false }: { compact?: boolean }) {
 		<div
 			className={
 				compact
-					? "panel mt-4 flex max-w-full flex-wrap items-center gap-3 rounded-xl px-4 py-2 shadow-lg xl:fixed xl:right-8 xl:bottom-6 xl:z-10"
+					? "panel mt-4 flex max-w-full flex-wrap items-center gap-2.5 rounded-2xl py-2 pr-2 pl-4 shadow-[0_6px_20px_#18171d1f] sm:rounded-full xl:fixed xl:right-8 xl:bottom-6 xl:z-10"
 					: "panel grid gap-3 p-5"
 			}
 		>
+			{compact && <DesignIcon name="globe" />}
 			<div className="min-w-0">
 				<p
 					className={
 						compact
-							? "text-[11px] text-subtle"
+							? "text-[11px] leading-[14px] font-medium text-muted"
 							: "text-sm font-medium"
 					}
 				>
 					Your booking page
 				</p>
-				<div className="mt-0.5 flex items-center gap-1.5 text-xs [overflow-wrap:anywhere]">
-					<DesignIcon name={compact ? "globe" : "link"} />
+				<div className="flex max-w-44 items-center gap-1.5 text-[13px] leading-[17px] font-semibold [overflow-wrap:anywhere]">
+					{!compact && <DesignIcon name="link" />}
 					{info?.bookingLinkPublished
 						? path
 						: "Private until you publish"}
@@ -82,14 +83,14 @@ export function BookingLinkPill({ compact = false }: { compact?: boolean }) {
 						<>
 							<button
 								type="button"
-								className="button min-h-8 rounded-full px-3 py-1 text-xs"
+								className="button min-h-[35px] rounded-full px-3.5 py-1 text-[13px] font-semibold"
 								onClick={() => void copy()}
 							>
 								Copy
 							</button>
 							<Link
 								href={path}
-								className="button button-dark min-h-8 rounded-full px-3 py-1 text-xs"
+								className="button button-dark min-h-[35px] rounded-full px-3.5 py-1 text-[13px] font-semibold"
 							>
 								<DesignIcon
 									name="external"
@@ -100,6 +101,8 @@ export function BookingLinkPill({ compact = false }: { compact?: boolean }) {
 							</Link>
 							<button
 								type="button"
+								aria-label="Unpublish"
+								title="Unpublish booking page"
 								className="button button-quiet min-h-8 px-2 py-1 text-xs"
 								disabled={publication.isPending}
 								onClick={() => void changeVisibility(false)}
@@ -110,7 +113,7 @@ export function BookingLinkPill({ compact = false }: { compact?: boolean }) {
 					) : (
 						<button
 							type="button"
-							className="button button-dark min-h-8 rounded-full px-3 py-1 text-xs"
+							className="button button-dark min-h-[35px] rounded-full px-3.5 py-1 text-[13px] font-semibold"
 							disabled={publication.isPending}
 							onClick={() => void changeVisibility(true)}
 						>

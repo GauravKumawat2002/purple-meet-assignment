@@ -8,7 +8,7 @@ import { CreatorProfileFormSkeleton } from "./creatorProfileForm.skeleton";
 /** Mirrors the social sign-in button stack while authentication methods resolve. */
 export function AuthMethodsSkeleton() {
 	return (
-		<div className="grid gap-3 border-t border-line px-6 pt-8 pb-10 sm:px-12 sm:pb-12">
+		<div className="grid gap-3 border-t border-[#f0eeeb] px-6 pt-8 pb-10 sm:px-12 sm:pb-12">
 			{[0, 1].map((method) => (
 				<div key={method} className="flex h-[42px] items-center justify-center gap-2 rounded-[12px] border border-line bg-[#fafaf8]">
 					<DesignIconSkeleton size={20} />
@@ -26,12 +26,12 @@ export function AuthScreenSkeleton({ variant = "signIn" }: { variant?: "signIn" 
 	return (
 		<LoadingStatus label={label}>
 			<div className="fixed inset-0 overflow-hidden bg-paper">
-				<div className={`-translate-y-[26px] ${isProfile ? "opacity-60 blur-[8px]" : "opacity-45 blur-[2px]"}`}>
+				<div className={`-translate-y-[26px] ${isProfile ? "opacity-50 blur-[9.3px]" : "opacity-20 blur-[2px]"}`}>
 					<HomeScreenSkeleton isBackdrop />
 				</div>
 				<SurfaceDialogSkeleton
 					maxWidth={isProfile ? 440 : 560}
-					className={`auth-dialog border border-line shadow-[0_6px_15px_#18171d1a] ${isProfile ? "auth-profile-dialog" : ""}`}
+					className={`auth-dialog border border-line ${isProfile ? "auth-profile-dialog" : ""}`}
 				>
 					{isProfile ? <CreatorProfileFormSkeleton /> : (
 						<>

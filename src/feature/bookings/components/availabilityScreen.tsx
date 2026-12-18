@@ -164,28 +164,28 @@ export function AvailabilityScreen() {
 			onOpenLobby={(lobbyId) => requestNavigation({ lobbyId })}
 		>
 			<button
-				className="mb-[18px] flex items-center gap-1.5 text-[13px] leading-5 text-muted hover:text-ink"
+				className="-mt-1 mb-6 flex items-center gap-1.5 text-[13px] leading-[17px] font-medium text-muted hover:text-ink"
 				onClick={() => requestNavigation("back")}
 			>
-				<DesignIcon name="back" size={17} />
+				<DesignIcon name="back" size={14} />
 				Bookings
 			</button>
 			<header className="flex flex-wrap items-center justify-between gap-4">
 				<div>
-					<h1 className="text-2xl leading-tight">
-						{tab === "pricing" ? "Pricing" : "Availability"}
+					<h1 className="text-2xl leading-[31px] font-semibold">
+						{tab === "pricing" ? "Pricing" : unsaved || dateForm ? "Availability & pricing" : "Availability"}
 					</h1>
-					<p className="mt-2 text-sm text-muted">
+					<p className="mt-1.5 text-sm leading-[18px] text-muted">
 						Set when people can book you, and what your calls cost.
 					</p>
 				</div>
 				<div className="flex flex-wrap items-center gap-3 xl:order-last">
-					<label className="button min-h-[40px] gap-1.5 px-2.5">
-						<DesignIcon name="globe" size={16} />
+					<label className="button min-h-[39px] max-w-full gap-2 px-3.5 text-label sm:w-[180px]">
+						<DesignIcon name="globe" size={14} />
 						<select
 							aria-label="Timezone"
 							disabled={saving}
-							className="bg-transparent text-[13px]"
+							className="min-w-0 grow bg-transparent text-[13px] font-medium"
 							value={draft.timezone}
 							onChange={(event) => {
 								const value =
@@ -205,7 +205,7 @@ export function AvailabilityScreen() {
 						</select>
 					</label>
 					<button
-						className={`button button-dark min-h-10 ${saving ? "min-w-[92px]" : "min-w-[146px]"}`}
+						className={`button button-dark min-h-10 font-semibold ${saving ? "min-w-[92px] disabled:bg-label disabled:text-white" : "min-w-[146px] disabled:bg-[#eceae7] disabled:text-[#a09fa8]"}`}
 						disabled={!dirty || saving}
 						onClick={() => void save()}
 					>
@@ -219,7 +219,7 @@ export function AvailabilityScreen() {
 				<div
 					aria-label="Booking settings"
 					role="group"
-					className="inline-flex h-10 max-w-full gap-1 rounded-[10px] border border-line bg-paper p-1 text-[13px]"
+					className={`inline-flex max-w-full gap-1 rounded-[10px] border border-line bg-paper p-1 text-[13px] font-semibold ${unsaved || dateForm ? "order-last mt-2 basis-full xl:order-last xl:mr-[calc(100%-253px)] xl:h-[46px] xl:text-sm" : "h-10"}`}
 				>
 					{(["availability", "pricing"] as const).map((item) => (
 						<button
@@ -258,7 +258,7 @@ export function AvailabilityScreen() {
 				</div>
 			)}
 			{tab === "availability" ? (
-				<div className="mt-5 grid items-start gap-6 pb-10 xl:grid-cols-[minmax(0,2fr)_minmax(275px,1fr)]">
+				<div className="mt-6 grid items-start gap-6 pb-10 xl:grid-cols-[minmax(0,716fr)_minmax(300px,360fr)]">
 					<fieldset disabled={saving} className="min-w-0">
 						<WeeklyHours
 							hours={draft.hours}
@@ -270,8 +270,8 @@ export function AvailabilityScreen() {
 					</fieldset>
 					<fieldset disabled={saving} className="grid min-w-0 gap-4">
 						<section className="panel p-5">
-							<h2 className="text-base">Unavailable days</h2>
-							<p className="mt-2 text-xs leading-snug text-muted">
+							<h2 className="text-[15px] leading-5 font-semibold">Unavailable days</h2>
+							<p className="mt-3 text-xs leading-4 text-muted">
 								No one can book you on these days. If your AI
 								agent is on, it still takes brand calls.
 							</p>
@@ -298,19 +298,19 @@ export function AvailabilityScreen() {
 									return (
 										<li
 											key={id}
-											className="flex items-center gap-3 rounded-[10px] bg-wash p-2.5"
+											className="flex items-center gap-3 rounded-[10px] bg-[#f3f2f0] px-3 py-2.5"
 										>
-											<div className="grid shrink-0 justify-items-center">
-												<span className="text-[10px] uppercase text-subtle">
+											<div className="grid min-w-11 shrink-0 justify-items-center">
+												<span className="text-[10px] leading-[13px] font-semibold uppercase text-subtle">
 													{month}
 												</span>
-												<span className="text-sm">
+												<span className="text-[15px] leading-5 font-semibold">
 													{dates}
 												</span>
 											</div>
-											<p className="min-w-0 grow text-sm break-words">
+											<p className="min-w-0 grow text-[13px] leading-[17px] font-semibold break-words">
 												{note || "Unavailable"}
-												<span className="block text-xs text-muted">
+												<span className="mt-0.5 block text-xs font-normal text-muted">
 													Unavailable all day
 												</span>
 											</p>
@@ -339,26 +339,26 @@ export function AvailabilityScreen() {
 								})}
 							</ul>
 							<button
-								className="button min-h-[35px] w-full py-1.5 text-[13px]"
+								className="button min-h-[35px] w-full py-1.5 text-[13px] font-semibold"
 								onClick={() => setDateForm(true)}
 							>
 								Add unavailable days
 							</button>
 						</section>
 						<section className="panel p-5">
-							<h2 className="text-base">Booking rules</h2>
-							<p className="mt-2 text-xs text-muted">
+							<h2 className="text-[15px] leading-5 font-semibold">Booking rules</h2>
+							<p className="mt-3.5 text-xs text-muted">
 								Recommended settings — most creators keep these.
 							</p>
-							<div className="mt-3 grid gap-3">
+							<div className="mt-3.5 grid gap-3.5">
 								{ruleOptions.map(({ key, label, options }) => (
 									<label
 										key={key}
-										className="flex items-center justify-between gap-2 text-[13px]"
+										className="flex min-h-[31px] items-center justify-between gap-2 text-[13px] font-medium text-label"
 									>
 										<span>{label}</span>
 										<select
-											className="min-w-0 rounded-md bg-wash px-2 py-1.5 text-[13px]"
+											className="h-[31px] min-w-0 rounded-lg bg-[#f3f2f0] px-2 text-[13px] font-medium text-ink"
 											value={draft.rules[key]}
 											onChange={(event) =>
 												setDraft({
@@ -381,7 +381,7 @@ export function AvailabilityScreen() {
 								))}
 							</div>
 							<button
-								className="mt-4 text-xs text-label hover:underline"
+								className="mt-3.5 block text-xs font-semibold text-label hover:underline"
 								onClick={() =>
 									setDraft({ ...draft, rules: defaultRules })
 								}
@@ -390,17 +390,16 @@ export function AvailabilityScreen() {
 							</button>
 						</section>
 						<section className="panel p-5">
-							<h2 className="text-base">Barter collaborations</h2>
-							<p className="mt-2 text-xs text-muted">
+							<h2 className="text-[15px] leading-5 font-semibold">Barter collaborations</h2>
+							<p className="mt-2.5 text-xs text-muted">
 								Whether brands can offer you a product-exchange
 								deal instead of a paid one — based on your
 								Instagram follower count.
 							</p>
-							<p className="mt-3 text-[13px]">
-								● &nbsp;Available to you — under 10,000
-								Instagram followers
+							<p className="mt-2.5 text-[13px] leading-[17px] font-semibold">
+								● &nbsp;Available under 10,000 Instagram followers
 							</p>
-							<p className="mt-2 text-xs text-muted">
+							<p className="mt-2.5 text-xs text-muted">
 								AI never takes a barter call, even if your AI
 								agent is on. You’ll handle those yourself.
 							</p>
@@ -473,7 +472,7 @@ export function AvailabilityScreen() {
 					}}
 				>
 					<div className="grid gap-3.5 p-6">
-						<h2 id="unsaved-title" className="text-lg leading-[23px]">
+						<h2 id="unsaved-title" className="text-lg leading-[23px] font-semibold">
 							Save changes to {tab}?
 						</h2>
 						<p className="min-h-[42px] text-sm leading-[21px] text-muted">
@@ -486,7 +485,7 @@ export function AvailabilityScreen() {
 										: "Availability") +
 									", or they’ll be lost."}
 						</p>
-						<div className="grid grid-cols-2 items-start gap-2.5">
+						<div className="grid grid-cols-2 items-start gap-2.5 font-semibold">
 							<button
 								className="button min-h-[42px]"
 								disabled={saving}
@@ -512,7 +511,7 @@ export function AvailabilityScreen() {
 						</div>
 						<button
 							type="button"
-							className="text-center text-xs leading-[17px] text-muted hover:text-ink"
+							className="text-center text-[13px] leading-[17px] font-semibold text-label hover:text-ink"
 							disabled={saving}
 							onClick={() => setUnsaved(null)}
 						>
@@ -524,7 +523,7 @@ export function AvailabilityScreen() {
 			{toast && (
 				<div
 					role="status"
-					className={`group fixed bottom-20 left-[50vw] z-20 flex min-h-[41px] w-max max-w-[calc(100%-2rem)] -translate-x-1/2 items-center gap-3 rounded-lg bg-[#248653] px-4 py-2 text-[13px] leading-[17px] text-white shadow-lg sm:bottom-8 ${toast === "Pricing saved" ? "" : "sm:w-[382px]"}`}
+					className={`group fixed bottom-20 left-[50vw] z-20 flex min-h-[41px] w-max max-w-[calc(100%-2rem)] -translate-x-1/2 items-center gap-3 rounded-xl bg-[#2e9260] px-4 py-2 text-[13px] leading-[17px] font-medium text-white shadow-lg sm:bottom-8 ${toast === "Pricing saved" ? "" : "sm:w-[382px]"}`}
 				>
 					<span aria-hidden="true" className="grid size-4 shrink-0 place-items-center font-bold">✓</span>
 					<span className="min-w-0 sm:whitespace-nowrap">{toast}</span>

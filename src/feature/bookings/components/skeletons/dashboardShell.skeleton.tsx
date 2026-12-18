@@ -39,7 +39,7 @@ export function DashboardShellSkeleton({ children }: { children: ReactNode }) {
 				</div>
 				<SkeletonBlock className="h-9 w-16 rounded-[10px]" />
 			</div>
-			<div aria-hidden="true" className="hidden min-h-0 min-w-0 flex-col gap-6 border-r border-line bg-[#f5f6f9] px-[21px] py-[25px] lg:sticky lg:top-0 lg:flex lg:h-dvh lg:overflow-hidden">
+			<div aria-hidden="true" className="hidden min-h-0 min-w-0 flex-col gap-5 border-r border-[#f0eeeb] bg-[#f5f6f9] pr-5 pl-[21px] py-[25px] lg:sticky lg:top-0 lg:flex lg:h-[min(100dvh,1024px)] lg:overflow-hidden">
 				<div className="flex items-center gap-2">
 					<DesignIconSkeleton size={24} />
 					<SkeletonBlock className="h-4 w-24" />

@@ -66,7 +66,7 @@ export function TimePicker({ day, slots, index, edge, onChange }: Props) {
         aria-haspopup="listbox"
         aria-expanded={active !== null}
         aria-controls={active ? id : undefined}
-        className="flex h-8 w-full items-center justify-between gap-0.5 rounded-[7px] border border-line bg-white px-1 text-xs whitespace-nowrap aria-expanded:border-ink aria-expanded:ring-1 sm:px-2 sm:text-[13px]"
+        className="flex h-[34px] w-full items-center justify-between gap-0.5 rounded-[7px] border border-line bg-white px-1 text-xs whitespace-nowrap aria-expanded:border-ink aria-expanded:ring-1 sm:px-2.5 sm:text-[13px] sm:font-medium"
         onClick={() => active ? close() : open()}
         onKeyDown={(event) => {
           if (event.key === "ArrowDown" || event.key === "ArrowUp") {
@@ -80,7 +80,7 @@ export function TimePicker({ day, slots, index, edge, onChange }: Props) {
       </button>
       {active && (
         <div className={"absolute z-30 w-[190px] rounded-[10px] border border-line bg-white p-1.5 text-[13px] shadow-lg " +
-          (above ? "bottom-full mb-2 " : "top-full mt-2 ") + (edge === "end" ? "-left-14 sm:left-0" : "left-0")}>
+          (above ? "bottom-full mb-2 " : "top-full mt-2 sm:mt-11 ") + (edge === "end" ? "-left-14 sm:left-0" : "left-0")}>
           <div
             id={id}
             ref={(el) => { el?.focus({ preventScroll: true }); }}
@@ -112,7 +112,7 @@ export function TimePicker({ day, slots, index, edge, onChange }: Props) {
               </button>
             ))}
           </div>
-          <p className="mt-1 border-t border-line pt-1 text-[11px] leading-[14px] text-subtle">Times already in your hours are greyed out.</p>
+          <p className="mt-1 pt-0.5 pb-1 text-[11px] leading-[14px] text-subtle">Times already in your hours are greyed out.</p>
         </div>
       )}
     </div>
