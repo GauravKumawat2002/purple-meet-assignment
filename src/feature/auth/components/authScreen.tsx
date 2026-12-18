@@ -598,6 +598,7 @@ export function AuthScreen({
 									unavailable ||
 									(step === "email" && !email.trim()) ||
 									(step === "phone" && !phone.trim()) ||
+									(step === "signUp" && Boolean(error) && !passwordSchema.safeParse(password).success) ||
 									(isPassword && !password)
 								}
 							>

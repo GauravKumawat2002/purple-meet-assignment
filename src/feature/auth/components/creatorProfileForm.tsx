@@ -148,7 +148,7 @@ export function CreatorProfileForm({ initialProfile, onComplete }: Props) {
 					onClick={() => upload.current?.click()}
 					className="grid justify-items-center gap-1.5"
 				>
-					<span className={`relative grid place-items-center rounded-full bg-[#d7d7d7] ${photo ? "size-[68px]" : "size-[90px]"}`}>
+					<span className={`relative grid place-items-center rounded-full bg-[#d9d9d9] ${photo ? "size-[68px]" : "size-[90px]"} ${fileError ? "ring-1 ring-[#e5484d]" : ""}`}>
 						{avatar ? (
 							<Image
 								unoptimized
@@ -262,9 +262,12 @@ export function CreatorProfileForm({ initialProfile, onComplete }: Props) {
 				creators.app/{username || "username"}
 			</p>
 			<button
-				className="button button-dark min-h-12 w-full justify-start rounded-[8px] px-6 text-base font-semibold"
+				data-photo-error={fileError && !avatar ? true : undefined}
+				className={"button button-dark min-h-12 w-full justify-start rounded-[8px] px-6 text-base font-semibold " +
+					(avatar && !error ? "border-[#592eff] bg-[#592eff] hover:bg-[#4d28db]" : "")}
 				disabled={
 					save.isPending ||
+					Boolean(fileError && !avatar) ||
 					!firstName.trim() ||
 					!lastName.trim() ||
 					!username

@@ -21,6 +21,7 @@ import {
 } from "../utils/bookingRequestView.utils";
 import { upcomingBookingView } from "../utils/upcomingBookingView.utils";
 import { BookingLinkPill } from "./bookingLinkPill";
+import { BookingDecisionSummary } from "./bookingDecisionSummary";
 import { BookingRequestCard } from "./bookingRequestCard";
 import { BookingStats } from "./bookingStats";
 import { DashboardShell } from "./dashboardShell";
@@ -497,7 +498,7 @@ export function BookingsScreen({
 					{upcoming.length > (nextStage === "live" ? 1 : 0) && (
 						<button
 							type="button"
-							className="button button-danger mt-6 justify-self-center"
+							className="button button-danger mx-auto mt-6 flex w-fit min-h-12"
 							onClick={() => {
 								setError("");
 								setDialog({ kind: "cancelAll" });
@@ -509,6 +510,7 @@ export function BookingsScreen({
 					</section>
 				</div>
 				<aside className="grid gap-4">
+					{toast?.undo && <BookingDecisionSummary bookings={all} pending={pendingRecords} now={now} />}
 					{next && (
 						<NextCallCard
 							call={next}

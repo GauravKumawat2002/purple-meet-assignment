@@ -32,10 +32,10 @@ button:disabled {
 	cursor: default;
 }
 dialog::backdrop {
-	background: rgb(24 23 29 / 36%);
+	background: rgb(24 23 29 / 45%);
 }
 .request-details-dialog::backdrop {
-	background: rgb(24 23 29 / 23%);
+	background: rgb(24 23 29 / 22%);
 }
 @media (min-width: 640px) {
 	dialog.request-details-dialog {
@@ -60,7 +60,7 @@ dialog::backdrop {
 	border-radius: 16px;
 }
 .auth-crop-dialog:modal::backdrop {
-	background: rgb(24 23 29 / 36%);
+	background: rgb(255 255 255 / 17%);
 }
 @media (min-width: 640px) and (min-height: 900px) {
 	.auth-profile-dialog {
@@ -125,6 +125,10 @@ dialog :is(h1, h2)[tabindex="-1"]:focus {
 .auth-dialog .button-dark:disabled {
 	background: #e6e6e8;
 	color: #85818c;
+}
+.auth-profile-dialog .button-dark[data-photo-error]:disabled {
+	background: #8a8a94;
+	color: white;
 }
 .preview-scroll {
 	scrollbar-width: thin;
