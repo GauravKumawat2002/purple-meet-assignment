@@ -116,6 +116,7 @@ export function AuthScreen({
 	);
 	const [busy, setBusy] = useState(false);
 	const [resent, setResent] = useState(false);
+	const [deliveryRestricted, setDeliveryRestricted] = useState(false);
 
 	const fullPhone = normalizePhone(phone, country);
 	const isIdentity = step === "email" || step === "phone";
@@ -139,8 +140,30 @@ export function AuthScreen({
 		setPassword("");
 		setShowPassword(false);
 		setError("");
+		setDeliveryRestricted(false);
 		setResent(false);
 		setStep(next);
+	}
+
+	/** Keeps a blocked email or SMS request actionable while preserving the booking destination. */
+	function showFailure(failure: unknown) {
+		setDeliveryRestricted(failure instanceof ApiClientError &&
+			["EMAIL_DELIVERY_RESTRICTED", "SMS_DELIVERY_RESTRICTED"].includes(failure.code));
+		setError(failure instanceof Error ? failure.message : "Couldn’t complete this step.");
+	}
+
+	/** Opens the provider with the original return path and resets the UI if starting it fails. */
+	async function socialSignIn(provider: "google" | "apple") {
+		if (busy) return;
+		setError("");
+		setBusy(true);
+		try {
+			await startSocialSignIn(provider, returnTo);
+		} catch (failure) {
+			showFailure(failure);
+		} finally {
+			setBusy(false);
+		}
 	}
 
 	/** Resends the email for the current step while keeping the form and destination in place. */
@@ -154,7 +177,7 @@ export function AuthScreen({
 			else await resendVerificationEmail(email, returnTo);
 			setResent(true);
 		} catch (failure) {
-			setError(failure instanceof Error ? failure.message : "Couldn’t request another link.");
+			showFailure(failure);
 		} finally {
 			setBusy(false);
 		}
@@ -225,11 +248,7 @@ export function AuthScreen({
 				move("verifyEmail");
 				return;
 			}
-			setError(
-				failure instanceof Error
-					? failure.message
-					: "Couldn’t complete this step.",
-			);
+			showFailure(failure);
 		} finally {
 			setBusy(false);
 		}
@@ -268,7 +287,13 @@ export function AuthScreen({
 							</LoadingStatus>
 						</>
 					) : session.data?.user ? (
-						<CreatorProfileForm
+						profile.isError ? (
+							<div className="grid gap-4 p-10">
+								<h1 id="auth-title">Couldn’t load your profile</h1>
+								<button type="button" className="button button-dark" onClick={() => void profile.refetch()}>Try again</button>
+							</div>
+						) : <CreatorProfileForm
+							key={session.data.user.id}
 							initialProfile={profile.data}
 							onComplete={() => router.push("/website")}
 						/>
@@ -301,7 +326,7 @@ export function AuthScreen({
 							noValidate
 							onSubmit={(event) => void submit(event)}
 							className={
-								"grid gap-6 px-6 py-8 sm:px-12 " +
+								"grid grid-cols-1 gap-6 px-6 py-8 sm:px-12 " +
 								(isIdentity
 									? "sm:pt-12 " +
 										(step === "email"
@@ -315,7 +340,8 @@ export function AuthScreen({
 									<button
 										type="button"
 										aria-label="Back"
-										className="justify-self-start"
+										disabled={busy}
+										className="size-4 justify-self-start"
 										onClick={() =>
 											move(
 												step === "inbox" ? "reset" : isRecovery ? "signIn" : "email",
@@ -330,6 +356,7 @@ export function AuthScreen({
 										</span>
 										<button
 											type="button"
+											disabled={busy}
 											className="shrink-0 font-semibold"
 											onClick={() => {
 												if (isRecovery) setEmailNextStep("reset");
@@ -388,7 +415,7 @@ export function AuthScreen({
 										) : (
 											<button
 												type="button"
-												disabled={step === "email" && !capabilities?.phone}
+												disabled={busy || (step === "email" && !capabilities?.phone)}
 												title={step === "email" && !capabilities?.phone ? "Mobile sign-in is unavailable" : undefined}
 												className="inline-flex items-center gap-1.5 font-semibold text-muted"
 												onClick={() => move(step === "email" ? "phone" : "email")}
@@ -448,6 +475,7 @@ export function AuthScreen({
 														: undefined
 												}
 												onChange={(event) => {
+													setDeliveryRestricted(false);
 													setPhone(
 														event.target.value,
 													);
@@ -469,6 +497,7 @@ export function AuthScreen({
 										</label>
 										<input
 											id="password"
+											readOnly={busy}
 											type={
 												showPassword
 													? "text"
@@ -526,6 +555,7 @@ export function AuthScreen({
 										) : (
 											<button
 												type="button"
+												disabled={busy}
 												className="text-[13px] leading-6 text-muted underline"
 												onClick={() => move("signUp")}
 											>
@@ -535,6 +565,7 @@ export function AuthScreen({
 										{step === "signIn" && capabilities?.recovery && (
 											<button
 												type="button"
+												disabled={busy}
 												className="text-base leading-6 font-semibold text-ink"
 												onClick={() => move("reset")}
 											>
@@ -544,6 +575,7 @@ export function AuthScreen({
 										{step === "signUp" && (
 											<button
 												type="button"
+												disabled={busy}
 												className="text-xs leading-[15px] text-muted underline"
 												onClick={() => move("signIn")}
 											>
@@ -554,6 +586,11 @@ export function AuthScreen({
 								</div>
 							)}
 							{error && !isPassword && <AuthInlineError id="auth-error" message={error} />}
+							{deliveryRestricted && capabilities?.google && (
+								<button type="button" className="button min-h-[42px] rounded-[12px] bg-[#fafaf8] text-base" disabled={busy} onClick={() => void socialSignIn("google")}>
+									<DesignIcon name="google" size={20} /> Sign in with Google
+								</button>
+							)}
 							<button
 								className="button button-dark min-h-12 w-full rounded-[8px] px-6 text-base font-semibold"
 								disabled={
@@ -611,13 +648,7 @@ export function AuthScreen({
 										disabled={busy || !capabilities?.[id]}
 										title={!capabilities?.[id] ? `${label} sign-in is unavailable` : undefined}
 										className="button min-h-[42px] rounded-[12px] bg-[#fafaf8] text-base text-label disabled:border-line disabled:bg-[#fafaf8] disabled:text-muted"
-										onClick={() => {
-												setError("");
-												setBusy(true);
-												void startSocialSignIn(id, returnTo)
-													.catch((failure: Error) => setError(failure.message))
-													.finally(() => setBusy(false));
-											}}
+										onClick={() => void socialSignIn(id)}
 									>
 										<DesignIcon
 											name={id}

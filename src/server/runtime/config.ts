@@ -9,6 +9,7 @@ const runtimeSchema = z.object({
   AUTH_TRUSTED_IP_HEADER: z.string().regex(/^[a-z][a-z0-9-]*$/).optional(),
   SMTP_URL: z.url({ protocol: /^smtps?$/ }).optional(),
   SMTP_FROM: z.email().optional(),
+  SMTP_TEST_RECIPIENT: z.email().optional(),
   TWILIO_ACCOUNT_SID: z.string().regex(/^AC[a-fA-F0-9]{32}$/).optional(),
   TWILIO_AUTH_TOKEN: z.string().min(16).optional(),
   TWILIO_FROM: z.e164().optional(),
@@ -65,6 +66,9 @@ export function readRuntimeConfig(env: NodeJS.ProcessEnv = process.env) {
 
   return {
     ...settings,
+    testMailRecipient: !devDelivery && settings.SMTP_FROM?.toLowerCase().endsWith("@resend.dev")
+      ? settings.SMTP_TEST_RECIPIENT?.toLowerCase()
+      : undefined,
     origin: origin.origin,
     secureCookies: origin.protocol === "https:",
     devDelivery,

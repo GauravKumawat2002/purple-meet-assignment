@@ -1,4 +1,6 @@
 ﻿import { createHmac } from "node:crypto";
+import { setTimeout as delay } from "node:timers/promises";
+import { after } from "next/server";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { phoneNumber } from "better-auth/plugins";
@@ -69,7 +71,15 @@ export function createAuth(config: RuntimeConfig, db: Database) {
         expiresIn: 5 * 60,
         allowedAttempts: 4,
         phoneNumberValidator: (phone) => phoneSchema.safeParse(phone).success,
-        sendOTP: ({ phoneNumber: phone, code }) => verify ? verify.send(phone) : delivery.sms(phone, code),
+        /** Request one SMS and check its delivery after returning the sign-in response. */
+        async sendOTP({ phoneNumber: phone, code }) {
+          if (!verify) return delivery.sms(phone, code);
+          const attempt = await verify.send(phone);
+          if (attempt) after(async () => {
+            await delay(12_000);
+            await verify.reportDelivery(attempt);
+          });
+        },
         verifyOTP: verify ? ({ phoneNumber: phone, code }) => verify.check(phone, code) : undefined,
         signUpOnVerification: {
           /** Derives a non-routable account email without exposing the verified phone number. */

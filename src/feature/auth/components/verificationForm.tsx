@@ -77,7 +77,7 @@ export function VerificationForm({ phone, onVerify, onBack, onUseEmail }: Props)
 			<button
 				type="button"
 				aria-label="Edit mobile number"
-				className="justify-self-start"
+				className="size-4 justify-self-start"
 				disabled={pending}
 				onClick={onBack}
 			>

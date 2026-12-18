@@ -23,3 +23,20 @@ test("incomplete optional sign-in providers preserve verified email auth", (cont
 	assert.equal(warn.mock.callCount(), 1);
 	assert.match(String(warn.mock.calls[0].arguments[1]), /Twilio, Google/);
 });
+
+test("the sandbox recipient is private and never limits normal SMTP senders", () => {
+	const env = {
+		NODE_ENV: "production",
+		DATABASE_URL: "postgresql://localhost/example",
+		APP_ORIGIN: "https://creators.example.com",
+		BETTER_AUTH_SECRET: "development-example-secret-value",
+		AUTH_TRUSTED_IP_HEADER: "x-forwarded-for",
+		SMTP_URL: "smtps://smtp.resend.com",
+		SMTP_FROM: "onboarding@resend.dev",
+		SMTP_TEST_RECIPIENT: "Owner@example.com",
+	} as const;
+	const config = readRuntimeConfig(env);
+	assert.equal(config.testMailRecipient, "owner@example.com");
+	assert.equal(JSON.stringify(config.capabilities).includes("owner@example.com"), false);
+	assert.equal(readRuntimeConfig({ ...env, SMTP_FROM: "accounts@example.com" }).testMailRecipient, undefined);
+});

@@ -1,6 +1,6 @@
 import { emailSchema, phoneSchema } from "@/feature/auth/schemas/auth.schema";
 import { applyAuthThrottle } from "@/server/auth/authThrottle.service";
-import { apiFailure } from "@/server/http/apiError";
+import { ApiError, apiFailure } from "@/server/http/apiError";
 import { readBody, readJson, requireSameOrigin } from "@/server/http/request";
 import { getRuntime } from "@/server/runtime/runtime";
 
@@ -63,6 +63,12 @@ export async function POST(request: Request) {
 				rule.field === "email" ? emailSchema : phoneSchema
 			).safeParse(raw);
 			if (recipient.success) {
+				// Reject unsupported delivery before creating an account or issuing a reset token.
+				if (rule.field === "email" && endpoint !== "sign-in/email" &&
+					config.testMailRecipient && recipient.data !== config.testMailRecipient) {
+					throw new ApiError(422, "EMAIL_DELIVERY_RESTRICTED",
+						"This demo can’t send links to this inbox. Use Google or sign in with an existing account.");
+				}
 				await applyAuthThrottle(
 					db,
 					config.BETTER_AUTH_SECRET,
