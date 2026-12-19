@@ -22,6 +22,7 @@ export function upcomingBookingView(booking: BookingSummary, now: number): Upcom
 				}).format(booking.priceRupees);
 	return {
 		id: booking.id,
+		mode: booking.mode,
 		revision: booking.revision,
 		name: booking.name,
 		day: begin.toDateString() === new Date(now).toDateString() ? "Today" : new Intl.DateTimeFormat("en-IN", { weekday: "short" }).format(

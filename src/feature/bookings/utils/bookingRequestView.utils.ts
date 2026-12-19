@@ -33,6 +33,7 @@ export function bookingRequestView(
 		: "soon";
 	return {
 		id: booking.id,
+		mode: booking.mode,
 		name: booking.name,
 		handle: booking.handle,
 		revision: booking.revision,

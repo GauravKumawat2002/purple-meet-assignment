@@ -2,7 +2,7 @@
 import type { BookingSummary } from "@/types/api.types";
 
 /** Shows summary metrics derived from the creator's persisted bookings. */
-export function BookingStats({ bookings, now }: { bookings: BookingSummary[]; now: number }) {
+export function BookingStats({ bookings, now, compact = false }: { bookings: BookingSummary[]; now: number; compact?: boolean }) {
 	const confirmed = bookings.filter(({ status }) => status === "accepted");
 	const stats = [
 		["Total brand calls", confirmed.filter(({ category }) => category === "brand")],
@@ -24,7 +24,7 @@ export function BookingStats({ bookings, now }: { bookings: BookingSummary[]; no
 	return (
 		<section
 			aria-label="Booking statistics"
-			className="mt-8 grid grid-cols-2 gap-3 border-b border-line pb-[23px] sm:gap-6 xl:mr-[7px] xl:grid-cols-4"
+			className={`grid grid-cols-2 gap-3 border-b border-line pb-[23px] sm:gap-6 xl:mr-[7px] xl:grid-cols-4 ${compact ? "mt-6" : "mt-8"}`}
 		>
 			{stats.map(([label, calls]) => {
 				const delta = change(calls);

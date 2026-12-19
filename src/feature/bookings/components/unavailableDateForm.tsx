@@ -226,7 +226,7 @@ export function UnavailableDateForm({
 						})}
 					</div>
 					{unavailableThisMonth.length > 0 && (
-						<ul className="mt-3 grid gap-1 text-xs leading-[14px] text-muted">
+						<ul className="mt-1.5 grid gap-1 text-xs leading-[14px] text-muted">
 							{unavailableThisMonth.map((range) => (
 								<li key={range.id}>
 									{brief(range.start)}{range.end !== range.start && " – " + brief(range.end)} already unavailable{range.note && " (" + range.note + ")"}

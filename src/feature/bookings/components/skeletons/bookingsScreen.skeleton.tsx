@@ -15,8 +15,8 @@ export function BookingsScreenSkeleton({ contentOnly = false, showBrandControls 
 	const content = (
 		<LoadingStatus label="Loading bookings">
 			<div className="flex flex-wrap items-center justify-between gap-4">
-				<div className="grid gap-2">
-					<SkeletonBlock className="h-[29px] w-32" />
+				<div className="grid gap-1.5">
+					<SkeletonBlock className="h-[31px] w-32" />
 					<SkeletonBlock className="h-[18px] w-[min(400px,80vw)]" />
 				</div>
 				<div className="flex flex-wrap gap-2">
@@ -45,7 +45,7 @@ export function BookingsScreenSkeleton({ contentOnly = false, showBrandControls 
 							{[0, 1].map((item) => (
 								<div key={item} className="flex items-center gap-3 px-4 py-4 sm:px-5">
 									<SkeletonBlock className="size-[54px] rounded-[10px]" />
-									<PersonAvatarSkeleton size={30} />
+									<PersonAvatarSkeleton size={26} />
 									<div className="grid min-w-0 grow gap-1">
 										<SkeletonBlock className="h-3.5 w-24" />
 										<SkeletonBlock className="h-3 w-28" />

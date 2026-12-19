@@ -6,6 +6,13 @@
 - The production demo and full-stack staging deployment use separate Vercel projects. This audit targets staging.
 - The 45 rows below were inventoried from the original downloaded `Assignment.fig` using its native frame dimensions. IDs identify frames in the local FigCraft import. The earlier [Figma behavior pass](figma-qa.md) records functional coverage against local PostgreSQL. Visual parity and live coverage are recorded separately here.
 
+## December 19 visual and functional review
+
+- Compared all 45 original frame sizes with individual browser screenshots. The local review used controlled data for repeatable dates, errors, loading states and the call window. Measurements use the decoded frame geometry and component text from the original file. Imported reference images have fallback labels and misplaced icons in some instances.
+- Verified sign-up, account recovery, profile creation, image cropping, website customization, availability, prices, publishing and unpublishing with two disposable users on local PostgreSQL. Reset now preserves fields filled before hydration. The guest signed in via a development OTP and returned to the booking link.
+- Verified video and voice requests, private decline notes, Undo, rebooking, acceptance, brand scheduling and both cancellation paths. The bulk action is beside the Upcoming heading so the decline notice cannot obscure it. The single-call menu stays anchored to the selected row.
+- The 15 automated API tests passed, including concurrency, privacy, password recovery and provider error handling. The provider evidence below includes earlier staging runs. The latest local run used development delivery and simulated call times.
+
 ## Live end-to-end evidence
 
 | Flow | Result | Evidence |
@@ -80,16 +87,16 @@
 | 3785 | C50 — Calls: Call has started (Join now) | Started state and join preview | The staging clock passed the booked start and showed Started 2 min ago and Join now. The app uses the real scheduled time and has no guest presence or live media connection. |
 | 4161 | C51 — Any page: Upcoming call notification (10 min before) | Reminder, snooze and lobby link across the workspace | The 360 × 137 px notification matches the home frame at 1440 × 1024. Four counts and two call lists fill the dashboard placeholders with live booking data. On other pages with header actions the card sits lower so those actions remain clickable. |
 | 4304 | C51b — Any page: Call started notification | Call-start reminder with Join now and Dismiss across the workspace | With a simulated start, the dashboard notification measured 360 × 157 at x1056, y24. Dismiss and Join now worked. On pages with header actions the notification sits lower. The service has no guest presence signal. |
-| 4451 | C26 — Availability: Copy hours (Popover) | Copy hours popover | Staging copied hours to another day. The updated desktop copy popover measured 280 × 362 px versus the source’s 280 × 363 px. Its vertical position follows the edited day and the current row heights. |
+| 4451 | C26 — Availability: Copy hours (Popover) | Copy hours popover | Staging copied hours to another day. The revised Monday popover measures 280 × 363 px in the desktop fixture. Its vertical position follows the edited day and the current row heights. |
 | 4758 | C25 — Availability: + Add hours (inline edit) | Inline time editor | The dropdown shows six choices at a time and disables overlapping intervals. Tested keyboard selection, Escape, focus return, and a saved 7–9 PM slot. At 320 px the publishing panel no longer covers the time editor. Touching times remain selectable under the server rules. |
 | 5060 | C0 (alt) — Bookings: First-time intro (Hero + Get started) | First-time bookings introduction | At 1440 × 1024 the hero measured 1094 × 404 at x306, y118. Progress tracks saved settings and publication, and reached 2 of 2. The optional AI card is informational. Font weights and illustration offsets can differ. |
 | 5224 | C5 — Calls: Availability & pricing · Availability tab | Availability settings | Moved the Availability and Pricing switch into the header. The weekly panel starts at x300, y148 on desktop. The selector is an additional control. Settings and prices persisted after reload. |
-| 5510 | C26b — Availability: Copy again (days already match) | Copy to matching days | After copying, reopening the popover identified the matching weekday and disabled its checkbox. The staging popover measured 280 × 406 px versus 280 × 421 px in the source sample. |
+| 5510 | C26b — Availability: Copy again (days already match) | Copy to matching days | After copying, reopening the popover identified the matching weekday and disabled its checkbox. The revised desktop fixture measures 280 × 421 px with matching weekdays. |
 | 5830 | C40 — Availability: Save · Saving… | Saving state | A delayed real staging write showed the disabled Saving… button. After the spacing fix, a delayed browser fixture measured 92 × 40 px, matching Figma. |
-| 6095 | C40b — Availability: Save · Changes saved (Toast) | Saved confirmation | The real staging write showed the success message. After the spacing fix, a browser fixture measured the toast at x529, y951, 382 × 41 px, matching Figma. The toast dismissed after six seconds. The green is darker than the reference for readable white text. |
+| 6095 | C40b — Availability: Save · Changes saved (Toast) | Saved confirmation | The real staging write showed the success message. After the spacing fix, a browser fixture measured the toast at x529, y951, 382 × 41 px, matching Figma. The toast dismissed after six seconds. The toast uses the source fill `#2e9260`. |
 | 6354 | C41 — Availability: Unsaved changes (Modal) | Unsaved exit dialog | The exit prompt measured 440 × 214 px at x500, y405, matching Figma. Keep editing retained the draft, and earlier staging coverage confirmed Discard and exit. |
 | 6650 | C42 — Availability: Switching tab with unsaved changes (Modal) | Unsaved tab switch dialog | The tab-switch prompt measured 440 × 214 px at x500, y405, matching Figma. Discard switched tabs without saving. |
-| 7020 | C27 — Availability: Add unavailable days (Modal) | Blackout date range and conflict | The updated staging modal matches the source x440, y60 and 560 px width. It measured 733.5 px high with one confirmed call. The 793 px source example contains two calls and a calendar blackout note. A real save persisted the unavailable date and preserved the confirmed call. The test restored the original availability. |
+| 7020 | C27 — Availability: Add unavailable days (Modal) | Blackout date range and conflict | The desktop modal starts at x440, y60 and measures 560 px wide. Its height depends on the conflict count. The reference includes two calls and a calendar blackout note. A real save persisted the unavailable date and preserved the confirmed call. The test restored the original availability. |
 
 ## Release checks and limits
 
@@ -100,7 +107,7 @@
 - [Resend test senders](https://resend.com/docs/knowledge-base/403-error-resend-dev-domain) can deliver only to the account inbox. Without a verified domain, the staging server rejects other signup, resend and reset destinations before queuing mail. The browser confirmed HTTP 422 and the Google alternative for an unsupported address. Existing verified accounts can sign in.
 - [Twilio trial delivery](https://www.twilio.com/docs/usage/trials/try-out-verify) requires an approved destination. The original request expired. The approved retry reached a verified session. The app uses Verify’s code check directly. A separate delivery-report lookup returned 401 and was removed.
 - The Google app is in testing. The configured owner account completed consent and returned to the saved profile. Other Google accounts were not tested. Apple credentials are absent.
-- The source contains placeholders and sample data. These checks cover behavior and selected bounds across all 45 frames. Text rendering, content-dependent heights and overlays can differ. No full-image pixel comparison was performed.
+- The local full-image comparison covers 45 frames. Differences remain in text rasterization, sample content, active controls, icons and overlays. The app uses the saved booking data and avoids promising automatic refunds, guest presence or live media. A matching panel size alone does not establish pixel equality.
 
 ## Desktop auth geometry
 

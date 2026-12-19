@@ -81,7 +81,7 @@ export function DashboardShell({ active = "Bookings", children, suppressCallNoti
           </button> : <Link href="/auth" className="button w-full">Sign in</Link>}
         </div>
       </aside>
-      <main className="min-w-0 px-4 pt-8 pb-12 sm:px-8 xl:pr-10 xl:pl-[34px]">{children}</main>
+      <main className="min-w-0 px-4 pt-8 pb-12 sm:px-8 xl:pr-[clamp(20px,100%+306px-100vw,40px)] xl:pl-[34px]">{children}</main>
       {!suppressCallNotice && (
         <Suspense fallback={null}>
           <UpcomingCallNotice aboveFooter={noticeAboveFooter} belowHeader={active !== "Home"} onOpenLobby={onOpenLobby} />

@@ -22,7 +22,7 @@ export function BookingSetupScreen() {
         <h1 className="text-[28px] leading-[36px] font-semibold">Bookings</h1>
         <p className="mt-1 text-sm leading-[18px] text-muted">Get booked for 1:1 calls by fans and brands.</p>
       </header>
-      <section className="relative mt-5 grid min-h-[404px] items-center overflow-hidden rounded-3xl bg-ink px-6 py-10 text-white sm:px-14 xl:grid-cols-[minmax(520px,1.35fr)_minmax(350px,1fr)] xl:py-0">
+      <section className="relative mt-5 grid min-h-[404px] items-center overflow-hidden rounded-3xl bg-ink px-6 py-10 text-white sm:px-14 xl:grid-cols-[minmax(0,1fr)_minmax(300px,360px)] xl:gap-10 xl:py-0">
         <div className="relative z-10 max-w-[582px]">
           <p className="text-xs font-semibold tracking-[.14em] text-[#aaa8b4]">BOOKINGS · 1:1 CALLS</p>
           <h2 className="mt-[18px] text-[clamp(30px,3.1vw,38px)] leading-[1.21] font-semibold">Get paid for your time,<br />and let brands come to you</h2>
@@ -30,16 +30,16 @@ export function BookingSetupScreen() {
           <Link href="/bookings/availability" className="button mt-[18px] min-h-12 border-white bg-white px-[21px] text-[15px] font-semibold text-ink">Set up bookings <DesignIcon name="external" size={20} /></Link>
           <p className="mt-[18px] text-[13px] leading-[17px] text-[#9695a0]">Takes about 3 minutes. Nothing goes live until you share your link.</p>
         </div>
-        <div aria-hidden="true" className="relative hidden -translate-x-1 justify-items-center xl:grid">
-          <div className="absolute top-1/2 left-[62%] size-[420px] -translate-1/2 rounded-full border border-white/10 after:absolute after:inset-[60px] after:rounded-full after:border after:border-white/10" />
-          <div className="relative grid min-w-[258px] max-w-[260px] rotate-3 gap-2 rounded-2xl bg-white p-4 text-xs text-ink shadow-xl">
-            <div className="flex items-center gap-2"><span className="grid size-6 shrink-0 place-items-center rounded-full bg-wash">P</span><span>Priya Sharma<span className="block text-[10px] text-muted">Video · 30 min · Thu 4:00 PM</span></span><span className="ml-auto">₹1,500</span></div>
-            <div className="flex gap-2 text-center"><span className="basis-1/2 rounded-lg border border-line py-2">Decline</span><span className="basis-1/2 rounded-lg bg-ink py-2 text-white">Accept</span></div>
+        <div aria-hidden="true" className="relative hidden h-[300px] xl:block">
+          <div className="absolute top-1/2 left-[calc(100%-130px)] size-[420px] -translate-1/2 rounded-full border border-white/10 before:absolute before:inset-[120px] before:rounded-full before:border before:border-white/10 after:absolute after:inset-[60px] after:rounded-full after:border after:border-white/10" />
+          <div className="absolute top-[70px] left-10 grid w-[260px] rotate-3 gap-2.5 rounded-[14px] bg-white p-4 text-[13px] leading-[17px] font-semibold text-ink shadow-xl">
+            <div className="flex items-center gap-2"><span className="grid size-6 shrink-0 place-items-center rounded-full bg-wash">P</span><span>Priya Sharma<span className="mt-px block text-[11px] leading-[14px] font-normal text-muted">Video · 30 min · Thu 4:00 PM</span></span><span className="ml-auto">₹1,500</span></div>
+            <div className="flex gap-1.5 text-center"><span className="basis-1/2 rounded-lg border border-line py-2">Decline</span><span className="basis-1/2 rounded-lg bg-ink py-2 text-white">Accept</span></div>
           </div>
-          <span className="relative mt-5 translate-x-16 rounded-full bg-white px-4 py-1.5 text-[11px] font-semibold text-ink">Nike wants a collab call</span>
+          <span className="absolute top-[210px] right-12 flex items-center gap-1.5 rounded-full bg-white px-2.5 py-1.5 text-[11px] leading-[14px] font-semibold text-ink"><DesignIcon name="handshake" size={12} /> Nike wants a collab call</span>
         </div>
       </section>
-      <section className="panel mt-5 min-h-[257px] rounded-[20px] p-6 sm:p-7">
+      <section className="panel mt-5 min-h-[257px] rounded-[20px] p-6 sm:px-7 sm:pt-[18px] sm:pb-7">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <p className="eyebrow text-xs font-semibold text-muted">Get started · 2 steps + optional setup</p>
           {loading ? <SkeletonBlock className="h-4 w-32" /> : (

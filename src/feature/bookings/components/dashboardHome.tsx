@@ -33,7 +33,7 @@ export function DashboardHome() {
 
   return (
     <DashboardShell active="Home">
-      <h1 className="text-[24px] leading-[31px] [overflow-wrap:anywhere]">
+      <h1 className="text-[24px] leading-[31px] font-semibold [overflow-wrap:anywhere]">
         {profile.data ? greeting + ", " + profile.data.firstName : "Creator dashboard"}
       </h1>
       <p className="mt-6 text-sm leading-[18px] text-muted">Here’s what’s happening with your page today.</p>
@@ -48,7 +48,7 @@ export function DashboardHome() {
             {counts.map(([label, count]) => (
               <section key={label} className="panel min-h-[110px] p-5">
                 <h2 className="text-sm text-muted">{label}</h2>
-                <p className="mt-2 text-2xl">{count.toLocaleString("en-IN")}</p>
+                <p className="mt-2 text-2xl font-semibold">{count.toLocaleString("en-IN")}</p>
               </section>
             ))}
           </div>

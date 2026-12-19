@@ -8,14 +8,14 @@ import { WeeklyHoursSkeleton } from "./weeklyHours.skeleton";
 export function AvailabilityScreenSkeleton({ contentOnly = false }: { contentOnly?: boolean }) {
 	const content = (
 		<LoadingStatus label="Loading availability">
-			<SkeletonBlock className="mb-[22px] h-4 w-20" />
+			<SkeletonBlock className="-mt-1 mb-6 h-[17px] w-20" />
 			<div className="flex flex-wrap items-center justify-between gap-4">
-				<div className="grid gap-2">
-					<SkeletonBlock className="h-7 w-36" />
-					<SkeletonBlock className="h-4 w-[min(375px,80vw)]" />
+				<div className="grid gap-1.5">
+					<SkeletonBlock className="h-[31px] w-36" />
+					<SkeletonBlock className="h-[18px] w-[min(375px,80vw)]" />
 				</div>
 				<div className="flex flex-wrap gap-3 xl:order-last">
-					<SkeletonBlock className="h-10 w-36 rounded-[10px]" />
+					<SkeletonBlock className="h-10 w-[180px] rounded-[10px]" />
 					<SkeletonBlock className="h-10 w-[146px] rounded-[10px]" />
 				</div>
 				<div className="inline-flex h-10 w-[196px] max-w-full gap-1 rounded-[10px] border border-line bg-paper p-1">
@@ -23,7 +23,7 @@ export function AvailabilityScreenSkeleton({ contentOnly = false }: { contentOnl
 					<SkeletonBlock className="h-full flex-1 rounded-[8px]" />
 				</div>
 			</div>
-			<div className="mt-5 grid items-start gap-6 pb-10 xl:grid-cols-[minmax(0,2fr)_minmax(275px,1fr)]">
+			<div className="mt-6 grid items-start gap-6 pb-10 xl:grid-cols-[minmax(0,716fr)_minmax(300px,360fr)]">
 				<WeeklyHoursSkeleton />
 				<div className="grid min-w-0 gap-4">
 					<div className="panel grid gap-3 p-5">

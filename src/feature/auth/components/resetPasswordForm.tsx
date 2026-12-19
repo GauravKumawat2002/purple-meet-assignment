@@ -1,7 +1,7 @@
 ﻿"use client";
 
 import Link from "next/link";
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { passwordSchema } from "@/feature/auth/schemas/auth.schema";
 import { ApiClientError } from "@/service/apiClient.service";
@@ -14,8 +14,8 @@ export function ResetPasswordForm({ token, signInPath }: { token: string; signIn
 		mutationFn: resetPassword,
 		onSuccess: () => client.clear(),
 	});
-	const [password, setPassword] = useState("");
-	const [confirmation, setConfirmation] = useState("");
+	const passwordInput = useRef<HTMLInputElement>(null);
+	const confirmationInput = useRef<HTMLInputElement>(null);
 	const [complete, setComplete] = useState(false);
 	const [expired, setExpired] = useState(!token);
 	const [error, setError] = useState("");
@@ -25,6 +25,9 @@ export function ResetPasswordForm({ token, signInPath }: { token: string; signIn
 		event.preventDefault();
 		if (mutation.isPending || expired || complete) return;
 		setError("");
+		// Read the submitted fields even when autofill populated them before hydration.
+		const password = passwordInput.current?.value;
+		const confirmation = confirmationInput.current?.value;
 		const value = passwordSchema.safeParse(password);
 		if (!value.success || password !== confirmation) {
 			setError(
@@ -36,14 +39,10 @@ export function ResetPasswordForm({ token, signInPath }: { token: string; signIn
 		}
 		try {
 			await mutation.mutateAsync({ token, newPassword: value.data });
-			setPassword("");
-			setConfirmation("");
 			setComplete(true);
 		} catch (failure) {
 			if (failure instanceof ApiClientError && failure.code === "INVALID_TOKEN") {
 				setExpired(true);
-				setPassword("");
-				setConfirmation("");
 				return;
 			}
 			setError(
@@ -83,11 +82,8 @@ export function ResetPasswordForm({ token, signInPath }: { token: string; signIn
 								readOnly={mutation.isPending}
 								aria-describedby="reset-requirements"
 								maxLength={128}
-								value={password}
-								onChange={(event) => {
-									setError("");
-									setPassword(event.target.value);
-								}}
+								ref={passwordInput}
+								onChange={() => setError("")}
 								required
 							/>
 						</label>
@@ -100,11 +96,8 @@ export function ResetPasswordForm({ token, signInPath }: { token: string; signIn
 								className="field min-w-0"
 								readOnly={mutation.isPending}
 								maxLength={128}
-								value={confirmation}
-								onChange={(event) => {
-									setError("");
-									setConfirmation(event.target.value);
-								}}
+								ref={confirmationInput}
+								onChange={() => setError("")}
 								required
 							/>
 						</label>

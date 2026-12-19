@@ -63,7 +63,7 @@ export function DashboardShellSkeleton({ children }: { children: ReactNode }) {
 				</div>
 				<div className="mt-auto"><DashboardAccountSkeleton /></div>
 			</div>
-			<div className="min-w-0 px-4 pt-8 pb-12 sm:px-8 xl:pr-10 xl:pl-[34px]">{children}</div>
+			<div className="min-w-0 px-4 pt-8 pb-12 sm:px-8 xl:pr-[clamp(20px,100%+306px-100vw,40px)] xl:pl-[34px]">{children}</div>
 		</div>
 	);
 }

@@ -1,4 +1,7 @@
+import type { BookingSummary } from "@/types/api.types";
+
 export type BookingRequest = {
+  mode: BookingSummary["mode"];
   id: string;
   name: string;
   handle: string;
@@ -13,6 +16,7 @@ export type BookingRequest = {
 };
 
 export type UpcomingBooking = {
+  mode: BookingSummary["mode"];
   id: string;
   revision: number;
   name: string;
