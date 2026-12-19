@@ -4,9 +4,9 @@ A full-stack Next.js App Router implementation of the PurpleMerit creator onboar
 
 ## Review the app
 
-Open [the full-stack staging app](https://purple-meet-assignment-staging.vercel.app/auth). This deployment uses Neon PostgreSQL and is separate from the frontend demo. The [45-frame review checklist](docs/review-qa.md) records the browser measurements, provider checks and remaining differences.
+Open [the deployed application](https://purple-meet-assignment.vercel.app/auth). The production frontend uses the same hosted API and Neon PostgreSQL data as the [full-stack deployment](https://purple-meet-assignment-staging.vercel.app/auth). Google sign-in opens on the registered callback host. The [45-frame review checklist](docs/review-qa.md) records the browser measurements, provider checks and remaining differences.
 
-1. Use **Continue with Email** with the preverified creator login supplied separately. Open [Bookings](https://purple-meet-assignment-staging.vercel.app/bookings) to review requests and availability. The account menu at the bottom of the sidebar opens the profile and sign-out controls.
+1. Use **Continue with Email** with the preverified creator login supplied separately. Open [Bookings](https://purple-meet-assignment.vercel.app/bookings) to review requests and availability. The account menu at the bottom of the sidebar opens the profile and sign-out controls.
 2. In Availability, check the prices and weekly hours. Copy the published booking link and sign out before opening it as the guest. Sign in with the separate guest login, request a time in the creator’s available hours, then sign out.
 3. Sign back in as the creator to accept or decline the request. The guest can read the decision from the same booking link.
 

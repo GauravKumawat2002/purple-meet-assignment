@@ -23,7 +23,7 @@ export function createAuth(config: RuntimeConfig, db: Database) {
     baseURL: config.origin,
     secret: config.BETTER_AUTH_SECRET,
     database: drizzleAdapter(db, { provider: "pg", schema: databaseSchema }),
-    trustedOrigins: config.capabilities.apple ? [config.origin, "https://appleid.apple.com"] : [config.origin],
+    trustedOrigins: config.capabilities.apple ? [...config.webOrigins, "https://appleid.apple.com"] : config.webOrigins,
     disabledPaths: ["/phone-number/request-password-reset", "/phone-number/reset-password"],
     advanced: {
       useSecureCookies: config.secureCookies,

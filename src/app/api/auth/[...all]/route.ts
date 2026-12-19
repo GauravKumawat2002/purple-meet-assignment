@@ -49,7 +49,7 @@ export async function POST(request: Request) {
 				}),
 			));
 		}
-		requireSameOrigin(request, config.origin);
+		requireSameOrigin(request, config.webOrigins);
 		const body = await readJson(request, 16_384);
 		const rule = Object.hasOwn(limits, endpoint) ? limits[endpoint as keyof typeof limits] : undefined;
 		if (

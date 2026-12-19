@@ -14,7 +14,13 @@ async function AuthRoute({
 	const socialError = social === "retry" && typeof error === "string"
 		? error === "access_denied" ? "cancelled" : "failed"
 		: undefined;
-	return <AuthScreen returnTo={bookingReturnPath(returnTo)} socialError={socialError} />;
+	return (
+		<AuthScreen
+			returnTo={bookingReturnPath(returnTo)}
+			socialError={socialError}
+			googleStartFrom={social === "google" ? process.env.CREATORS_WEB_ORIGIN : undefined}
+		/>
+	);
 }
 
 /** Opens creator onboarding or guest sign-in on the landing frame. */

@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { lazy, Suspense, useState, type FormEvent } from "react";
+import { lazy, Suspense, useEffect, useState, type FormEvent } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useStore } from "zustand";
 import { DesignIcon } from "@/components/designIcon";
@@ -83,11 +83,13 @@ export function AuthScreen({
 	preferSignUp = false,
 	returnTo = "/auth/profile",
 	socialError,
+	googleStartFrom,
 }: {
 	initialStep?: AuthStep;
 	preferSignUp?: boolean;
 	returnTo?: string;
 	socialError?: "cancelled" | "failed";
+	googleStartFrom?: string;
 }) {
 	const router = useRouter();
 	const client = useQueryClient();
@@ -117,6 +119,18 @@ export function AuthScreen({
 	const [busy, setBusy] = useState(false);
 	const [resent, setResent] = useState(false);
 	const [deliveryRestricted, setDeliveryRestricted] = useState(false);
+
+	useEffect(() => {
+		if (!googleStartFrom || !capabilities?.google || !document.referrer) return;
+		if (new URL(document.referrer).origin !== googleStartFrom) return;
+		const query = new URLSearchParams(window.location.search);
+		if (query.get("social") !== "google") return;
+		query.delete("social");
+		window.history.replaceState(window.history.state, "", "/auth" + (query.size ? "?" + query : ""));
+		void startSocialSignIn("google", returnTo).catch(() => {
+			setError("Couldn’t open Google sign-in. Try again or use email.");
+		});
+	}, [googleStartFrom, capabilities?.google, returnTo]);
 
 	const fullPhone = normalizePhone(phone, country);
 	const isIdentity = step === "email" || step === "phone";

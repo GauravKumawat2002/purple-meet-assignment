@@ -60,6 +60,15 @@ export async function signOut() {
 
 /** Starts a configured provider's OAuth redirect. */
 export async function startSocialSignIn(provider: "google" | "apple", callbackURL = "/auth/profile") {
+	const hostedOrigin = process.env.NEXT_PUBLIC_CREATORS_API_ORIGIN;
+	// The OAuth state cookie must be issued on the registered callback host.
+	if (provider === "google" && hostedOrigin && hostedOrigin !== window.location.origin) {
+		const params = new URLSearchParams({ social: provider });
+		const booking = bookingReturnPath(callbackURL);
+		if (booking) params.set("returnTo", booking);
+		window.location.assign(hostedOrigin + "/auth?" + params);
+		return;
+	}
 	const retry = new URLSearchParams({ social: "retry", returnTo: callbackURL });
 	const { data } = await apiClient.post<{ url: string }>(
 		endpoints.auth.social,

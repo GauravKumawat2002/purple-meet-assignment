@@ -3,7 +3,7 @@
 ## Current release
 
 - Live app is on [Vercel staging](https://purple-meet-assignment-staging.vercel.app/auth). The staging database is Neon PostgreSQL. All three migrations, the overlap exclusion constraint, and the required app tables were verified against Neon.
-- The production demo and full-stack staging deployment use separate Vercel projects. This audit targets staging.
+- The [production website](https://purple-meet-assignment.vercel.app/auth) uses the same hosted backend through a same-origin API rewrite. The frontend sets `NEXT_PUBLIC_CREATORS_API_ORIGIN` to the backend HTTPS origin. The backend allows the exact production site via `CREATORS_WEB_ORIGIN`. Leave both unset for a standalone installation. The visual audit targets the full-stack deployment.
 - The 45 rows below were inventoried from the original downloaded `Assignment.fig` using its native frame dimensions. IDs identify frames in the local FigCraft import. The earlier [Figma behavior pass](figma-qa.md) records functional coverage against local PostgreSQL. Visual parity and live coverage are recorded separately here.
 
 ## December 19 visual and functional review

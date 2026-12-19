@@ -3,6 +3,7 @@
 const runtimeSchema = z.object({
   DATABASE_URL: z.url({ protocol: /^postgres(?:ql)?$/ }),
   APP_ORIGIN: z.url({ protocol: /^https?$/ }),
+  CREATORS_WEB_ORIGIN: z.url({ protocol: /^https$/ }).optional(),
   BETTER_AUTH_SECRET: z.string().min(32),
   AUTH_DEV_DELIVERY: z.enum(["true", "false"]).default("false"),
   AUTH_REQUIRE_EMAIL_VERIFICATION: z.enum(["true", "false"]).default("true"),
@@ -32,6 +33,10 @@ export function readRuntimeConfig(env: NodeJS.ProcessEnv = process.env) {
   }
   const settings = parsed.data;
   const origin = new URL(settings.APP_ORIGIN);
+  const web = settings.CREATORS_WEB_ORIGIN;
+  if (web && new URL(web).origin !== web) {
+    throw new ConfigurationError("CREATORS_WEB_ORIGIN must be a bare HTTPS origin.");
+  }
   const local = ["localhost", "127.0.0.1", "[::1]"].includes(origin.hostname);
   const production = env.NODE_ENV === "production";
   const devDelivery = settings.AUTH_DEV_DELIVERY === "true";
@@ -70,6 +75,7 @@ export function readRuntimeConfig(env: NodeJS.ProcessEnv = process.env) {
       ? settings.SMTP_TEST_RECIPIENT?.toLowerCase()
       : undefined,
     origin: origin.origin,
+    webOrigins: web ? [origin.origin, web] : [origin.origin],
     secureCookies: origin.protocol === "https:",
     devDelivery,
     capabilities: {

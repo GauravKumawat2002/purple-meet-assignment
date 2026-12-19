@@ -13,7 +13,7 @@ export async function creatorRoute<T>(
 ): Promise<Response> {
   try {
     const runtime = getRuntime();
-    if (request.method !== "GET" && request.method !== "HEAD") requireSameOrigin(request, runtime.config.origin);
+    if (request.method !== "GET" && request.method !== "HEAD") requireSameOrigin(request, runtime.config.webOrigins);
     const current = await runtime.auth.api.getSession({ headers: request.headers });
     if (!current) throw new ApiError(401, "UNAUTHENTICATED", "Sign in to continue.");
     return apiJson(await action({ runtime, actor: current.user }), status);

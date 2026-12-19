@@ -1,9 +1,9 @@
 ﻿import type { z } from "zod";
 import { ApiError } from "./apiError";
 
-/** Enforces the configured same-origin policy for cookie-authenticated requests that change state. */
-export function requireSameOrigin(request: Request, origin: string) {
-  if (request.headers.get("origin") !== origin || request.headers.get("sec-fetch-site") === "cross-site") {
+/** Accept writes only from configured first-party sites, including the web deployment's same-origin API proxy. */
+export function requireSameOrigin(request: Request, origins: readonly string[]) {
+  if (!origins.includes(request.headers.get("origin") ?? "") || request.headers.get("sec-fetch-site") === "cross-site") {
     throw new ApiError(403, "INVALID_ORIGIN", "Request origin is not allowed.");
   }
 }
