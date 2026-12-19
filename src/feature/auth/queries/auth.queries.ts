@@ -42,14 +42,16 @@ export function useCreatorProfileQuery(enabled = true) {
 	});
 }
 
-/** Saves the profile and updates consumers of its query. */
-export function useSaveCreatorProfileMutation() {
+/** Completes the form's save flow before updating the profile used by route guards. */
+export function useSaveCreatorProfileMutation(onComplete: () => void) {
 	const client = useQueryClient();
 	const userId = useAuthSessionQuery().data?.user.id;
 	return useMutation({
 		mutationFn: saveProfile,
-		onSuccess: (profile) =>
-			client.setQueryData([...authQueryKeys.profile, userId], profile),
+		onSuccess: (profile) => {
+			onComplete();
+			client.setQueryData([...authQueryKeys.profile, userId], profile);
+		},
 	});
 }
 

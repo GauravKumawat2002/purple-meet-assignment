@@ -84,12 +84,14 @@ export function AuthScreen({
 	returnTo = "/auth/profile",
 	socialError,
 	googleStartFrom,
+	editProfile = false,
 }: {
 	initialStep?: AuthStep;
 	preferSignUp?: boolean;
 	returnTo?: string;
 	socialError?: "cancelled" | "failed";
 	googleStartFrom?: string;
+	editProfile?: boolean;
 }) {
 	const router = useRouter();
 	const client = useQueryClient();
@@ -102,6 +104,10 @@ export function AuthScreen({
 	const profile = useCreatorProfileQuery(
 		step === "profile" && Boolean(session.data?.user),
 	);
+	const [onboardingSaved, setOnboardingSaved] = useState(false);
+	const hasSavedProfile = session.isSuccess && profile.isSuccess && Boolean(profile.data);
+	const returningCreator = step === "profile" && hasSavedProfile && !editProfile && !onboardingSaved;
+	const editingCreator = step === "profile" && hasSavedProfile && editProfile;
 	const [email, setEmail] = useState("");
 	const [emailNextStep, setEmailNextStep] = useState<"signUp" | "signIn" | "reset">(preferSignUp ? "signUp" : "signIn");
 	const [phone, setPhone] = useState("");
@@ -119,6 +125,10 @@ export function AuthScreen({
 	const [busy, setBusy] = useState(false);
 	const [resent, setResent] = useState(false);
 	const [deliveryRestricted, setDeliveryRestricted] = useState(false);
+
+	useEffect(() => {
+		if (returningCreator) router.replace("/dashboard");
+	}, [returningCreator, router]);
 
 	useEffect(() => {
 		if (!googleStartFrom || !capabilities?.google || !document.referrer) return;
@@ -199,10 +209,10 @@ export function AuthScreen({
 		}
 	}
 
-	/** Clears data associated with any prior identity and opens the profile step. */
+	/** Clears the previous identity and continues to creator entry or the requested booking. */
 	function authenticated() {
 		client.clear();
-		router.push(returnTo);
+		router.replace(returnTo);
 	}
 
 	/** Validates the selected form and advances only after the server confirms the action. */
@@ -291,27 +301,33 @@ export function AuthScreen({
 					(filledEmail ? " auth-email-filled" : "") +
 					(invalidEmail ? " auth-email-error" : "")
 				}
-				onClose={() => router.push("/")}
+				onClose={() => router.push(editingCreator ? "/dashboard" : "/")}
 			>
 				{step === "profile" ? (
 					session.isPending ||
-					(session.data?.user && profile.isPending) ? (
+					(session.data?.user && profile.isPending) ||
+					onboardingSaved ||
+					returningCreator ? (
 						<>
 							<h1 id="auth-title" className="sr-only">Creator profile</h1>
-							<LoadingStatus label="Loading creator profile">
+							<LoadingStatus label={returningCreator ? "Opening your workspace" : "Loading creator profile"}>
 								<CreatorProfileFormSkeleton />
 							</LoadingStatus>
 						</>
+					) : session.isError || (session.data?.user && profile.isError) ? (
+						<div className="grid gap-4 p-10">
+							<h1 id="auth-title">Couldn’t load your profile</h1>
+							<button type="button" className="button button-dark" onClick={() => void (session.isError ? session.refetch() : profile.refetch())}>Try again</button>
+						</div>
 					) : session.data?.user ? (
-						profile.isError ? (
-							<div className="grid gap-4 p-10">
-								<h1 id="auth-title">Couldn’t load your profile</h1>
-								<button type="button" className="button button-dark" onClick={() => void profile.refetch()}>Try again</button>
-							</div>
-						) : <CreatorProfileForm
+						<CreatorProfileForm
 							key={session.data.user.id}
 							initialProfile={profile.data}
-							onComplete={() => router.push("/website")}
+							editing={editingCreator}
+							onComplete={() => {
+								if (!editingCreator) setOnboardingSaved(true);
+								router.replace(editingCreator ? "/dashboard" : "/website");
+							}}
 						/>
 					) : (
 						<div className="grid gap-4 p-10">

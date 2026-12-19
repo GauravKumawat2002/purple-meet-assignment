@@ -10,14 +10,14 @@ import type { CreatorProfile } from "@/types/api.types";
 import { useSaveCreatorProfileMutation } from "../queries/auth.queries";
 import { cropAvatar } from "../utils/cropAvatar.utils";
 
-type Props = { initialProfile?: CreatorProfile | null; onComplete: () => void };
+type Props = { initialProfile?: CreatorProfile | null; editing?: boolean; onComplete: () => void };
 
 const visibleCropRatio = 280 / 376;
 const usernameTakenMessage = "This username is already taken.";
 
 /** Collects the creator name, username and profile photo for onboarding or profile edits. */
-export function CreatorProfileForm({ initialProfile, onComplete }: Props) {
-	const save = useSaveCreatorProfileMutation();
+export function CreatorProfileForm({ initialProfile, editing, onComplete }: Props) {
+	const save = useSaveCreatorProfileMutation(onComplete);
 	const [firstName, setFirstName] = useState(initialProfile?.firstName ?? "");
 	const [lastName, setLastName] = useState(initialProfile?.lastName ?? "");
 	const [username, setUsername] = useState(initialProfile?.username ?? "");
@@ -82,7 +82,7 @@ export function CreatorProfileForm({ initialProfile, onComplete }: Props) {
 		}
 	}
 
-	/** Validates the username and sends the finished profile to onboarding. */
+	/** Validates and saves profile details before returning control to the caller. */
 	async function submit(event: FormEvent<HTMLFormElement>) {
 		event.preventDefault();
 		if (save.isPending) return;
@@ -102,7 +102,6 @@ export function CreatorProfileForm({ initialProfile, onComplete }: Props) {
 		}
 		try {
 			await save.mutateAsync(profile.data);
-			onComplete();
 		} catch (failure) {
 			if (failure instanceof ApiClientError && failure.fields?.avatar) {
 				setFileError(failure.message);
@@ -140,7 +139,7 @@ export function CreatorProfileForm({ initialProfile, onComplete }: Props) {
 					id="auth-title"
 					className="text-[28px] leading-[34px] font-bold text-label"
 				>
-					Complete your profile
+					{editing ? "Edit your profile" : "Complete your profile"}
 				</h1>
 				<p className="mt-6 text-sm leading-[17px] text-muted">
 					This is how fans will see you.
@@ -276,7 +275,7 @@ export function CreatorProfileForm({ initialProfile, onComplete }: Props) {
 					!username
 				}
 			>
-				{save.isPending ? "Saving…" : "Continue"}
+				{save.isPending ? "Saving…" : editing ? "Save changes" : "Continue"}
 			</button>
 			{photo && (
 				<SurfaceDialog
